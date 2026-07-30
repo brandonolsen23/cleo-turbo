@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect, useLayoutEffect, useCallback, Fragment } from "react";
 import { Text } from "@radix-ui/themes";
+import { getLineage } from "./lineage";
 
 // ============================================================
 // Types
@@ -541,6 +542,14 @@ function FieldRow({ field, value, connectedSet, lockedField, onHover, onClick }:
       {/* Field name */}
       <span className="font-mono flex-shrink-0 mt-px" style={{ color: "var(--gray-11)", minWidth: 80 }}>
         {field.label}
+        {getLineage(field.id) && (
+          <span
+            title="Lineage available. Click for the rule, storage, and readers."
+            style={{ color: "var(--jade-9)", marginLeft: 4, fontSize: 9 }}
+          >
+            ●
+          </span>
+        )}
       </span>
 
       {/* Value — show full content */}
@@ -1253,6 +1262,41 @@ export default function PipelineFlowView({ trace, rawHtml }: { trace: TraceData;
             <button className="text-[12px] px-2 py-0.5 rounded" style={{ color: "var(--gray-9)" }}
               onClick={() => setSelectedValue(null)}>Close</button>
           </div>
+          {(() => {
+            const lin = getLineage(selectedValue.id);
+            if (!lin) return null;
+            const labelStyle = { color: "var(--gray-9)", textTransform: "uppercase" as const, letterSpacing: "0.06em" };
+            return (
+              <div className="mb-3 rounded-[var(--card-radius)] border p-3" style={{ borderColor: "var(--gray-6)", background: "white" }}>
+                {lin.sourceDoc && (
+                  <div className="mb-2">
+                    <Text size="1" weight="bold" style={labelStyle}>Source doc</Text>
+                    <Text size="2" className="block" style={{ color: "var(--gray-12)" }}>RealTrack {lin.sourceDoc} document</Text>
+                  </div>
+                )}
+                <div className="mb-2">
+                  <Text size="1" weight="bold" style={labelStyle}>Rule</Text>
+                  <Text size="2" className="block" style={{ color: "var(--gray-12)" }}>{lin.rule}</Text>
+                </div>
+                <div className="mb-2">
+                  <Text size="1" weight="bold" style={labelStyle}>Stored</Text>
+                  <Text size="2" className="block font-mono" style={{ color: "var(--gray-12)" }}>{lin.storage}</Text>
+                </div>
+                {lin.readers && lin.readers.length > 0 && (
+                  <div className="mb-2">
+                    <Text size="1" weight="bold" style={labelStyle}>Read by</Text>
+                    <Text size="2" className="block font-mono" style={{ color: "var(--gray-12)" }}>{lin.readers.join("   •   ")}</Text>
+                  </div>
+                )}
+                {lin.drop && (
+                  <div className="rounded p-2" style={{ border: "1px solid var(--red-6)", background: "var(--red-2)" }}>
+                    <Text size="1" weight="bold" style={{ color: "var(--red-11)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Dropped here</Text>
+                    <Text size="2" className="block" style={{ color: "var(--red-11)" }}>{lin.drop}</Text>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
           <pre className="text-[12px] font-mono p-3 rounded overflow-auto" style={{
             background: "white", border: "1px solid var(--gray-4)", maxHeight: 200,
             color: "var(--gray-12)", whiteSpace: "pre-wrap",
