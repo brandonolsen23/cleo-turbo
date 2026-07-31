@@ -1013,9 +1013,6 @@ function EngineLane({ engines, connectedSet, engineY, onHover, onFieldClick, loc
 }
 
 const STAGE_ORDER = [
-  { key: "src_detail", label: "Source · detail (HTML)" },
-  { key: "src_export", label: "Source · export (JSON)" },
-  { key: "src_results", label: "Source · results" },
   { key: "assembled", label: "Assembled" },
   { key: "classified", label: "Classified" },
   { key: "addresses", label: "Addresses" },
@@ -1313,6 +1310,31 @@ export default function PipelineFlowView({ trace, rawHtml }: { trace: TraceData;
               </div>
             )}
           </div>
+
+          {/* Three source docs, STACKED vertically, feeding the assembler node */}
+          <div className="flex flex-col flex-shrink-0" style={{ gap: 20 }}>
+            {(["src_detail", "src_export", "src_results"] as const).map((k) => (
+              <StageNode
+                key={k}
+                label={k === "src_detail" ? "Source · detail (HTML)" : k === "src_export" ? "Source · export (JSON)" : "Source · results"}
+                fields={stageFields(k, getStageRecord(trace, k))}
+                data={getStageRecord(trace, k)}
+                connectedSet={connectedSet}
+                lockedField={lockedField}
+                onHover={setHoveredField}
+                onFieldClick={handleFieldClick}
+              />
+            ))}
+          </div>
+          {/* Assembler engine lane (rendered here since the source stack is not in STAGE_ORDER) */}
+          <EngineLane
+            engines={ENGINES.filter((e) => e.gapAfter === "src_results")}
+            connectedSet={connectedSet}
+            engineY={engineY}
+            onHover={setHoveredField}
+            onFieldClick={handleFieldClick}
+            lockedField={lockedField}
+          />
 
           {/* Stage nodes */}
           {STAGE_ORDER.map((s) => {
