@@ -162,7 +162,8 @@ export default function PropertiesPage() {
 
   // Active filter count
   const activeFilterCount = [
-    city, region, assetClass, minPrice, maxPrice, brand, category, minOwnership, maxOwnership,
+    city, region, assetClass, minPrice, maxPrice, brand, category,
+    minOwnership, maxOwnership, minBuildingSize, maxBuildingSize,
   ].filter(Boolean).length;
 
   const clearAllFilters = () => {

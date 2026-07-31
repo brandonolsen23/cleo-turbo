@@ -228,7 +228,7 @@ export interface PropertyTransaction {
   debt: number | null;
   chattels: number | null;
   other_consideration: number | null;
-  charges_json: string[] | null;
+  charges_json: TransactionCharge[] | null;
   building_size_raw: string | null;
   building_size_value: number | null;
   building_size_unit: string | null;
@@ -303,7 +303,7 @@ export interface TransactionDetail {
   debt: number | null;
   chattels: number | null;
   other_consideration: number | null;
-  charges_json: string[] | null;
+  charges_json: TransactionCharge[] | null;
   seller_trade_name: string | null;
   seller_care_of: string | null;
   seller_law_firms_json: string[] | null;
@@ -2729,6 +2729,15 @@ export type IssueStatus =
   | "open" | "in_progress" | "resolved" | "wontfix" | "duplicate";
 
 export type IssueSeverity = "low" | "medium" | "high" | "critical";
+
+/** One charge/mortgage block parsed from an RT record's consideration section. */
+export interface TransactionCharge {
+  chargee: string;
+  principal: number | null;
+  rate: string;
+  registered: string;
+  due: string;
+}
 
 export type IssueKind = "issue" | "task";
 

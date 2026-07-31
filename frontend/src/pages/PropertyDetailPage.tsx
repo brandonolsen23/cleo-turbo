@@ -16,6 +16,7 @@ import {
   DataList, Callout,
 } from "@radix-ui/themes";
 import CreateSellOppDialog from "../components/crm/CreateSellOppDialog";
+import LogActivityDialog from "../components/crm/LogActivityDialog";
 import QuickActionBar from "../components/crm/QuickActionBar";
 import AttributionStrip from "../components/crm/AttributionStrip";
 import ActivityFeed from "../components/crm/ActivityFeed";
@@ -138,8 +139,9 @@ function TransactionRow({ t, isLatest }: { t: PropertyTransaction; isLatest: boo
   const [open, setOpen] = useState(isLatest);
   const navigate = useNavigate();
 
-  // Photos (already parsed by API)
-  const photos = t.photos_json?.street_photo_urls || [];
+  // Photos (already parsed by API) — upgrade http:// so they aren't blocked as mixed content
+  const photos = (t.photos_json?.street_photo_urls || []).map((u) =>
+    u.startsWith("http://") ? u.replace(/^http:\/\//, "https://") : u);
 
   // Consideration (inline columns) and charges
   const hasConsideration = t.cash != null || t.debt != null || t.chattels != null || t.other_consideration != null;
@@ -299,7 +301,10 @@ function TransactionRow({ t, isLatest }: { t: PropertyTransaction; isLatest: boo
               </div>
               {charges.length > 0 && (
                 <Text size="1" className="mt-1 block" style={{ color: "var(--gray-9)" }}>
-                  Charges: {charges.join(", ")}
+                  Charges: {charges
+                    .map((c) => (typeof c === "string" ? c : c.chargee))
+                    .filter(Boolean)
+                    .join(", ")}
                 </Text>
               )}
             </div>
@@ -451,6 +456,8 @@ function PropertyDetailPageInner() {
   const [prop, setProp] = useState<PropertyDetail | null>(null);
   const [copied, setCopied] = useState(false);
   const [showSellOppDialog, setShowSellOppDialog] = useState(false);
+  const [showLogCall, setShowLogCall] = useState(false);
+  const [activityRefresh, setActivityRefresh] = useState(0);
 
   // Determine where the user came from for the back link
   const cameFrom = (location.state as { from?: string } | null)?.from;
@@ -765,12 +772,22 @@ function PropertyDetailPageInner() {
 
           {/* CRM quick actions */}
           <div className="flex flex-col gap-2">
-            <Button size="2" variant="outline" className="justify-start">
+            <Button size="2" variant="outline" className="justify-start"
+                    onClick={() => setShowLogCall(true)}>
               <Phone size={14} /> Log Call
             </Button>
-            <Button size="2" variant="outline" className="justify-start">
-              <EnvelopeSimple size={14} /> Send Email
-            </Button>
+            {primaryContact?.contact_email ? (
+              <Button size="2" variant="outline" className="justify-start" asChild>
+                <a href={`mailto:${primaryContact.contact_email}`} className="no-underline">
+                  <EnvelopeSimple size={14} /> Send Email
+                </a>
+              </Button>
+            ) : (
+              <Button size="2" variant="outline" className="justify-start" disabled
+                      title="No email on file">
+                <EnvelopeSimple size={14} /> Send Email
+              </Button>
+            )}
           </div>
         </div>
 
@@ -879,8 +896,7 @@ function PropertyDetailPageInner() {
       {/* ACTIVITY FEED */}
       {/* ============================================================ */}
       <div className="rounded-[var(--card-radius)] border border-[var(--gray-6)] p-5">
-        <Text size="3" weight="medium" className="mb-3 block">Activity</Text>
-        <ActivityFeed entityType="property" entityId={prop.id} />
+        <ActivityFeed key={activityRefresh} entityType="property" entityId={prop.id} />
       </div>
 
       {/* ============================================================ */}
@@ -1099,6 +1115,17 @@ function PropertyDetailPageInner() {
           propertyId={prop.id}
           propertyAddress={prop.display_address}
           onClose={() => setShowSellOppDialog(false)}
+        />
+      )}
+      {showLogCall && (
+        <LogActivityDialog
+          entityType="property"
+          entityId={prop.id}
+          onClose={() => setShowLogCall(false)}
+          onSaved={() => {
+            setShowLogCall(false);
+            setActivityRefresh((k) => k + 1);
+          }}
         />
       )}
     </div>

@@ -110,7 +110,7 @@ export default function ActivityFeed({
                       </Text>
                     )}
                     <Text size="1" style={{ color: "var(--gray-9)" }}>
-                      {formatDate(a.created_at)}
+                      {formatDate(a.happened_at || a.created_at)}
                     </Text>
                     {a.created_by && (
                       <Text size="1" style={{ color: "var(--gray-9)" }}>

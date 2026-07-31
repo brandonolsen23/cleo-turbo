@@ -80,7 +80,13 @@ export function computeOwnershipYears(saleDate: string | null | undefined): numb
 
 export function formatDate(date: string | null | undefined): string {
   if (!date) return "—";
-  const d = new Date(date + "T00:00:00");
+  // Accept both date-only ("2024-08-01") and SQLite datetime ("2024-08-01 14:22:01", UTC)
+  const iso = date.includes("T")
+    ? date
+    : date.includes(" ")
+      ? date.replace(" ", "T") + "Z"
+      : date + "T00:00:00";
+  const d = new Date(iso);
   if (isNaN(d.getTime())) return date;
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
