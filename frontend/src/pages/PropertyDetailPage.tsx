@@ -150,7 +150,7 @@ function TransactionRow({ t, isLatest }: { t: PropertyTransaction; isLatest: boo
   const sellerContacts = (t.parties || []).filter(p => p.side === "seller" && p.contact_name);
 
   return (
-    <div className="border border-[var(--gray-5)] rounded-lg overflow-hidden">
+    <div data-trace={isLatest ? "tx_row_0" : "tx_row_1"} className="border border-[var(--gray-5)] rounded-lg overflow-hidden">
       {/* Summary row — always visible */}
       <button
         onClick={() => setOpen(!open)}
@@ -533,11 +533,11 @@ function PropertyDetailPageInner() {
 
         <div className="flex items-start justify-between mt-2">
           <div>
-            <Heading size="6" weight="bold">{prop.display_address}</Heading>
+            <Heading data-trace="address" size="6" weight="bold">{prop.display_address}</Heading>
             <div className="flex items-center gap-2 mt-1">
-              <Text size="2" style={{ color: "var(--gray-9)" }}>{prop.city}{prop.region ? `, ${prop.region}` : ""}</Text>
+              <Text data-trace="city_region" size="2" style={{ color: "var(--gray-9)" }}>{prop.city}{prop.region ? `, ${prop.region}` : ""}</Text>
               {prop.primary_property_type && (
-                <Badge size="1" variant="soft" color={propertyTypeColor(prop.primary_property_type) as any}>
+                <Badge data-trace="type_badge" size="1" variant="soft" color={propertyTypeColor(prop.primary_property_type) as any}>
                   {propertyTypeLabel(prop.primary_property_type)}
                 </Badge>
               )}
@@ -570,14 +570,14 @@ function PropertyDetailPageInner() {
               </Badge>
             )}
           </div>
-          <Text size="6" weight="bold" className="block mt-1" style={{ color: "var(--gray-12)" }}>
+          <Text data-trace="sale_price" size="6" weight="bold" className="block mt-1" style={{ color: "var(--gray-12)" }}>
             {formatCurrency(prop.most_recent_sale_price)}
           </Text>
         </div>
 
         <div className="rounded-[var(--card-radius)] border border-[var(--gray-6)] p-4">
           <Text size="1" style={{ color: "var(--gray-9)" }}>Last Sale Date</Text>
-          <Text size="6" weight="bold" className="block mt-1" style={{ color: "var(--gray-12)" }}>
+          <Text data-trace="sale_date" size="6" weight="bold" className="block mt-1" style={{ color: "var(--gray-12)" }}>
             {prop.most_recent_sale_date ? formatDate(prop.most_recent_sale_date) : "—"}
           </Text>
           {prop.most_recent_sale_source && (
@@ -589,7 +589,7 @@ function PropertyDetailPageInner() {
 
         <div className="rounded-[var(--card-radius)] border border-[var(--gray-6)] p-4">
           <Text size="1" style={{ color: "var(--gray-9)" }}>Ownership</Text>
-          <Text size="6" weight="bold" className="block mt-1" style={{ color: "var(--gray-12)" }}>
+          <Text data-trace="ownership" size="6" weight="bold" className="block mt-1" style={{ color: "var(--gray-12)" }}>
             {formatOwnership(computeOwnershipYears(prop.most_recent_sale_date))}
           </Text>
           <Text size="1" style={{ color: "var(--gray-9)" }}>
@@ -599,7 +599,7 @@ function PropertyDetailPageInner() {
 
         <div className="rounded-[var(--card-radius)] border border-[var(--gray-6)] p-4">
           <Text size="1" style={{ color: "var(--gray-9)" }}>Building</Text>
-          <Text size="6" weight="bold" className="block mt-1" style={{ color: "var(--gray-12)" }}>
+          <Text data-trace="building" size="6" weight="bold" className="block mt-1" style={{ color: "var(--gray-12)" }}>
             {prop.building_size_raw || "—"}
           </Text>
           <Text size="1" style={{ color: "var(--gray-9)" }}>
@@ -609,7 +609,7 @@ function PropertyDetailPageInner() {
 
         <div className="rounded-[var(--card-radius)] border border-[var(--gray-6)] p-4">
           <Text size="1" style={{ color: "var(--gray-9)" }}>Site</Text>
-          <Text size="6" weight="bold" className="block mt-1" style={{ color: "var(--gray-12)" }}>
+          <Text data-trace="site" size="6" weight="bold" className="block mt-1" style={{ color: "var(--gray-12)" }}>
             {prop.acreage ? `${prop.acreage} ac` : latestGw?.acreage ? `${latestGw.acreage} ac` : "—"}
           </Text>
           <Text size="1" style={{ color: "var(--gray-9)" }}>
@@ -643,7 +643,7 @@ function PropertyDetailPageInner() {
           </div>
 
           {/* Company / party name */}
-          <Text size="4" weight="bold" className="block">
+          <Text data-trace="owner_name" size="4" weight="bold" className="block">
             {resolvedOwnerName}
           </Text>
 
@@ -658,7 +658,7 @@ function PropertyDetailPageInner() {
           )}
 
           {prop.owner_hq_address && (
-            <a
+            <a data-trace="owner_address"
               href={`https://www.google.com/search?q=${encodeURIComponent(prop.owner_hq_address)}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -678,7 +678,7 @@ function PropertyDetailPageInner() {
                 <div className="flex items-center gap-2">
                   <User size={16} style={{ color: "var(--gray-9)" }} />
                   <div className="flex items-center gap-1.5">
-                    <Text size="3" weight="medium">{primaryContact.contact_name}</Text>
+                    <Text data-trace="owner_contact" size="3" weight="medium">{primaryContact.contact_name}</Text>
                     {primaryContact.contact_id && (
                       <Link to={`/contacts/${primaryContact.contact_id}`} className="inline-flex items-center" style={{ color: "var(--gray-9)" }} title="View contact">
                         <ArrowSquareOut size={13} />
@@ -730,7 +730,7 @@ function PropertyDetailPageInner() {
                   </Text>
                 )}
 
-                <Text size="1" style={{ color: "var(--gray-9)" }}>
+                <Text data-trace="owner_from" size="1" style={{ color: "var(--gray-9)" }}>
                   From {prop.transactions?.[0]?.source_id} ({formatDate(prop.transactions?.[0]?.sale_date)})
                 </Text>
               </div>
@@ -747,7 +747,7 @@ function PropertyDetailPageInner() {
                   <Phone size={16} weight="fill" />
                   {formatPhone(prop.transactions[0].buyer_phone)}
                 </a>
-                <Text size="1" style={{ color: "var(--gray-9)" }}>
+                <Text data-trace="owner_from" size="1" style={{ color: "var(--gray-9)" }}>
                   From {prop.transactions[0].source_id} ({formatDate(prop.transactions[0].sale_date)})
                 </Text>
               </div>
@@ -775,7 +775,7 @@ function PropertyDetailPageInner() {
         </div>
 
         {/* Satellite map with parcel boundary */}
-        <div className="col-span-3 rounded-[var(--card-radius)] border border-[var(--gray-6)] overflow-hidden">
+        <div data-trace="map" className="col-span-3 rounded-[var(--card-radius)] border border-[var(--gray-6)] overflow-hidden">
           {prop.lat && prop.lng && MAPBOX_TOKEN ? (
             <Suspense fallback={
               <div className="w-full h-[340px] bg-[var(--gray-3)] flex items-center justify-center">
@@ -841,7 +841,7 @@ function PropertyDetailPageInner() {
             <div className="flex items-center gap-2 mb-3">
               <ChartBar size={16} style={{ color: "var(--gray-9)" }} />
               <Text size="3" weight="medium">Transaction History</Text>
-              <Badge size="1" variant="outline" color="gray">{totalCount}</Badge>
+              <Badge data-trace="tx_count" size="1" variant="outline" color="gray">{totalCount}</Badge>
             </div>
 
             {totalCount === 0 ? (

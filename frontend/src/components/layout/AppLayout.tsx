@@ -27,6 +27,15 @@ export default function AppLayout() {
 
   const isFullBleed = FULL_BLEED_ROUTES.some((r) => location.pathname.startsWith(r));
 
+  // ?embed=1 — render the page alone, no sidebar/header (used by the Trace view iframe)
+  if (new URLSearchParams(location.search).get("embed") === "1") {
+    return (
+      <div style={{ minHeight: "100vh", background: "var(--color-background)" }}>
+        <Outlet />
+      </div>
+    );
+  }
+
   return (
     <div className="app-layout">
       <Sidebar />

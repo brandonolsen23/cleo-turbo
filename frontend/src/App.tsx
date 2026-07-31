@@ -22,6 +22,7 @@ import SourceViewerDrawer from "./components/source/SourceViewerDrawer";
 import DashboardPage from "./pages/DashboardPage";
 import PropertiesPage from "./pages/PropertiesPage";
 import PropertyDetailPage from "./pages/PropertyDetailPage";
+import TracePropertyPage from "./pages/TracePropertyPage";
 import TransactionsPage from "./pages/TransactionsPage";
 import TransactionDetailPage from "./pages/TransactionDetailPage";
 import ContactsPage from "./pages/ContactsPage";
@@ -130,6 +131,7 @@ export default function App() {
             <Suspense fallback={<div className="flex items-center justify-center h-screen"><Text>Loading...</Text></div>}>
               <Routes>
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/trace/properties/:id" element={<TracePropertyPage />} />
                 <Route element={<AppLayout />}>
                   <Route path="/" element={<DashboardPage />} />
                   <Route path="/properties" element={<PropertiesPage />} />
