@@ -1,0 +1,227 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"/>
+<title>Where "Mountedge Inc" comes from</title><style>
+  :root {
+    --gray-1:#fcfcfd; --gray-2:#f9f9fb; --gray-3:#f0f0f3; --gray-4:#e8e8ec;
+    --gray-5:#e0e1e6; --gray-6:#d9d9e0; --gray-7:#cdced6; --gray-8:#b9bbc6;
+    --gray-9:#8b8d98; --gray-10:#80838d; --gray-11:#60646c; --gray-12:#1c2024;
+    --jade-2:#f4fbf7; --jade-6:#acdec8; --jade-9:#29a383; --jade-11:#208368;
+    --amber-2:#fefbe9; --amber-4:#fff7c2; --amber-11:#ab6400;
+    --violet-11:#6550b9; --blue-11:#0d74ce; --cyan-11:#107d98;
+    --card-radius:8px;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; height:100%; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+    color:var(--gray-12); background:var(--gray-1); overflow:hidden;
+  }
+  .legend {
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    padding:8px 16px; border-bottom:1px solid var(--gray-4); background:var(--gray-1);
+  }
+  .legend .lab { font-size:11px; font-weight:500; color:var(--gray-9); }
+  .legend .item { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--gray-9); }
+  .legend .swatch { display:inline-block; width:16px; height:2px; border-radius:2px; }
+  .legend .swatch.dashed {
+    height:0; border-top:2px dashed var(--gray-8); background:none; width:18px;
+  }
+  .legend .chip { display:inline-block; width:12px; height:12px; border-radius:3px; }
+  .ctrls { margin-left:auto; display:flex; align-items:center; gap:4px; }
+  .ctrls button {
+    padding:2px 8px; border-radius:4px; border:1px solid var(--gray-6);
+    background:#fff; color:var(--gray-11); font-size:11px; cursor:pointer;
+  }
+  .ctrls button:hover { background:var(--gray-2); }
+  .ctrls .pct { font-size:11px; color:var(--gray-9); min-width:40px; text-align:center;
+    font-variant-numeric:tabular-nums; }
+
+  #canvas { position:relative; overflow:hidden; height:calc(100vh - 41px);
+    background:var(--gray-1); cursor:grab; touch-action:none; }
+  #canvas.grabbing { cursor:grabbing; }
+  #inner { position:relative; display:flex; align-items:flex-start; gap:140px;
+    transform-origin:0 0; min-width:fit-content; padding:8px; }
+  #wires { position:absolute; top:0; left:0; pointer-events:none; z-index:10; overflow:visible; }
+
+  .col { display:flex; flex-direction:column; gap:28px; flex-shrink:0; }
+
+  .card { border:1px solid var(--gray-6); border-radius:var(--card-radius);
+    background:#fff; flex-shrink:0; }
+  .card-hd { padding:8px 12px; border-bottom:1px solid var(--gray-4);
+    background:var(--gray-2); border-radius:var(--card-radius) var(--card-radius) 0 0; }
+  .card-hd .t { font-size:13px; font-weight:500; color:var(--gray-12); }
+  .card-hd .s { font-size:10px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    color:var(--gray-9); margin-top:1px; }
+  .card-bd { padding:4px 0 6px; }
+
+  .sec { font-size:9.5px; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--gray-9); padding:7px 12px 3px; }
+
+  .row { position:relative; display:flex; align-items:flex-start; gap:8px;
+    padding:2.5px 12px; cursor:pointer; }
+  .row:hover { background:var(--gray-2); }
+  .row.empty { background:var(--amber-2); box-shadow:inset 0 0 0 1px var(--amber-4); }
+  .row.locked { background:var(--jade-2); box-shadow:inset 0 0 0 1px var(--jade-6); }
+  .row .lbl { font-size:10.5px; color:var(--gray-11); flex:0 0 auto;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .row .val { font-size:10.5px; color:var(--gray-12); margin-left:auto;
+    text-align:left; word-break:break-word; white-space:pre-wrap; }
+  .row .val.mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:9.5px;
+    color:var(--gray-11); }
+  .row .val.em { color:var(--amber-11); font-style:italic; }
+  .row.stack { flex-direction:column; align-items:stretch; gap:1px; padding:4px 12px 5px; }
+  .row.stack .lbl { color:var(--gray-12); }
+  .row.stack .val { margin-left:0; padding-left:8px; border-left:2px solid var(--gray-4); }
+  .dot { position:absolute; top:6px; width:7px; height:7px; border-radius:50%;
+    background:var(--gray-8); }
+  .dot.in { left:-3.5px; }
+  .dot.out { right:-3.5px; }
+  .row.dim { opacity:.18; }
+
+  .lane { position:relative; flex-shrink:0; width:228px; align-self:stretch; }
+  .node { position:absolute; left:0; right:0; display:flex; align-items:stretch;
+    border:1px solid var(--jade-6); background:var(--jade-2); border-radius:6px;
+    cursor:pointer; }
+  .node.locked { border-color:var(--jade-9); }
+  .node.dim { opacity:.18; }
+  .node .pins { display:flex; flex-direction:column; justify-content:space-around; padding:4px 0; }
+  .node .pins.l { margin-left:-4px; }
+  .node .pins.r { margin-right:-4px; }
+  .node .pin { width:7px; height:7px; border-radius:50%; background:var(--jade-9); }
+  .node .body { flex:1; padding:5px 7px; text-align:center;
+    display:flex; flex-direction:column; justify-content:center; }
+  .node .nl { font-size:10px; font-weight:500; line-height:1.2; color:var(--jade-11); }
+  .node .nm { font-size:8.5px; line-height:1.2; color:var(--gray-9);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; margin-top:1px; }
+  .node .nd { font-size:9px; line-height:1.35; color:var(--gray-11); margin-top:4px;
+    padding-top:4px; border-top:1px solid var(--jade-6); text-align:left; }
+
+  #detail { position:fixed; left:0; right:0; bottom:0; border-top:1px solid var(--gray-4);
+    background:var(--gray-1); padding:10px 16px; display:none; z-index:40; }
+  #detail .hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  #detail .id { font-size:12px; font-weight:500;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  #detail pre { margin:0; font-size:11.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    padding:10px; border-radius:6px; background:#fff; border:1px solid var(--gray-4);
+    max-height:180px; overflow:auto; white-space:pre-wrap; color:var(--gray-12); }
+  #detail button { border:none; background:none; color:var(--gray-9); font-size:12px; cursor:pointer; }
+
+.row .val.big{font-size:13px;font-weight:600;color:var(--jade-11)}
+.row.empty .val.big{color:var(--amber-11)}
+.node.decision{border-color:#e5a000;background:#fffbeb}
+.node.decision .nl{color:#ab6400}
+.node.decision .pin{background:#e5a000}
+.node.decision .nd{border-top-color:#f5d90a}
+.branch{font-size:9px;line-height:1.35;margin-top:5px;padding:3px 5px;border-radius:3px}
+.branch.taken{background:#e6f7ed;color:#208368;border:1px solid #acdec8}
+.branch.alt{background:var(--gray-3);color:var(--gray-9);border:1px dashed var(--gray-7);margin-top:3px}
+.node .nd{text-align:left}
+</style></head><body>
+<div class="legend">
+ <span class="lab">Wire:</span>
+ <span class="item"><span class="swatch dashed"></span>Unchanged</span>
+ <span class="item"><span class="swatch" style="background:#6550b9"></span>Pulled out of text</span>
+ <span class="item"><span class="swatch" style="background:#1a7a63"></span>Restructured</span>
+ <span class="item"><span class="swatch" style="background:#107d98"></span>Derived</span>
+ <span class="item"><span class="swatch" style="background:#c62a2f"></span>Branch not taken → value never set</span>
+ <span class="lab" style="color:var(--gray-8)">|</span>
+ <span class="item"><span class="chip" style="background:#fffbeb;border:1px solid #e5a000"></span>Decision node</span>
+ <span class="lab">PRO_56859 · Owner card · "Mountedge Inc"</span>
+ <span class="ctrls"><button id="zo">−</button><span class="pct" id="pct">100%</span>
+ <button id="zi">+</button><button id="rst">Reset</button></span></div>
+<div id="canvas"><div id="inner"><svg id="wires"></svg></div></div>
+<div id="detail"><div class="hd"><span class="id" id="dId"></span><button id="dX">Close</button></div><pre id="dVal"></pre></div>
+<script>
+const D={"cols": [{"title": "Raw RT source", "sub": "detail_011.html", "note": "the Transferee(s) block, verbatim", "rows": [{"id": "r.tee", "lbl": "\u00a7 Transferee(s)", "v": "Mountedge Inc&nbsp; &nbsp;\n<em></em>\n<p />Attn: Marinus Van Ginkel\n324332 Mount Elgin Rd\nMount Elgin, Ontario\nN0J 1N0", "mono": 1, "stack": 1}, {"id": "r.bldg", "lbl": "export.json[11].bldg", "v": "__EMPTY__", "mono": 1, "stack": 1}, {"id": "r.site", "lbl": "\u00a7 Site  (no building)", "v": "Conc 5 - Dereham, Part Lot 9\nPIN: 00011-0033\n107.38 acre", "mono": 1, "stack": 1}], "w": 300}, {"title": "Assembled", "sub": "pipeline/assembled/", "note": "RT200339\u2026pos011.json", "rows": [{"id": "a.party", "lbl": "transferee.party_lines", "v": "[\"Mountedge Inc\"]"}, {"id": "a.trade", "lbl": "transferee.trade_name", "v": "__EMPTY__"}, {"id": "a.contact", "lbl": "transferee.contact_lines", "v": "[\"Attn: Marinus Van Ginkel\",\n \"324332 Mount Elgin Rd\",\n \"Mount Elgin, Ontario\",\"N0J 1N0\"]"}, {"id": "a.bldg", "lbl": "export.bldg", "v": "__EMPTY__"}], "w": 270}, {"title": "Classified", "sub": "pipeline/classified/", "note": "same filename", "rows": [{"id": "c.parties", "lbl": "buyer.parties", "v": "[{name:\"Mountedge Inc\"}]"}, {"id": "c.contacts", "lbl": "buyer.contacts", "v": "[{name:\"Marinus Van Ginkel\",\n  title:\"attn\"}]"}, {"id": "c.bsr", "lbl": "site.building_size_raw", "v": "__EMPTY__"}], "w": 260}, {"title": "Clean record", "sub": "clean-data/rt/", "note": "RT200339.json", "rows": [{"id": "k.parties", "lbl": "buyer.parties", "v": "[{\"name\": \"Mountedge Inc\"}]"}, {"id": "k.contacts", "lbl": "buyer.contacts", "v": "[{\"name\":\"Marinus Van Ginkel\",\n  \"title\":\"attn\"}]"}, {"id": "k.bsr", "lbl": "site.building_size_raw", "v": "__EMPTY__"}], "w": 265}, {"title": "SQLite", "sub": "data/cleo.db", "note": "what actually got written", "rows": [{"id": "d.tp", "lbl": "transaction_parties.party_name", "v": "\"Mountedge Inc\"  (buyer)"}, {"id": "d.tp2", "lbl": "transaction_parties.party_name", "v": "\"\"  (second buyer row)"}, {"id": "d.own", "lbl": "properties.current_owner_name", "v": "__EMPTY__", "big": 1}, {"id": "d.grp", "lbl": "properties.current_owner_group_id", "v": "__EMPTY__"}, {"id": "d.bsr", "lbl": "properties.building_size_raw", "v": "__EMPTY__"}], "w": 290}, {"title": "API response", "sub": "GET /api/properties/PRO_56859", "note": "SELECT * FROM properties", "rows": [{"id": "p.own", "lbl": "current_owner_name", "v": "__EMPTY__", "big": 1}, {"id": "p.grp", "lbl": "current_owner_group_id", "v": "__EMPTY__"}, {"id": "p.tx", "lbl": "transactions[0].parties[]", "v": "[{side:\"buyer\",\n  party_name:\"Mountedge Inc\"},\u2026]"}, {"id": "p.bp", "lbl": "transactions[0].buyer_parties[]", "v": "[\"Mountedge Inc\"]"}], "w": 280}, {"title": "Rendered on screen", "sub": "PropertyDetailPage.tsx", "note": "the Owner card", "rows": [{"id": "s.owner", "lbl": "L575  <Heading> Owner", "v": "Mountedge Inc", "big": 1}, {"id": "s.contact", "lbl": "L701  primary contact", "v": "Marinus Van Ginkel  (attn)"}, {"id": "s.addr", "lbl": "L668  owner address", "v": "324332 Mount Elgin Road,\nMount Elgin, Ontario N0J 1N0"}], "w": 300}], "lanes": [[{"id": "ptee", "label": "parse_transferee", "module": "_parse_party_block", "desc": "Splits the Transferee block on the italic tag: names above it, trade name inside it, mailing address below. The italic tag is empty here so there is no trade name.", "ins": ["r.tee"], "outs": [["a.party", "restructure"], ["a.trade", "extract"], ["a.contact", "restructure"]], "kind": "rule", "taken": null, "alt": null}, {"id": "pexp", "label": "parse_export", "module": "parsers/export.py", "desc": "Copies the export row across. The bldg field is blank on this record \u2014 it is land, not a building.", "ins": ["r.bldg"], "outs": [["a.bldg", "pass"]], "kind": "rule", "taken": null, "alt": null}], [{"id": "cbuy", "label": "classifier \u00b7 buyer", "module": "engines/rt/classifier", "desc": "Turns the party lines into named entities, and reads the \u201cAttn:\u201d prefix on the contact block into a person with the title attn.", "ins": ["a.party", "a.contact"], "outs": [["c.parties", "restructure"], ["c.contacts", "extract"]], "kind": "rule", "taken": null, "alt": null}, {"id": "cbs", "label": "building_size parser", "module": "engines/rt/building_size.py", "desc": "Parses the free-text bldg string into a value and unit. Nothing to parse here, so building_size_raw stays empty. About 76% of records are like this.", "ins": ["a.bldg"], "outs": [["c.bsr", "pass"]], "kind": "rule", "taken": null, "alt": null}], [{"id": "cmp", "label": "compile to clean record", "module": "engines/rt/compile.py", "desc": "Buyer parties, contacts and the empty building size are carried into the clean record unchanged.", "ins": ["c.parties", "c.contacts", "c.bsr"], "outs": [["k.parties", "pass"], ["k.contacts", "pass"], ["k.bsr", "pass"]], "kind": "rule", "taken": null, "alt": null}], [{"id": "wtp", "label": "write transaction_parties", "module": "writer.py \u00b7 pass 3", "desc": "Every buyer and seller party on the transaction is written as its own row. This is why the name survives at all.", "ins": ["k.parties"], "outs": [["d.tp", "pass"], ["d.tp2", "derive"]], "kind": "rule", "taken": null, "alt": null}, {"id": "wdec", "label": "IF building_size_raw AND sale_date is latest", "module": "writer.py:736", "desc": "THE BRANCH. The owner assignment is nested inside this building-size check. This property is land with no reported building size, so the condition is FALSE and the whole block is skipped \u2014 including the owner lines that have nothing to do with building size.", "ins": ["k.bsr"], "outs": [["d.own", "fail"], ["d.grp", "fail"], ["d.bsr", "pass"]], "kind": "decision", "taken": "FALSE \u2014 no building size, block skipped", "alt": "TRUE would have run writer.py:747  owner_name = buyer_parties[0].name  and looked up the group id"}, {"id": "wins", "label": "INSERT INTO properties", "module": "writer.py:958", "desc": "Writes the row with owner_name still at its initialised value of empty string from writer.py:712.", "ins": ["k.parties"], "outs": [["d.own", "fail"]], "kind": "rule", "taken": null, "alt": null}], [{"id": "sel", "label": "SELECT * FROM properties", "module": "properties.py:268", "desc": "Returns the property row, then a second query attaches the transactions and their parties.", "ins": ["d.own", "d.grp", "d.tp"], "outs": [["p.own", "pass"], ["p.grp", "pass"], ["p.tx", "pass"], ["p.bp", "pass"]], "kind": "rule", "taken": null, "alt": null}], [{"id": "fdec", "label": "IF owner is blank / N/A / Named Individual(s)", "module": "PropertyDetailPage.tsx:509", "desc": "THE FALLBACK. The page checks whether the stored owner is unusable. It is empty, so the page ignores the database entirely and reads the owner live from the transaction instead.", "ins": ["p.own"], "outs": [["s.owner", "fail"]], "kind": "decision", "taken": "TRUE \u2014 stored owner is empty, fall back", "alt": "FALSE would have printed properties.current_owner_name straight through"}, {"id": "fcoal", "label": "latestBuyerParties[0].party_name  ||  buyer_parties[0]  ||  \"Unknown Owner\"", "module": "PropertyDetailPage.tsx:511", "desc": "Three fallbacks in order. The first one has a value, so the screen shows Mountedge Inc. Nothing on the page indicates this did not come from the owner field.", "ins": ["p.tx", "p.bp"], "outs": [["s.owner", "derive"]], "kind": "decision", "taken": "1st branch \u2014 transactions[0].parties buyer side", "alt": "if all three were empty the page would print the words Unknown Owner"}, {"id": "fcon", "label": "latestBuyerParties.find(p => p.contact_name)", "module": "PropertyDetailPage.tsx:508", "desc": "Picks the first buyer party that carries a person name, and shows their attn title beside it.", "ins": ["p.tx"], "outs": [["s.contact", "extract"]], "kind": "rule", "taken": null, "alt": null}, {"id": "fadr", "label": "formatMailingAddress", "module": "PropertyDetailPage.tsx:668", "desc": "Reads the buyer mailing address rows and prints them as one line.", "ins": ["p.tx"], "outs": [["s.addr", "restructure"]], "kind": "rule", "taken": null, "alt": null}]], "EMPTY": "__EMPTY__"},TC={pass:"#b9bbc6",extract:"#6550b9",parse:"#0d74ce",restructure:"#1a7a63",derive:"#107d98",fail:"#c62a2f"};
+const inner=document.getElementById("inner"),svg=document.getElementById("wires");
+let zoom=1,panX=16,panY=16,hovered=null,locked=null,CONNS=[],NA={},FWD=new Map(),BACK=new Map();
+function mkRow(f){const r=document.createElement("div");const em=f.v===D.EMPTY;
+ r.className="row"+(f.stack?" stack":"")+(em?" empty":"");r.dataset.fieldId=f.id;
+ const a=document.createElement("span");a.className="dot in";const b=document.createElement("span");b.className="dot out";
+ const l=document.createElement("span");l.className="lbl";l.textContent=f.lbl;
+ const v=document.createElement("span");v.className="val"+(f.mono?" mono":"")+(em?" em":"")+(f.big?" big":"");
+ v.textContent=em?"EMPTY":f.v;r.append(a,l,v,b);
+ r.onpointerenter=()=>{hovered=f.id;draw()};r.onpointerleave=()=>{hovered=null;draw()};
+ r.onclick=e=>{e.stopPropagation();lock(f.id,em?"(empty)":f.v)};return r;}
+function mkCard(c){const el=document.createElement("div");el.className="card";el.style.width=c.w+"px";
+ const h=document.createElement("div");h.className="card-hd";
+ const t=document.createElement("div");t.className="t";t.textContent=c.title;
+ const s=document.createElement("div");s.className="s";s.textContent=c.sub;
+ const n=document.createElement("div");n.className="s";n.style.fontFamily="inherit";n.style.marginTop="3px";n.textContent=c.note;
+ h.append(t,s,n);const b=document.createElement("div");b.className="card-bd";
+ c.rows.forEach(f=>b.append(mkRow(f)));el.append(h,b);return el;}
+function mkLane(defs){const L=document.createElement("div");L.className="lane";L.style.width="250px";
+ defs.forEach((d,i)=>{const el=document.createElement("div");
+  el.className="node"+(d.kind==="decision"?" decision":"");el.dataset.node=d.id;el.style.top=(i*130+30)+"px";
+  const pl=document.createElement("div");pl.className="pins l";
+  d.ins.forEach((_,j)=>{const p=document.createElement("span");p.className="pin";p.dataset.anchor=`n:${d.id}:in:${j}`;pl.append(p)});
+  const bd=document.createElement("div");bd.className="body";
+  const nl=document.createElement("div");nl.className="nl";nl.textContent=d.label;
+  const nm=document.createElement("div");nm.className="nm";nm.textContent=d.module;
+  const nd=document.createElement("div");nd.className="nd";nd.textContent=d.desc;bd.append(nl,nm,nd);
+  if(d.taken){const t=document.createElement("div");t.className="branch taken";t.textContent="→ "+d.taken;bd.append(t);}
+  if(d.alt){const a=document.createElement("div");a.className="branch alt";a.textContent="not taken: "+d.alt;bd.append(a);}
+  const pr=document.createElement("div");pr.className="pins r";
+  d.outs.forEach((_,j)=>{const p=document.createElement("span");p.className="pin";p.dataset.anchor=`n:${d.id}:out:${j}`;pr.append(p)});
+  el.append(pl,bd,pr);
+  el.onpointerenter=()=>{hovered=`n:${d.id}:in:0`;draw()};el.onpointerleave=()=>{hovered=null;draw()};
+  el.onclick=e=>{e.stopPropagation();lock(`n:${d.id}:in:0`,{node:d.label,where:d.module,what:d.desc,branchTaken:d.taken||null,branchNotTaken:d.alt||null,reads:d.ins,writes:d.outs.map(o=>o[0])})};
+  L.append(el)});return L;}
+const laneEls=[];
+D.cols.forEach((c,i)=>{inner.append(mkCard(c));if(D.lanes[i]){const L=mkLane(D.lanes[i]);laneEls.push([D.lanes[i],L]);inner.append(L);}});
+D.lanes.flat().forEach(d=>{NA[d.id]=[...d.ins.map((_,i)=>`n:${d.id}:in:${i}`),...d.outs.map((_,i)=>`n:${d.id}:out:${i}`)];
+ d.ins.forEach((f,i)=>CONNS.push({from:f,to:`n:${d.id}:in:${i}`,type:d.outs[0][1]}));
+ d.outs.forEach(([f,t],i)=>CONNS.push({from:`n:${d.id}:out:${i}`,to:f,type:t}));});
+const av=id=>id.startsWith("n:")?"nd:"+id.split(":")[1]:id;
+CONNS.forEach(c=>{const u=av(c.from),v=av(c.to);if(u===v)return;
+ if(!FWD.has(u))FWD.set(u,new Set());if(!BACK.has(v))BACK.set(v,new Set());FWD.get(u).add(v);BACK.get(v).add(u)});
+function aEl(id,role){return id.startsWith("n:")?inner.querySelector(`[data-anchor="${id}"]`)
+ :(inner.querySelector(`[data-field-id="${CSS.escape(id)}"]`)||{querySelector:()=>null}).querySelector(role==="out"?".dot.out":".dot.in");}
+function layout(){const ir=inner.getBoundingClientRect();
+ const y=(id,r)=>{const e=aEl(id,r);if(!e)return null;const b=e.getBoundingClientRect();return (b.top+b.height/2-ir.top)/zoom;};
+ laneEls.forEach(([defs,L])=>{const it=[];
+  defs.forEach(d=>{const n=L.querySelector(`[data-node="${d.id}"]`);if(!n)return;const ys=[];
+   d.ins.forEach(f=>{const v=y(f,"out");if(v!=null)ys.push(v)});
+   d.outs.forEach(([f])=>{const v=y(f,"in");if(v!=null)ys.push(v)});
+   it.push({el:n,h:n.offsetHeight,want:ys.length?ys.reduce((a,b)=>a+b,0)/ys.length:0})});
+  it.sort((a,b)=>a.want-b.want);let cur=-1e9;
+  it.forEach(x=>{x.top=Math.max(x.want-x.h/2,cur+12);cur=x.top+x.h});
+  for(let i=it.length-1;i>0;i--){const x=it[i],p=it[i-1],id=x.want-x.h/2;if(x.top>id)x.top=Math.max(id,p.top+p.h+12)}
+  it.forEach(x=>x.el.style.top=x.top+"px")})}
+function walk(s,m){const q=[s],seen=new Set([s]);while(q.length){const c=q.pop();
+ for(const n of (m.get(c)||[]))if(!seen.has(n)){seen.add(n);q.push(n)}}return seen;}
+function chain(){const s0=locked||hovered;if(!s0)return null;const s=av(s0),u=walk(s,BACK),d=walk(s,FWD);
+ const all=new Set([...u,...d]);return{has:v=>all.has(v),edge:(a,b)=>(u.has(a)&&u.has(b))||(d.has(a)&&d.has(b))};}
+function draw(){const ir=inner.getBoundingClientRect();
+ svg.setAttribute("width",inner.scrollWidth);svg.setAttribute("height",inner.scrollHeight);
+ const ch=chain();let o="";
+ for(const c of CONNS){const a=aEl(c.from,"out"),b=aEl(c.to,"in");if(!a||!b)continue;
+  const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+  const x1=(ra.left+ra.width/2-ir.left)/zoom,y1=(ra.top+ra.height/2-ir.top)/zoom;
+  const x2=(rb.left+rb.width/2-ir.left)/zoom,y2=(rb.top+rb.height/2-ir.top)/zoom,dx=(x2-x1)*0.4;
+  const hot=ch&&ch.edge(av(c.from),av(c.to)),dim=ch&&!hot;
+  const dash=c.type==="pass"?'stroke-dasharray="4 3"':(c.type==="fail"?'stroke-dasharray="2 4"':"");
+  o+=`<path d="M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}" fill="none" stroke="${TC[c.type]}" stroke-width="${hot?2.6:1.2}" stroke-opacity="${dim?.06:hot?1:.35}" ${dash}/>`;}
+ svg.innerHTML=o;
+ inner.querySelectorAll(".row").forEach(r=>{r.classList.toggle("dim",!(!ch||ch.has(r.dataset.fieldId)));
+  r.classList.toggle("locked",locked===r.dataset.fieldId)});
+ inner.querySelectorAll(".node").forEach(n=>{n.classList.toggle("dim",!(!ch||ch.has("nd:"+n.dataset.node)));
+  n.classList.toggle("locked",locked!=null&&(NA[n.dataset.node]||[]).includes(locked))});}
+function lock(id,v){if(locked===id){locked=null;document.getElementById("detail").style.display="none";}
+ else{locked=id;document.getElementById("dId").textContent=id;
+  document.getElementById("dVal").textContent=typeof v==="string"?v:JSON.stringify(v,null,2);
+  document.getElementById("detail").style.display="block";}draw();}
+document.getElementById("dX").onclick=()=>{locked=null;document.getElementById("detail").style.display="none";draw()};
+const cv=document.getElementById("canvas");
+function ap(){inner.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;document.getElementById("pct").textContent=Math.round(zoom*100)+"%"}
+function za(f,cx,cy){const nz=Math.min(2.5,Math.max(.05,zoom*f)),k=nz/zoom;panX=cx-(cx-panX)*k;panY=cy-(cy-panY)*k;zoom=nz;ap();draw()}
+cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect();
+ if(e.ctrlKey||e.metaKey)za(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top);else{panX-=e.deltaX;panY-=e.deltaY;ap()}},{passive:false});
+let dr=null;cv.addEventListener("pointerdown",e=>{if(e.target.closest(".row")||e.target.closest(".node"))return;
+ dr={x:e.clientX,y:e.clientY,ox:panX,oy:panY};cv.classList.add("grabbing");cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!dr)return;panX=dr.ox+(e.clientX-dr.x);panY=dr.oy+(e.clientY-dr.y);ap()});
+["pointerup","pointerleave"].forEach(v=>cv.addEventListener(v,()=>{dr=null;cv.classList.remove("grabbing")}));
+document.getElementById("zi").onclick=()=>za(1.2,400,260);document.getElementById("zo").onclick=()=>za(1/1.2,400,260);
+document.getElementById("rst").onclick=()=>{zoom=.62;panX=16;panY=16;ap();draw()};
+requestAnimationFrame(()=>requestAnimationFrame(()=>{layout();requestAnimationFrame(()=>{zoom=.62;ap();draw()})}));
+window.addEventListener("resize",()=>{layout();draw()});
+</script></body></html>

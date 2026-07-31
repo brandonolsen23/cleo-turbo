@@ -1,0 +1,227 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"/>
+<title>Property Detail · every rendered item, traced</title><style>
+  :root {
+    --gray-1:#fcfcfd; --gray-2:#f9f9fb; --gray-3:#f0f0f3; --gray-4:#e8e8ec;
+    --gray-5:#e0e1e6; --gray-6:#d9d9e0; --gray-7:#cdced6; --gray-8:#b9bbc6;
+    --gray-9:#8b8d98; --gray-10:#80838d; --gray-11:#60646c; --gray-12:#1c2024;
+    --jade-2:#f4fbf7; --jade-6:#acdec8; --jade-9:#29a383; --jade-11:#208368;
+    --amber-2:#fefbe9; --amber-4:#fff7c2; --amber-11:#ab6400;
+    --violet-11:#6550b9; --blue-11:#0d74ce; --cyan-11:#107d98;
+    --card-radius:8px;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; height:100%; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+    color:var(--gray-12); background:var(--gray-1); overflow:hidden;
+  }
+  .legend {
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    padding:8px 16px; border-bottom:1px solid var(--gray-4); background:var(--gray-1);
+  }
+  .legend .lab { font-size:11px; font-weight:500; color:var(--gray-9); }
+  .legend .item { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--gray-9); }
+  .legend .swatch { display:inline-block; width:16px; height:2px; border-radius:2px; }
+  .legend .swatch.dashed {
+    height:0; border-top:2px dashed var(--gray-8); background:none; width:18px;
+  }
+  .legend .chip { display:inline-block; width:12px; height:12px; border-radius:3px; }
+  .ctrls { margin-left:auto; display:flex; align-items:center; gap:4px; }
+  .ctrls button {
+    padding:2px 8px; border-radius:4px; border:1px solid var(--gray-6);
+    background:#fff; color:var(--gray-11); font-size:11px; cursor:pointer;
+  }
+  .ctrls button:hover { background:var(--gray-2); }
+  .ctrls .pct { font-size:11px; color:var(--gray-9); min-width:40px; text-align:center;
+    font-variant-numeric:tabular-nums; }
+
+  #canvas { position:relative; overflow:hidden; height:calc(100vh - 41px);
+    background:var(--gray-1); cursor:grab; touch-action:none; }
+  #canvas.grabbing { cursor:grabbing; }
+  #inner { position:relative; display:flex; align-items:flex-start; gap:140px;
+    transform-origin:0 0; min-width:fit-content; padding:8px; }
+  #wires { position:absolute; top:0; left:0; pointer-events:none; z-index:10; overflow:visible; }
+
+  .col { display:flex; flex-direction:column; gap:28px; flex-shrink:0; }
+
+  .card { border:1px solid var(--gray-6); border-radius:var(--card-radius);
+    background:#fff; flex-shrink:0; }
+  .card-hd { padding:8px 12px; border-bottom:1px solid var(--gray-4);
+    background:var(--gray-2); border-radius:var(--card-radius) var(--card-radius) 0 0; }
+  .card-hd .t { font-size:13px; font-weight:500; color:var(--gray-12); }
+  .card-hd .s { font-size:10px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    color:var(--gray-9); margin-top:1px; }
+  .card-bd { padding:4px 0 6px; }
+
+  .sec { font-size:9.5px; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--gray-9); padding:7px 12px 3px; }
+
+  .row { position:relative; display:flex; align-items:flex-start; gap:8px;
+    padding:2.5px 12px; cursor:pointer; }
+  .row:hover { background:var(--gray-2); }
+  .row.empty { background:var(--amber-2); box-shadow:inset 0 0 0 1px var(--amber-4); }
+  .row.locked { background:var(--jade-2); box-shadow:inset 0 0 0 1px var(--jade-6); }
+  .row .lbl { font-size:10.5px; color:var(--gray-11); flex:0 0 auto;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .row .val { font-size:10.5px; color:var(--gray-12); margin-left:auto;
+    text-align:left; word-break:break-word; white-space:pre-wrap; }
+  .row .val.mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:9.5px;
+    color:var(--gray-11); }
+  .row .val.em { color:var(--amber-11); font-style:italic; }
+  .row.stack { flex-direction:column; align-items:stretch; gap:1px; padding:4px 12px 5px; }
+  .row.stack .lbl { color:var(--gray-12); }
+  .row.stack .val { margin-left:0; padding-left:8px; border-left:2px solid var(--gray-4); }
+  .dot { position:absolute; top:6px; width:7px; height:7px; border-radius:50%;
+    background:var(--gray-8); }
+  .dot.in { left:-3.5px; }
+  .dot.out { right:-3.5px; }
+  .row.dim { opacity:.18; }
+
+  .lane { position:relative; flex-shrink:0; width:228px; align-self:stretch; }
+  .node { position:absolute; left:0; right:0; display:flex; align-items:stretch;
+    border:1px solid var(--jade-6); background:var(--jade-2); border-radius:6px;
+    cursor:pointer; }
+  .node.locked { border-color:var(--jade-9); }
+  .node.dim { opacity:.18; }
+  .node .pins { display:flex; flex-direction:column; justify-content:space-around; padding:4px 0; }
+  .node .pins.l { margin-left:-4px; }
+  .node .pins.r { margin-right:-4px; }
+  .node .pin { width:7px; height:7px; border-radius:50%; background:var(--jade-9); }
+  .node .body { flex:1; padding:5px 7px; text-align:center;
+    display:flex; flex-direction:column; justify-content:center; }
+  .node .nl { font-size:10px; font-weight:500; line-height:1.2; color:var(--jade-11); }
+  .node .nm { font-size:8.5px; line-height:1.2; color:var(--gray-9);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; margin-top:1px; }
+  .node .nd { font-size:9px; line-height:1.35; color:var(--gray-11); margin-top:4px;
+    padding-top:4px; border-top:1px solid var(--jade-6); text-align:left; }
+
+  #detail { position:fixed; left:0; right:0; bottom:0; border-top:1px solid var(--gray-4);
+    background:var(--gray-1); padding:10px 16px; display:none; z-index:40; }
+  #detail .hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  #detail .id { font-size:12px; font-weight:500;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  #detail pre { margin:0; font-size:11.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    padding:10px; border-radius:6px; background:#fff; border:1px solid var(--gray-4);
+    max-height:180px; overflow:auto; white-space:pre-wrap; color:var(--gray-12); }
+  #detail button { border:none; background:none; color:var(--gray-9); font-size:12px; cursor:pointer; }
+
+.row .val.big{font-size:13px;font-weight:600;color:var(--jade-11)}
+.row.empty .val.big{color:var(--amber-11)}
+.node.decision{border-color:#e5a000;background:#fffbeb}
+.node.decision .nl{color:#ab6400}
+.node.decision .pin{background:#e5a000}
+.node.decision .nd{border-top-color:#f5d90a}
+.branch{font-size:9px;line-height:1.35;margin-top:5px;padding:3px 5px;border-radius:3px}
+.branch.taken{background:#e6f7ed;color:#208368;border:1px solid #acdec8}
+.branch.alt{background:var(--gray-3);color:var(--gray-9);border:1px dashed var(--gray-7);margin-top:3px}
+.node .nd{text-align:left}
+</style></head><body>
+<div class="legend">
+ <span class="lab">Wire:</span>
+ <span class="item"><span class="swatch dashed"></span>Unchanged</span>
+ <span class="item"><span class="swatch" style="background:#6550b9"></span>Pulled out of text</span>
+ <span class="item"><span class="swatch" style="background:#1a7a63"></span>Restructured</span>
+ <span class="item"><span class="swatch" style="background:#107d98"></span>Derived</span>
+ <span class="item"><span class="swatch" style="background:#c62a2f"></span>Branch not taken → value never set</span>
+ <span class="lab" style="color:var(--gray-8)">|</span>
+ <span class="item"><span class="chip" style="background:#fffbeb;border:1px solid #e5a000"></span>Decision node</span>
+ <span class="lab">PRO_56859 · 32 Mount Elgin Road · every item on the page</span>
+ <span class="ctrls"><button id="zo">−</button><span class="pct" id="pct">100%</span>
+ <button id="zi">+</button><button id="rst">Reset</button></span></div>
+<div id="canvas"><div id="inner"><svg id="wires"></svg></div></div>
+<div id="detail"><div class="hd"><span class="id" id="dId"></span><button id="dX">Close</button></div><pre id="dVal"></pre></div>
+<script>
+const D={"cols": [{"title": "Raw Realtrack page", "sub": "the two sales that make this property", "note": "verbatim from the source", "w": 300, "rows": [{"id": "r.addr", "lbl": "address (bold, top of page)", "v": "32 MOUNT ELGIN RD", "mono": 1, "stack": 1}, {"id": "r.cityreg", "lbl": "city : region line", "v": "SW Oxford : Oxford", "mono": 1, "stack": 1}, {"id": "r.dateprice", "lbl": "date + price line", "v": "24 Jul 2026   $3,775,000", "mono": 1, "stack": 1}, {"id": "r.seller", "lbl": "Transferor(s) \u2014 sellers", "v": "Marigold Holsteins Inc", "mono": 1, "stack": 1}, {"id": "r.buyer", "lbl": "Transferee(s) \u2014 buyers", "v": "Mountedge Inc\nAttn: Marinus Van Ginkel\n324332 Mount Elgin Rd\nMount Elgin, Ontario  N0J 1N0", "mono": 1, "stack": 1}, {"id": "r.site", "lbl": "Site section", "v": "Conc 5 - Dereham, Part Lot 9\nPIN: 00011-0033\n107.38 acre", "mono": 1, "stack": 1}, {"id": "r.arn", "lbl": "Assessment Roll Number", "v": "32 11 010 030 13200", "mono": 1, "stack": 1}, {"id": "r.old", "lbl": "the 2006 sale (RT48820)", "v": "16 May 2006   $600,000", "mono": 1, "stack": 1}]}, {"title": "Clean record", "sub": "clean-data/rt/RT200339.json", "note": "after parsing, classifying and address-standardising", "w": 290, "rows": [{"id": "k.disp", "lbl": "standardised address", "v": "32 Mount Elgin Road"}, {"id": "k.city", "lbl": "city", "v": "SW Oxford"}, {"id": "k.region", "lbl": "region", "v": "Oxford County"}, {"id": "k.date", "lbl": "sale date", "v": "2026-07-24"}, {"id": "k.price", "lbl": "sale price", "v": "3775000"}, {"id": "k.seller", "lbl": "seller companies", "v": "[\"Marigold Holsteins Inc\"]"}, {"id": "k.buyer", "lbl": "buyer companies", "v": "[\"Mountedge Inc\"]"}, {"id": "k.contact", "lbl": "buyer contact person", "v": "Marinus Van Ginkel (attn)"}, {"id": "k.mail", "lbl": "buyer mailing address", "v": "324332 Mount Elgin Road,\nMount Elgin, Ontario N0J 1N0"}, {"id": "k.acre", "lbl": "site acreage", "v": "107.38"}, {"id": "k.arn", "lbl": "roll number (ARN)", "v": "32110100301320000000"}, {"id": "k.bsr", "lbl": "building size", "v": "__EMPTY__"}, {"id": "k.desc", "lbl": "description text", "v": "__EMPTY__"}, {"id": "k.old", "lbl": "the 2006 sale \u2014 own clean record", "v": "RT48820.json"}]}, {"title": "Database", "sub": "one properties row + linked rows", "note": "rebuilt by the compiler on every run", "w": 300, "rows": [{"id": "d.id", "lbl": "property id", "v": "PRO_56859"}, {"id": "d.arn", "lbl": "arn", "v": "32110100301320000000"}, {"id": "d.disp", "lbl": "display_address", "v": "32 Mount Elgin Road", "big": 1}, {"id": "d.city", "lbl": "city", "v": "SW Oxford"}, {"id": "d.region", "lbl": "region", "v": "Oxford County"}, {"id": "d.date", "lbl": "most_recent_sale_date", "v": "2026-07-24"}, {"id": "d.price", "lbl": "most_recent_sale_price", "v": "3775000"}, {"id": "d.msrc", "lbl": "most_recent_sale_source", "v": "RT"}, {"id": "d.cnt", "lbl": "transaction_count", "v": "2"}, {"id": "d.own", "lbl": "current_owner_name", "v": "__EMPTY__", "big": 1}, {"id": "d.grp", "lbl": "current_owner_group_id", "v": "__EMPTY__"}, {"id": "d.acre", "lbl": "acreage", "v": "107.38"}, {"id": "d.sqft", "lbl": "land_size_sqft", "v": "4677472.8"}, {"id": "d.bsr", "lbl": "building_size_raw", "v": "__EMPTY__"}, {"id": "d.ptype", "lbl": "primary_property_type", "v": "comm-ind-land"}, {"id": "d.lat", "lbl": "lat / lng", "v": "42.95596 / -80.78525"}, {"id": "d.geo", "lbl": "parcel_geojson", "v": "(polygon, 1 ring)"}, {"id": "d.tx", "lbl": "transactions \u2014 2 rows", "v": "RT200339 \u00b7 RT48820"}, {"id": "d.par", "lbl": "transaction_parties \u2014 5 rows", "v": "sellers + buyers of both sales"}, {"id": "d.mail", "lbl": "mailing addresses \u2014 4 rows", "v": "buyer + seller, both sales"}]}, {"title": "API answer", "sub": "GET /api/properties/PRO_56859", "note": "the whole database row is returned \u2014 used or not", "w": 280, "rows": [{"id": "p.disp", "lbl": "display_address", "v": "32 Mount Elgin Road"}, {"id": "p.city", "lbl": "city + region", "v": "SW Oxford \u00b7 Oxford County"}, {"id": "p.ptype", "lbl": "primary_property_type", "v": "comm-ind-land"}, {"id": "p.price", "lbl": "most_recent_sale_price", "v": "3775000"}, {"id": "p.date", "lbl": "most_recent_sale_date", "v": "2026-07-24"}, {"id": "p.msrc", "lbl": "most_recent_sale_source", "v": "RT"}, {"id": "p.own", "lbl": "current_owner_name", "v": "__EMPTY__", "big": 1}, {"id": "p.acre", "lbl": "acreage", "v": "107.38"}, {"id": "p.bsr", "lbl": "building_size_raw", "v": "__EMPTY__"}, {"id": "p.lat", "lbl": "lat / lng", "v": "for the map pin"}, {"id": "p.geo", "lbl": "parcel_geojson", "v": "for the outline"}, {"id": "p.cnt", "lbl": "transaction_count", "v": "2"}, {"id": "p.tx", "lbl": "transactions[] with parties", "v": "2 sales, sellers and buyers attached"}, {"id": "p.gw", "lbl": "gw_assessments[]", "v": "none for this property"}]}, {"title": "On screen", "sub": "localhost:5174/properties/PRO_56859", "note": "every visible item, top of page to bottom", "w": 300, "rows": [{"sec": "header"}, {"id": "s.addr", "lbl": "big address", "v": "32 Mount Elgin Road", "big": 1}, {"id": "s.cityreg", "lbl": "under it", "v": "SW Oxford, Oxford County"}, {"id": "s.badge", "lbl": "amber badge", "v": "C/I Land"}, {"id": "s.never", "lbl": "grey chip", "v": "Never contacted"}, {"sec": "stat cards"}, {"id": "s.price", "lbl": "Last Sale Price", "v": "$3,775,000  \u00b7 RT"}, {"id": "s.date", "lbl": "Last Sale Date", "v": "Jul 24, 2026 \u00b7 Source: Realtrack"}, {"id": "s.yrs", "lbl": "Ownership", "v": "0.0 yrs since last sale"}, {"id": "s.bld", "lbl": "Building", "v": "\u2014"}, {"id": "s.site", "lbl": "Site", "v": "107.38 ac"}, {"sec": "owner card"}, {"id": "s.owner", "lbl": "owner name", "v": "Mountedge Inc", "big": 1}, {"id": "s.oaddr", "lbl": "owner address", "v": "324332 Mount Elgin Road,\nMount Elgin, Ontario N0J 1N0"}, {"id": "s.ocontact", "lbl": "contact person", "v": "Marinus Van Ginkel  (attn)"}, {"id": "s.ofrom", "lbl": "provenance line", "v": "From RT200339 (Jul 24, 2026)"}, {"sec": "map"}, {"id": "s.pin", "lbl": "map pin position", "v": "42.95596, -80.78525"}, {"id": "s.poly", "lbl": "parcel outline", "v": "orange boundary"}, {"sec": "transaction history"}, {"id": "s.txcnt", "lbl": "count badge", "v": "2"}, {"id": "s.tx1", "lbl": "latest row", "v": "Jul 24, 2026 \u00b7 $3,775,000 \u00b7 RT \u00b7 Latest\nMarigold Holsteins Inc \u2192 Mountedge Inc"}, {"id": "s.tx2", "lbl": "older row", "v": "May 16, 2006 \u00b7 $600,000"}]}], "lanes": [[{"id": "pa", "label": "Address", "module": "parse \u2192 classify \u2192 address engine", "desc": "Takes the bold address text. Standardises it: capitals become title case, RD becomes Road. Splits city and region apart and expands the region name. No decisions \u2014 every sale gets this.", "ins": ["r.addr", "r.cityreg"], "outs": [["k.disp", "restructure"], ["k.city", "extract"], ["k.region", "extract"]], "kind": "rule", "taken": null, "alt": null}, {"id": "pd", "label": "Date + price", "module": "parse \u2192 classify", "desc": "Takes the date and price line. Rewrites the date as year-month-day and strips the dollar sign and commas off the price. No decisions.", "ins": ["r.dateprice"], "outs": [["k.date", "parse"], ["k.price", "parse"]], "kind": "rule", "taken": null, "alt": null}, {"id": "pp", "label": "People", "module": "parse \u2192 classify", "desc": "Takes the seller and buyer blocks. Company names above the line become companies; an \u201cAttn:\u201d line becomes a contact person; the lines under it become the mailing address, standardised like any address.", "ins": ["r.seller", "r.buyer"], "outs": [["k.seller", "restructure"], ["k.buyer", "restructure"], ["k.contact", "extract"], ["k.mail", "restructure"]], "kind": "rule", "taken": null, "alt": null}, {"id": "ps", "label": "Site", "module": "parse \u2192 classify", "desc": "Takes the Site section. Finds the acreage number and the roll number. Checks whether a building size was reported \u2014 this sale has none, so that field stays empty.", "ins": ["r.site", "r.arn"], "outs": [["k.acre", "extract"], ["k.arn", "derive"], ["k.bsr", "fail"], ["k.desc", "extract"]], "kind": "rule", "taken": null, "alt": null}, {"id": "po", "label": "The 2006 sale", "module": "same pipeline", "desc": "The older sale went through the identical steps years earlier and has its own clean record.", "ins": ["r.old"], "outs": [["k.old", "pass"]], "kind": "rule", "taken": null, "alt": null}], [{"id": "w.key", "label": "One row per parcel", "module": "compiler", "desc": "Takes the roll number. Checks the record resolved to a parcel. If yes: both sales land on the SAME property row, PRO_56859. If no: no property row is made at all.", "ins": ["k.arn"], "outs": [["d.id", "derive"], ["d.arn", "pass"]], "kind": "decision", "taken": "both RT200339 and RT48820 resolved to this parcel \u2192 one row, two linked sales", "alt": "unresolved records exist only as transactions, never as a property"}, {"id": "w.latest", "label": "Newest sale wins", "module": "compiler", "desc": "Takes the value from the standardised address (first address on the sale). Saves it only when the record resolved to a parcel (has a roll number) AND this sale is the newest one seen for this property so far. If not: the field keeps whatever it had before (empty on the first sale). Later, GeoWarehouse may fill it ONLY if still blank \u2014 a Realtrack figure is never replaced.", "ins": ["k.disp", "k.city", "k.region", "k.date", "k.price"], "outs": [["d.disp", "derive"], ["d.city", "derive"], ["d.region", "derive"], ["d.date", "derive"], ["d.price", "derive"]], "kind": "decision", "taken": "the 2026 sale is newer than the 2006 one \u2192 its values overwrote the row", "alt": "a blank value never overwrites a filled one"}, {"id": "w.owner", "label": "Owner", "module": "compiler", "desc": "Takes the value from the first buyer company on the sale. Saves it only when the record resolved to a parcel (has a roll number) AND this sale reported a building size (the owner fields sit inside this same check) AND the sale lists at least one buyer. If not: the field keeps whatever it had before (empty on the first sale).", "ins": ["k.buyer", "k.bsr"], "outs": [["d.own", "fail"], ["d.grp", "fail"]], "kind": "decision", "taken": "this sale has NO building size \u2192 the check failed \u2192 owner never saved (75% of all properties)", "alt": "with a building size, the first buyer company would have been saved as owner"}, {"id": "w.acre", "label": "Site size", "module": "compiler", "desc": "Takes the value from the site acreage in the clean record. Saves it only when the record resolved to a parcel (has a roll number). If not: the field keeps whatever it had before (empty on the first sale). Also converts it once: acres \u00d7 43,560 = square feet.", "ins": ["k.acre"], "outs": [["d.acre", "pass"], ["d.sqft", "parse"]], "kind": "rule", "taken": null, "alt": null}, {"id": "w.src", "label": "Source label", "module": "compiler", "desc": "The word RT is written here as a fixed label \u2014 it records which importer built the row, not where any number came from.", "ins": ["k.date"], "outs": [["d.msrc", "derive"]], "kind": "decision", "taken": "always RT for compiler-built rows", "alt": "GeoWarehouse-only properties get a different label"}, {"id": "w.cnt", "label": "Count sales", "module": "compiler", "desc": "Counts the linked sales as rows are built. Two here.", "ins": ["k.old"], "outs": [["d.cnt", "derive"], ["d.tx", "pass"]], "kind": "rule", "taken": null, "alt": null}, {"id": "w.par", "label": "People rows", "module": "compiler", "desc": "Every seller and buyer company on every sale becomes its own row, and mailing addresses likewise. Saved with no checks \u2014 this is why the buyer's name survives even though the owner field is empty.", "ins": ["k.seller", "k.buyer", "k.contact", "k.mail"], "outs": [["d.par", "pass"], ["d.mail", "pass"]], "kind": "rule", "taken": null, "alt": null}, {"id": "w.type", "label": "Type + class", "module": "compiler", "desc": "Takes the description text. Checks a type was classified and none set yet. If yes: saves the type code. The map pin and outline come from the parcel geometry saved at the same time.", "ins": ["k.desc"], "outs": [["d.ptype", "extract"], ["d.lat", "derive"], ["d.geo", "derive"]], "kind": "rule", "taken": null, "alt": null}, {"id": "w.bsr", "label": "Building size", "module": "compiler", "desc": "Takes the building size. Checks this sale reported one AND it is the newest such report. Neither sale did \u2014 the field stays empty, and so does everything gated behind it.", "ins": ["k.bsr"], "outs": [["d.bsr", "fail"]], "kind": "decision", "taken": "no building size on either sale \u2192 empty", "alt": "a reported size would be kept with its unit"}], [{"id": "q1", "label": "Fetch: identity", "module": "the properties API", "desc": "Returns the address, city, region and type exactly as stored. The whole row is fetched whether the page uses a column or not.", "ins": ["d.disp", "d.city", "d.region", "d.ptype"], "outs": [["p.disp", "pass"], ["p.city", "pass"], ["p.ptype", "pass"]], "kind": "rule", "taken": null, "alt": null}, {"id": "q2", "label": "Fetch: sale figures", "module": "the properties API", "desc": "Returns the newest-sale date, price and source label as stored.", "ins": ["d.date", "d.price", "d.msrc"], "outs": [["p.date", "pass"], ["p.price", "pass"], ["p.msrc", "pass"]], "kind": "rule", "taken": null, "alt": null}, {"id": "q3", "label": "Fetch: owner", "module": "the properties API", "desc": "Returns the owner field exactly as stored \u2014 empty for this property.", "ins": ["d.own", "d.grp"], "outs": [["p.own", "pass"]], "kind": "rule", "taken": null, "alt": null}, {"id": "q4", "label": "Fetch: site + building", "module": "the properties API", "desc": "Returns acreage, square footage and building size as stored.", "ins": ["d.acre", "d.sqft", "d.bsr"], "outs": [["p.acre", "pass"], ["p.bsr", "pass"]], "kind": "rule", "taken": null, "alt": null}, {"id": "q5", "label": "Fetch: map data", "module": "the properties API", "desc": "Returns the coordinates and the parcel outline saved at compile time.", "ins": ["d.lat", "d.geo"], "outs": [["p.lat", "pass"], ["p.geo", "pass"]], "kind": "rule", "taken": null, "alt": null}, {"id": "q6", "label": "Attach: sales + people", "module": "the properties API", "desc": "Runs extra lookups: the sales for this property, each sale's companies and people, mailing addresses, and any GeoWarehouse records (none here).", "ins": ["d.tx", "d.par", "d.mail", "d.cnt"], "outs": [["p.tx", "pass"], ["p.cnt", "pass"], ["p.gw", "pass"]], "kind": "rule", "taken": null, "alt": null}], [{"id": "f.addr", "label": "Address + badge", "module": "the page", "desc": "Prints the address as stored. Joins city and region with a comma. Looks the type code up in a word list: comm-ind-land shows as C/I Land.", "ins": ["p.disp", "p.city", "p.ptype"], "outs": [["s.addr", "pass"], ["s.cityreg", "restructure"], ["s.badge", "extract"]], "kind": "rule", "taken": null, "alt": null}, {"id": "f.never", "label": "Contacted chip", "module": "Attribution strip (child component)", "desc": "Couldn't trace this \u2014 needs a look. Rendered by a separate component that reads activity records; not yet traced to its source.", "ins": ["p.cnt"], "outs": [["s.never", "fail"]], "kind": "rule", "taken": null, "alt": null}, {"id": "f.money", "label": "Price + date cards", "module": "the page", "desc": "Reformats for display: 3775000 becomes $3,775,000; the date becomes Jul 24, 2026. The RT badge beside them is the source label from the row.", "ins": ["p.price", "p.date", "p.msrc"], "outs": [["s.price", "parse"], ["s.date", "parse"]], "kind": "rule", "taken": null, "alt": null}, {"id": "f.yrs", "label": "Ownership card", "module": "computed in the browser", "desc": "Takes the sale date. Calculates today minus that date, divided by 365.25, shown to one decimal. Never stored anywhere \u2014 it is worked out fresh on every view.", "ins": ["p.date"], "outs": [["s.yrs", "derive"]], "kind": "decision", "taken": "sale was 6 days ago \u2192 0.0 yrs", "alt": "no sale date would show a dash"}, {"id": "f.bld", "label": "Building card", "module": "the page", "desc": "Checks whether a building size exists. Empty here, so the card shows a dash.", "ins": ["p.bsr"], "outs": [["s.bld", "fail"]], "kind": "decision", "taken": "empty \u2192 dash", "alt": "a value would print with its unit"}, {"id": "f.site", "label": "Site card", "module": "the page", "desc": "Takes the Realtrack acreage. Checks whether Realtrack provided one. If yes: shows it. If no: falls back to the GeoWarehouse figure. Realtrack wins even when GeoWarehouse has a measured value.", "ins": ["p.acre", "p.gw"], "outs": [["s.site", "derive"]], "kind": "decision", "taken": "Realtrack acreage exists \u2192 107.38 ac shown", "alt": "only if Realtrack were blank would the GeoWarehouse number appear"}, {"id": "f.owner", "label": "Owner name", "module": "the page", "desc": "Takes the stored owner. Checks whether it is blank, N/A, or Named Individual(s). It is blank \u2014 so the page ignores it and shows the newest sale's first buyer company instead. Nothing on screen marks the substitution.", "ins": ["p.own", "p.tx"], "outs": [["s.owner", "derive"]], "kind": "decision", "taken": "stored owner empty \u2192 buyer of the 2026 sale shown", "alt": "a stored owner would print straight through; all three empty would show Unknown Owner"}, {"id": "f.ocard", "label": "Owner details", "module": "the page", "desc": "Takes the same sale's buyer contact, mailing address, and the sale id + date, and prints them as the owner card. The From line is the page being honest about where the owner came from.", "ins": ["p.tx"], "outs": [["s.ocontact", "extract"], ["s.oaddr", "restructure"], ["s.ofrom", "derive"]], "kind": "rule", "taken": null, "alt": null}, {"id": "f.map", "label": "Map", "module": "the page", "desc": "Places the pin at the stored coordinates and draws the stored parcel outline. Both came from parcel resolution at compile time.", "ins": ["p.lat", "p.geo"], "outs": [["s.pin", "pass"], ["s.poly", "pass"]], "kind": "rule", "taken": null, "alt": null}, {"id": "f.tx", "label": "History rows", "module": "the page", "desc": "Prints one row per sale, newest first, each reformatted the same way as the cards. The count badge is the stored sale count. Latest marks the row whose date matches the property's newest-sale date.", "ins": ["p.tx", "p.cnt"], "outs": [["s.txcnt", "pass"], ["s.tx1", "restructure"], ["s.tx2", "restructure"]], "kind": "rule", "taken": null, "alt": null}]], "EMPTY": "__EMPTY__"},TC={pass:"#b9bbc6",extract:"#6550b9",parse:"#0d74ce",restructure:"#1a7a63",derive:"#107d98",fail:"#c62a2f"};
+const inner=document.getElementById("inner"),svg=document.getElementById("wires");
+let zoom=1,panX=16,panY=16,hovered=null,locked=null,CONNS=[],NA={},FWD=new Map(),BACK=new Map();
+function mkRow(f){const r=document.createElement("div");const em=f.v===D.EMPTY;
+ r.className="row"+(f.stack?" stack":"")+(em?" empty":"");r.dataset.fieldId=f.id;
+ const a=document.createElement("span");a.className="dot in";const b=document.createElement("span");b.className="dot out";
+ const l=document.createElement("span");l.className="lbl";l.textContent=f.lbl;
+ const v=document.createElement("span");v.className="val"+(f.mono?" mono":"")+(em?" em":"")+(f.big?" big":"");
+ v.textContent=em?"EMPTY":f.v;r.append(a,l,v,b);
+ r.onpointerenter=()=>{hovered=f.id;draw()};r.onpointerleave=()=>{hovered=null;draw()};
+ r.onclick=e=>{e.stopPropagation();lock(f.id,em?"(empty)":f.v)};return r;}
+function mkCard(c){const el=document.createElement("div");el.className="card";el.style.width=c.w+"px";
+ const h=document.createElement("div");h.className="card-hd";
+ const t=document.createElement("div");t.className="t";t.textContent=c.title;
+ const s=document.createElement("div");s.className="s";s.textContent=c.sub;
+ const n=document.createElement("div");n.className="s";n.style.fontFamily="inherit";n.style.marginTop="3px";n.textContent=c.note;
+ h.append(t,s,n);const b=document.createElement("div");b.className="card-bd";
+ c.rows.forEach(f=>{if(f.sec){const s=document.createElement('div');s.className='sec';s.textContent=f.sec;b.append(s);}else b.append(mkRow(f));});el.append(h,b);return el;}
+function mkLane(defs){const L=document.createElement("div");L.className="lane";L.style.width="250px";
+ defs.forEach((d,i)=>{const el=document.createElement("div");
+  el.className="node"+(d.kind==="decision"?" decision":"");el.dataset.node=d.id;el.style.top=(i*130+30)+"px";
+  const pl=document.createElement("div");pl.className="pins l";
+  d.ins.forEach((_,j)=>{const p=document.createElement("span");p.className="pin";p.dataset.anchor=`n:${d.id}:in:${j}`;pl.append(p)});
+  const bd=document.createElement("div");bd.className="body";
+  const nl=document.createElement("div");nl.className="nl";nl.textContent=d.label;
+  const nm=document.createElement("div");nm.className="nm";nm.textContent=d.module;
+  const nd=document.createElement("div");nd.className="nd";nd.textContent=d.desc;bd.append(nl,nm,nd);
+  if(d.taken){const t=document.createElement("div");t.className="branch taken";t.textContent="→ "+d.taken;bd.append(t);}
+  if(d.alt){const a=document.createElement("div");a.className="branch alt";a.textContent="not taken: "+d.alt;bd.append(a);}
+  const pr=document.createElement("div");pr.className="pins r";
+  d.outs.forEach((_,j)=>{const p=document.createElement("span");p.className="pin";p.dataset.anchor=`n:${d.id}:out:${j}`;pr.append(p)});
+  el.append(pl,bd,pr);
+  el.onpointerenter=()=>{hovered=`n:${d.id}:in:0`;draw()};el.onpointerleave=()=>{hovered=null;draw()};
+  el.onclick=e=>{e.stopPropagation();lock(`n:${d.id}:in:0`,{node:d.label,where:d.module,what:d.desc,branchTaken:d.taken||null,branchNotTaken:d.alt||null,reads:d.ins,writes:d.outs.map(o=>o[0])})};
+  L.append(el)});return L;}
+const laneEls=[];
+D.cols.forEach((c,i)=>{inner.append(mkCard(c));if(D.lanes[i]){const L=mkLane(D.lanes[i]);laneEls.push([D.lanes[i],L]);inner.append(L);}});
+D.lanes.flat().forEach(d=>{NA[d.id]=[...d.ins.map((_,i)=>`n:${d.id}:in:${i}`),...d.outs.map((_,i)=>`n:${d.id}:out:${i}`)];
+ d.ins.forEach((f,i)=>CONNS.push({from:f,to:`n:${d.id}:in:${i}`,type:d.outs[0][1]}));
+ d.outs.forEach(([f,t],i)=>CONNS.push({from:`n:${d.id}:out:${i}`,to:f,type:t}));});
+const av=id=>id.startsWith("n:")?"nd:"+id.split(":")[1]:id;
+CONNS.forEach(c=>{const u=av(c.from),v=av(c.to);if(u===v)return;
+ if(!FWD.has(u))FWD.set(u,new Set());if(!BACK.has(v))BACK.set(v,new Set());FWD.get(u).add(v);BACK.get(v).add(u)});
+function aEl(id,role){return id.startsWith("n:")?inner.querySelector(`[data-anchor="${id}"]`)
+ :(inner.querySelector(`[data-field-id="${CSS.escape(id)}"]`)||{querySelector:()=>null}).querySelector(role==="out"?".dot.out":".dot.in");}
+function layout(){const ir=inner.getBoundingClientRect();
+ const y=(id,r)=>{const e=aEl(id,r);if(!e)return null;const b=e.getBoundingClientRect();return (b.top+b.height/2-ir.top)/zoom;};
+ laneEls.forEach(([defs,L])=>{const it=[];
+  defs.forEach(d=>{const n=L.querySelector(`[data-node="${d.id}"]`);if(!n)return;const ys=[];
+   d.ins.forEach(f=>{const v=y(f,"out");if(v!=null)ys.push(v)});
+   d.outs.forEach(([f])=>{const v=y(f,"in");if(v!=null)ys.push(v)});
+   it.push({el:n,h:n.offsetHeight,want:ys.length?ys.reduce((a,b)=>a+b,0)/ys.length:0})});
+  it.sort((a,b)=>a.want-b.want);let cur=-1e9;
+  it.forEach(x=>{x.top=Math.max(x.want-x.h/2,cur+12);cur=x.top+x.h});
+  for(let i=it.length-1;i>0;i--){const x=it[i],p=it[i-1],id=x.want-x.h/2;if(x.top>id)x.top=Math.max(id,p.top+p.h+12)}
+  it.forEach(x=>x.el.style.top=x.top+"px")})}
+function walk(s,m){const q=[s],seen=new Set([s]);while(q.length){const c=q.pop();
+ for(const n of (m.get(c)||[]))if(!seen.has(n)){seen.add(n);q.push(n)}}return seen;}
+function chain(){const s0=locked||hovered;if(!s0)return null;const s=av(s0),u=walk(s,BACK),d=walk(s,FWD);
+ const all=new Set([...u,...d]);return{has:v=>all.has(v),edge:(a,b)=>(u.has(a)&&u.has(b))||(d.has(a)&&d.has(b))};}
+function draw(){const ir=inner.getBoundingClientRect();
+ svg.setAttribute("width",inner.scrollWidth);svg.setAttribute("height",inner.scrollHeight);
+ const ch=chain();let o="";
+ for(const c of CONNS){const a=aEl(c.from,"out"),b=aEl(c.to,"in");if(!a||!b)continue;
+  const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+  const x1=(ra.left+ra.width/2-ir.left)/zoom,y1=(ra.top+ra.height/2-ir.top)/zoom;
+  const x2=(rb.left+rb.width/2-ir.left)/zoom,y2=(rb.top+rb.height/2-ir.top)/zoom,dx=(x2-x1)*0.4;
+  const hot=ch&&ch.edge(av(c.from),av(c.to)),dim=ch&&!hot;
+  const dash=c.type==="pass"?'stroke-dasharray="4 3"':(c.type==="fail"?'stroke-dasharray="2 4"':"");
+  o+=`<path d="M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}" fill="none" stroke="${TC[c.type]}" stroke-width="${hot?2.6:1.2}" stroke-opacity="${dim?.06:hot?1:.35}" ${dash}/>`;}
+ svg.innerHTML=o;
+ inner.querySelectorAll(".row").forEach(r=>{r.classList.toggle("dim",!(!ch||ch.has(r.dataset.fieldId)));
+  r.classList.toggle("locked",locked===r.dataset.fieldId)});
+ inner.querySelectorAll(".node").forEach(n=>{n.classList.toggle("dim",!(!ch||ch.has("nd:"+n.dataset.node)));
+  n.classList.toggle("locked",locked!=null&&(NA[n.dataset.node]||[]).includes(locked))});}
+function lock(id,v){if(locked===id){locked=null;document.getElementById("detail").style.display="none";}
+ else{locked=id;document.getElementById("dId").textContent=id;
+  document.getElementById("dVal").textContent=typeof v==="string"?v:JSON.stringify(v,null,2);
+  document.getElementById("detail").style.display="block";}draw();}
+document.getElementById("dX").onclick=()=>{locked=null;document.getElementById("detail").style.display="none";draw()};
+const cv=document.getElementById("canvas");
+function ap(){inner.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;document.getElementById("pct").textContent=Math.round(zoom*100)+"%"}
+function za(f,cx,cy){const nz=Math.min(2.5,Math.max(.05,zoom*f)),k=nz/zoom;panX=cx-(cx-panX)*k;panY=cy-(cy-panY)*k;zoom=nz;ap();draw()}
+cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect();
+ if(e.ctrlKey||e.metaKey)za(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top);else{panX-=e.deltaX;panY-=e.deltaY;ap()}},{passive:false});
+let dr=null;cv.addEventListener("pointerdown",e=>{if(e.target.closest(".row")||e.target.closest(".node"))return;
+ dr={x:e.clientX,y:e.clientY,ox:panX,oy:panY};cv.classList.add("grabbing");cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!dr)return;panX=dr.ox+(e.clientX-dr.x);panY=dr.oy+(e.clientY-dr.y);ap()});
+["pointerup","pointerleave"].forEach(v=>cv.addEventListener(v,()=>{dr=null;cv.classList.remove("grabbing")}));
+document.getElementById("zi").onclick=()=>za(1.2,400,260);document.getElementById("zo").onclick=()=>za(1/1.2,400,260);
+document.getElementById("rst").onclick=()=>{zoom=.62;panX=16;panY=16;ap();draw()};
+requestAnimationFrame(()=>requestAnimationFrame(()=>{layout();requestAnimationFrame(()=>{zoom=.62;ap();draw()})}));
+window.addEventListener("resize",()=>{layout();draw()});
+</script></body></html>

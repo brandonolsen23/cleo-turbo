@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>RT Extract Stage — Raw HTML → Assembled Record</title>
+<style>
+  :root {
+    --gray-1:#fcfcfd; --gray-2:#f9f9fb; --gray-3:#f0f0f3; --gray-4:#e8e8ec;
+    --gray-5:#e0e1e6; --gray-6:#d9d9e0; --gray-7:#cdced6; --gray-8:#b9bbc6;
+    --gray-9:#8b8d98; --gray-10:#80838d; --gray-11:#60646c; --gray-12:#1c2024;
+    --jade-2:#f4fbf7; --jade-6:#acdec8; --jade-9:#29a383; --jade-11:#208368;
+    --amber-2:#fefbe9; --amber-4:#fff7c2; --amber-11:#ab6400;
+    --violet-11:#6550b9; --blue-11:#0d74ce; --cyan-11:#107d98;
+    --card-radius:8px;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; height:100%; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+    color:var(--gray-12); background:var(--gray-1); overflow:hidden;
+  }
+  .legend {
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    padding:8px 16px; border-bottom:1px solid var(--gray-4); background:var(--gray-1);
+  }
+  .legend .lab { font-size:11px; font-weight:500; color:var(--gray-9); }
+  .legend .item { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--gray-9); }
+  .legend .swatch { display:inline-block; width:16px; height:2px; border-radius:2px; }
+  .legend .swatch.dashed {
+    height:0; border-top:2px dashed var(--gray-8); background:none; width:18px;
+  }
+  .legend .chip { display:inline-block; width:12px; height:12px; border-radius:3px; }
+  .ctrls { margin-left:auto; display:flex; align-items:center; gap:4px; }
+  .ctrls button {
+    padding:2px 8px; border-radius:4px; border:1px solid var(--gray-6);
+    background:#fff; color:var(--gray-11); font-size:11px; cursor:pointer;
+  }
+  .ctrls button:hover { background:var(--gray-2); }
+  .ctrls .pct { font-size:11px; color:var(--gray-9); min-width:40px; text-align:center;
+    font-variant-numeric:tabular-nums; }
+
+  #canvas { position:relative; overflow:hidden; height:calc(100vh - 41px);
+    background:var(--gray-1); cursor:grab; touch-action:none; }
+  #canvas.grabbing { cursor:grabbing; }
+  #inner { position:relative; display:flex; align-items:flex-start; gap:140px;
+    transform-origin:0 0; min-width:fit-content; padding:8px; }
+  #wires { position:absolute; top:0; left:0; pointer-events:none; z-index:10; overflow:visible; }
+
+  .col { display:flex; flex-direction:column; gap:28px; flex-shrink:0; }
+
+  .card { border:1px solid var(--gray-6); border-radius:var(--card-radius);
+    background:#fff; flex-shrink:0; }
+  .card-hd { padding:8px 12px; border-bottom:1px solid var(--gray-4);
+    background:var(--gray-2); border-radius:var(--card-radius) var(--card-radius) 0 0; }
+  .card-hd .t { font-size:13px; font-weight:500; color:var(--gray-12); }
+  .card-hd .s { font-size:10px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    color:var(--gray-9); margin-top:1px; }
+  .card-bd { padding:4px 0 6px; }
+
+  .sec { font-size:9.5px; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--gray-9); padding:7px 12px 3px; }
+
+  .row { position:relative; display:flex; align-items:flex-start; gap:8px;
+    padding:2.5px 12px; cursor:pointer; }
+  .row:hover { background:var(--gray-2); }
+  .row.empty { background:var(--amber-2); box-shadow:inset 0 0 0 1px var(--amber-4); }
+  .row.locked { background:var(--jade-2); box-shadow:inset 0 0 0 1px var(--jade-6); }
+  .row .lbl { font-size:10.5px; color:var(--gray-11); flex:0 0 auto;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .row .val { font-size:10.5px; color:var(--gray-12); margin-left:auto;
+    text-align:left; word-break:break-word; white-space:pre-wrap; }
+  .row .val.mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:9.5px;
+    color:var(--gray-11); }
+  .row .val.em { color:var(--amber-11); font-style:italic; }
+  .row.stack { flex-direction:column; align-items:stretch; gap:1px; padding:4px 12px 5px; }
+  .row.stack .lbl { color:var(--gray-12); }
+  .row.stack .val { margin-left:0; padding-left:8px; border-left:2px solid var(--gray-4); }
+  .dot { position:absolute; top:6px; width:7px; height:7px; border-radius:50%;
+    background:var(--gray-8); }
+  .dot.in { left:-3.5px; }
+  .dot.out { right:-3.5px; }
+  .row.dim { opacity:.18; }
+
+  .lane { position:relative; flex-shrink:0; width:228px; align-self:stretch; }
+  .node { position:absolute; left:0; right:0; display:flex; align-items:stretch;
+    border:1px solid var(--jade-6); background:var(--jade-2); border-radius:6px;
+    cursor:pointer; }
+  .node.locked { border-color:var(--jade-9); }
+  .node.dim { opacity:.18; }
+  .node .pins { display:flex; flex-direction:column; justify-content:space-around; padding:4px 0; }
+  .node .pins.l { margin-left:-4px; }
+  .node .pins.r { margin-right:-4px; }
+  .node .pin { width:7px; height:7px; border-radius:50%; background:var(--jade-9); }
+  .node .body { flex:1; padding:5px 7px; text-align:center;
+    display:flex; flex-direction:column; justify-content:center; }
+  .node .nl { font-size:10px; font-weight:500; line-height:1.2; color:var(--jade-11); }
+  .node .nm { font-size:8.5px; line-height:1.2; color:var(--gray-9);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; margin-top:1px; }
+  .node .nd { font-size:9px; line-height:1.35; color:var(--gray-11); margin-top:4px;
+    padding-top:4px; border-top:1px solid var(--jade-6); text-align:left; }
+
+  #detail { position:fixed; left:0; right:0; bottom:0; border-top:1px solid var(--gray-4);
+    background:var(--gray-1); padding:10px 16px; display:none; z-index:40; }
+  #detail .hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  #detail .id { font-size:12px; font-weight:500;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  #detail pre { margin:0; font-size:11.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    padding:10px; border-radius:6px; background:#fff; border:1px solid var(--gray-4);
+    max-height:180px; overflow:auto; white-space:pre-wrap; color:var(--gray-12); }
+  #detail button { border:none; background:none; color:var(--gray-9); font-size:12px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div class="legend">
+  <span class="lab">Line types:</span>
+  <span class="item"><span class="swatch dashed"></span>Verbatim / nested</span>
+  <span class="item"><span class="swatch" style="background:#6550b9"></span>Regex extract</span>
+  <span class="item"><span class="swatch" style="background:#0d74ce"></span>Pattern parse</span>
+  <span class="item"><span class="swatch" style="background:#1a7a63"></span>Line split → array</span>
+  <span class="item"><span class="swatch" style="background:#107d98"></span>Derived / join check</span>
+  <span class="lab" style="color:var(--gray-8)">|</span>
+  <span class="item"><span class="chip" style="background:var(--amber-2);border:1px solid var(--amber-4)"></span>Empty in this record</span>
+  <span class="lab" style="margin-left:8px">RT104026 · Brant/farm/p005 · pos 5</span>
+  <span class="ctrls">
+    <button id="zo">−</button><span class="pct" id="pct">100%</span><button id="zi">+</button>
+    <button id="rst">Reset</button>
+  </span>
+</div>
+
+<div id="canvas"><div id="inner">
+  <svg id="wires"></svg>
+</div></div>
+
+<div id="detail">
+  <div class="hd"><span class="id" id="dId"></span><button id="dX">Close</button></div>
+  <pre id="dVal"></pre>
+</div>
+
+<script>
+/* ============================================================
+   RT EXTRACT STAGE — data model
+   Source of truth:
+     engines/rt/parsers/detail.py
+     engines/rt/parsers/results.py
+     engines/rt/parsers/export.py
+     engines/rt/assembler.py
+   Sample values: engines/rt/pipeline/assembled/
+                  RT104026__Brant__farm__p005__pos005.json
+   ============================================================ */
+
+const TYPE_COLORS = {
+  pass:        "#b9bbc6",
+  extract:     "#6550b9",
+  parse:       "#0d74ce",
+  restructure: "#1a7a63",
+  derive:      "#107d98",
+};
+
+const EMPTY = Symbol("empty");
+
+/* ---------- Column 1 · the three raw source files ---------- */
+
+const RAW = [
+  { id:"rawd", title:"detail_005.html", sub:"raw-data/rt/pages/Brant/farm/p005/",
+    note:"One file per transaction. Free-form HTML, sections divided by grey-font labels.",
+    rows:[
+      { id:"src:d.file",  lbl:"file path + name", v:"…/Brant/farm/p005/detail_005.html", mono:true },
+      { id:"src:d.head",  lbl:'<strong id="address">', v:'493 EAST QUARTER TOWNLINE RD</strong><br/>\nBurford : Brant<br/>\n31 Oct 2014  $1,000,000', mono:true },
+      { id:"src:d.tor",   lbl:"§ Transferor(s)", v:"Named Individual(s)", mono:true },
+      { id:"src:d.tee",   lbl:"§ Transferee(s)", v:"571245 Ontario Ltd  519-458-4318\n<p/>Attn: Elaine Warren\n350 Fifth Concession Rd, RR 3\nBurford, Ontario\nN0E 1A0", mono:true },
+      { id:"src:d.desc",  lbl:"§ Description", v:"Farm - house & barn on about\n100.9 Ac @ $9,911\n<p/>Cash crop …", mono:true },
+      { id:"src:d.more",  lbl:"window.open('/assets/…')", v:EMPTY, mono:true },
+      { id:"src:d.site",  lbl:"§ Site", v:"Conc 4, Part Lot 7\nExcept: …\nPIN: 32011-0092 …\n100.90 acre", mono:true },
+      { id:"src:d.arn",   lbl:"§ Assessment Roll Number", v:EMPTY, mono:true },
+      { id:"src:d.consid",lbl:"§ Consideration", v:"cash: $1,000,000  assumed/vtb\ndebt: $0\n<p/>chargee: Libro Credit Union …", mono:true },
+      { id:"src:d.brok",  lbl:"§ Broker/Agent", v:EMPTY, mono:true },
+      { id:"src:d.photo", lbl:"cachefly img / shadowbox", v:EMPTY, mono:true },
+      { id:"src:d.foot",  lbl:"footer grey font", v:"206 / 342&nbsp;RT104026</font></body>", mono:true },
+    ]},
+  { id:"rawr", title:"results.html", sub:"raw-data/rt/pages/Brant/farm/p005/",
+    note:"One search-results page. Row N corresponds to detail_N.html.",
+    rows:[
+      { id:"src:r.row",   lbl:"<tr> at index 5", v:"row 5 of 50", mono:true },
+      { id:"src:r.c1",    lbl:"td.content · cell 1", v:'a.propAddr 493 EAST QUARTER\nTOWNLINE RD</a><br/>Burford :\nBrant<br/>31 Oct 2014', mono:true },
+      { id:"src:r.c2",    lbl:"td.content · cell 2", v:'p.propDesc Farm - house & barn…\nNamed Individual(s)\n<font>to</font>571245 Ontario Ltd', mono:true },
+      { id:"src:r.c3",    lbl:"td.content · cell 3", v:"$1,000,000", mono:true },
+    ]},
+  { id:"rawx", title:"export.json", sub:"raw-data/rt/pages/Brant/farm/p005/",
+    note:"Scraper JSON, not HTML. Already structured — array index 5 matches position 5.",
+    rows:[
+      { id:"src:x.row",   lbl:"array index 5", v:'{ address, postcode, municipality,\n  region, date, desc, bldg, acreage,\n  consid, cash, debt, note, pin,\n  rollno }', mono:true },
+    ]},
+];
+
+/* ---------- Column 3 · the three parsed field sets ---------- */
+
+const DETAIL_FIELDS = [
+  { sec:"meta" },
+  { id:"d:meta.rt_id",              lbl:"rt_id",              v:"RT104026" },
+  { id:"d:meta.source_folder",      lbl:"source_folder",      v:"Brant/farm/p005" },
+  { id:"d:meta.position",           lbl:"position",           v:"5" },
+  { id:"d:meta.detail_path",        lbl:"detail_path",        v:"…/p005/detail_005.html", mono:true },
+  { sec:"header" },
+  { id:"d:header.address_lines",    lbl:"address_lines[]",    v:'["493 EAST QUARTER TOWNLINE RD"]' },
+  { id:"d:header.city_region",      lbl:"city_region",        v:"Burford : Brant" },
+  { id:"d:header.date_text",        lbl:"date_text",          v:"31 Oct 2014" },
+  { id:"d:header.price_text",       lbl:"price_text",         v:"$1,000,000" },
+  { id:"d:header.note",             lbl:"note",               v:EMPTY },
+  { sec:"transferor · seller" },
+  { id:"d:tor.party_lines",         lbl:"party_lines[]",      v:'["Named Individual(s)"]' },
+  { id:"d:tor.trade_name",          lbl:"trade_name",         v:EMPTY },
+  { id:"d:tor.contact_lines",       lbl:"contact_lines[]",    v:EMPTY },
+  { sec:"transferee · buyer" },
+  { id:"d:tee.party_lines",         lbl:"party_lines[]",      v:'["571245 Ontario Ltd     519-458-4318"]' },
+  { id:"d:tee.trade_name",          lbl:"trade_name",         v:EMPTY },
+  { id:"d:tee.contact_lines",       lbl:"contact_lines[]",    v:'["Attn: Elaine Warren",\n "350 Fifth Concession Rd, RR 3",\n "Burford, Ontario", "N0E 1A0"]' },
+  { sec:"body sections" },
+  { id:"d:description_lines",       lbl:"description_lines[]",v:'["Farm - house & barn on about\n  100.9 Ac @ $9,911", "", "Cash crop",\n "The house is leased.", "",\n "The land will be farmed by the\n  purchaser."]' },
+  { id:"d:more_info_url",           lbl:"more_info_url",      v:EMPTY },
+  { id:"d:site_lines",              lbl:"site_lines[]",       v:'["Conc 4, Part Lot 7", "Except:",\n "Plans 2r-2729 & 2R-5659",\n "Inst Nos:", "A-434014(2ndly) &\n  A-172676", "", "PIN: 32011-0092",\n "", "W side East Quarter Townline\n  Rd, S of Golf Links Rd", "",\n "100.90 acre"]' },
+  { id:"d:arn_text",                lbl:"arn_text",           v:EMPTY },
+  { id:"d:consideration_lines",     lbl:"consideration_lines[]",v:'["cash: $1,000,000     assumed/vtb\n  debt: $0", "",\n "chargee: Libro Credit Union Ltd",\n "principal: $1,000,000   rate:\n  Prime plus 5.0% per annum.",\n "registered: 10/31/2014   due:\n  on demand"]' },
+  { id:"d:broker_lines",            lbl:"broker_lines[]",     v:EMPTY },
+  { sec:"photos" },
+  { id:"d:photos.street",           lbl:"street_photo_urls[]",v:EMPTY },
+  { id:"d:photos.aerial",           lbl:"aerial_photo_urls[]",v:EMPTY },
+  { id:"d:photos.standalone",       lbl:"standalone_photo_url",v:EMPTY },
+  { sec:"footer" },
+  { id:"d:footer.page_position",    lbl:"page_position",      v:"206 / 342" },
+  { id:"d:footer.rt_id",            lbl:"rt_id",              v:"RT104026" },
+];
+
+const RESULTS_FIELDS = [
+  { id:"r:position",     lbl:"position",       v:"5" },
+  { id:"r:address_lines",lbl:"address_lines[]",v:'["493 EAST QUARTER TOWNLINE RD"]' },
+  { id:"r:city_region",  lbl:"city_region",    v:"Burford : Brant" },
+  { id:"r:date_text",    lbl:"date_text",      v:"31 Oct 2014" },
+  { id:"r:note",         lbl:"note",           v:EMPTY },
+  { id:"r:description",  lbl:"description",    v:"Farm - house & barn on about\n100.9 Ac @ $9,911" },
+  { id:"r:seller_lines", lbl:"seller_lines[]", v:'["Named Individual(s)"]' },
+  { id:"r:buyer_lines",  lbl:"buyer_lines[]",  v:'["571245 Ontario Ltd"]' },
+  { id:"r:price_text",   lbl:"price_text",     v:"$1,000,000" },
+];
+
+const EXPORT_FIELDS = [
+  { id:"x:position",     lbl:"position",     v:"5" },
+  { id:"x:address",      lbl:"address",      v:"493 EAST QUARTER TOWNLINE RD" },
+  { id:"x:postcode",     lbl:"postcode",     v:"N0E 1A0" },
+  { id:"x:municipality", lbl:"municipality", v:"Burford" },
+  { id:"x:region",       lbl:"region",       v:"Brant" },
+  { id:"x:date",         lbl:"date",         v:"10/31/2014" },
+  { id:"x:desc",         lbl:"desc",         v:"Farm - house & barn on about\n100.9 Ac @ $9,911" },
+  { id:"x:bldg",         lbl:"bldg",         v:EMPTY },
+  { id:"x:acreage",      lbl:"acreage",      v:"100.9" },
+  { id:"x:consid",       lbl:"consid",       v:"1000000" },
+  { id:"x:cash",         lbl:"cash",         v:"1000000" },
+  { id:"x:debt",         lbl:"debt",         v:EMPTY },
+  { id:"x:note",         lbl:"note",         v:EMPTY },
+  { id:"x:pin",          lbl:"pin",          v:"32011-0092" },
+  { id:"x:rollno",       lbl:"rollno",       v:EMPTY },
+];
+
+/* ---------- Column 5 · the assembled record ---------- */
+
+const ASM_FIELDS = [
+  { sec:"join envelope" },
+  { id:"a:rt_id",           lbl:"rt_id",         v:"RT104026" },
+  { id:"a:source_folder",   lbl:"source_folder", v:"Brant/farm/p005" },
+  { id:"a:position",        lbl:"position",      v:"5" },
+  { id:"a:join_verified",   lbl:"join_verified", v:"true" },
+  { id:"a:jc.address",      lbl:"join_checks.address_match", v:"true" },
+  { id:"a:jc.price",        lbl:"join_checks.price_match",   v:"true" },
+  { id:"a:jc.date",         lbl:"join_checks.date_match",    v:"true" },
+  { sec:"detail  ·  nested verbatim  (26)" },
+  ...DETAIL_FIELDS.filter(f=>!f.sec).map(f=>({
+     id:"a:"+f.id.replace(/^d:/,"detail."), lbl:f.id.slice(2), v:f.v, mono:f.mono })),
+  { sec:"export  ·  nested verbatim  (15)" },
+  ...EXPORT_FIELDS.map(f=>({
+     id:"a:"+f.id.replace(/^x:/,"export."), lbl:f.id.slice(2), v:f.v, mono:f.mono })),
+  { sec:"results  ·  nested verbatim  (9)" },
+  ...RESULTS_FIELDS.map(f=>({
+     id:"a:"+f.id.replace(/^r:/,"results."), lbl:f.id.slice(2), v:f.v, mono:f.mono })),
+];
+
+/* ---------- Lane 1 · the extraction rules ---------- */
+
+const LANE1 = [
+  { id:"meta", label:"derive meta", module:"parse_detail()",
+    desc:"Reads the folder path and file name to work out which region, property type, page and row this record came from. Nothing here comes out of the HTML itself.",
+    ins:["src:d.file"],
+    outs:[["d:meta.source_folder","derive"],["d:meta.position","derive"],["d:meta.detail_path","pass"]] },
+  { id:"pfoot", label:"parse_footer", module:"detail.py",
+    desc:"Grabs the RT ID and the “N / M” page counter from the grey line at the very bottom of the page. The RT ID is what names the file downstream.",
+    ins:["src:d.foot"],
+    outs:[["d:footer.page_position","extract"],["d:footer.rt_id","extract"],["d:meta.rt_id","derive"]] },
+  { id:"phead", label:"parse_header", module:"detail.py",
+    desc:"Reads the bold address block at the top, then the city, region, sale date and price from the lines underneath it. Also picks up the red-text note if there is one.",
+    ins:["src:d.head"],
+    outs:[["d:header.address_lines","restructure"],["d:header.city_region","extract"],
+          ["d:header.date_text","parse"],["d:header.price_text","parse"],["d:header.note","extract"]] },
+  { id:"ptor", label:"parse_transferor", module:"_parse_party_block",
+    desc:"Splits the seller block into three parts: the party names above the italic line, the italic trade name itself, and the mailing address below it.",
+    ins:["src:d.tor"],
+    outs:[["d:tor.party_lines","restructure"],["d:tor.trade_name","extract"],["d:tor.contact_lines","restructure"]] },
+  { id:"ptee", label:"parse_transferee", module:"_parse_party_block",
+    desc:"Same split for the buyer block. If the page just says “Named Individual(s)” there is no trade name or address to find.",
+    ins:["src:d.tee"],
+    outs:[["d:tee.party_lines","restructure"],["d:tee.trade_name","extract"],["d:tee.contact_lines","restructure"]] },
+  { id:"pdesc", label:"parse_description", module:"detail.py",
+    desc:"Takes the free-text Description section and keeps it as one line per paragraph. Blank lines are kept too, so the original spacing survives.",
+    ins:["src:d.desc"], outs:[["d:description_lines","restructure"]] },
+  { id:"pmore", label:"parse_more_info", module:"detail.py",
+    desc:"Looks for a “more info” pop-up link and keeps the PDF path if one is there. Most records have none.",
+    ins:["src:d.more"], outs:[["d:more_info_url","extract"]] },
+  { id:"psite", label:"parse_site", module:"detail.py",
+    desc:"Copies the whole Site section line by line. The legal description, PIN, acreage and cross streets all stay as plain text here — they get pulled apart later.",
+    ins:["src:d.site"], outs:[["d:site_lines","restructure"]] },
+  { id:"parn", label:"parse_arn", module:"detail.py",
+    desc:"Pulls the assessment roll number out as one string. Plenty of records simply do not have this section.",
+    ins:["src:d.arn"], outs:[["d:arn_text","extract"]] },
+  { id:"pcon", label:"parse_consideration", module:"detail.py",
+    desc:"Copies the Consideration section line by line. Cash, debt and any mortgage or chargee details stay as text at this stage.",
+    ins:["src:d.consid"], outs:[["d:consideration_lines","restructure"]] },
+  { id:"pbrok", label:"parse_broker", module:"detail.py",
+    desc:"Copies the Broker/Agent section line by line. Only about one record in six has this section at all.",
+    ins:["src:d.brok"], outs:[["d:broker_lines","restructure"]] },
+  { id:"pphoto", label:"parse_photos", module:"detail.py",
+    desc:"Collects photo links in all three formats the site uses: the street-level carousel, the aerial pop-ups, and the older single-image layout.",
+    ins:["src:d.photo"],
+    outs:[["d:photos.street","extract"],["d:photos.aerial","extract"],["d:photos.standalone","extract"]] },
+  { id:"rrow", label:"parse_results_at_position", module:"results.py",
+    desc:"Notes which row of the search-results table this deal sits in, so it can be lined up with the matching detail file.",
+    ins:["src:r.row"], outs:[["r:position","derive"]] },
+  { id:"rc1", label:"parse row · cell 1", module:"results.py",
+    desc:"First cell of the results row: the address link, then the city, region and sale date on the lines under it.",
+    ins:["src:r.c1"],
+    outs:[["r:address_lines","restructure"],["r:city_region","extract"],
+          ["r:date_text","parse"],["r:note","extract"]] },
+  { id:"rc2", label:"parse row · cell 2", module:"results.py",
+    desc:"Second cell: the one-line description, then the seller and buyer names, which sit either side of the little grey word “to”.",
+    ins:["src:r.c2"],
+    outs:[["r:description","extract"],["r:seller_lines","restructure"],["r:buyer_lines","restructure"]] },
+  { id:"rc3", label:"parse row · cell 3", module:"results.py",
+    desc:"Third cell: the sale price, and nothing else.",
+    ins:["src:r.c3"], outs:[["r:price_text","extract"]] },
+  { id:"xrow", label:"parse_export_at_position", module:"export.py",
+    desc:"Reads one row of the scraper's own JSON file. This one is already structured, so all fifteen fields are copied straight across with no parsing.",
+    ins:["src:x.row"],
+    outs:EXPORT_FIELDS.map(f=>[f.id, f.id==="x:position" ? "derive" : "pass"]) },
+];
+
+/* ---------- Lane 2 · the assembler join mechanics ---------- */
+
+const LANE2 = [
+  { id:"posjoin", label:"position join", module:"assembler.py",
+    desc:"Lines the three files up by position. detail_005.html, row 5 of the results table and index 5 of the export are assumed to be the same deal.",
+    ins:["d:meta.position","r:position","x:position"],
+    outs:[["a:position","derive"]] },
+  { id:"chkaddr", label:"check_address_match", module:"assembler.py",
+    desc:"Sanity-checks that guess: does the address on the detail page also show up in the export row? Punctuation and spacing are ignored.",
+    ins:["d:header.address_lines","x:address"],
+    outs:[["a:jc.address","derive"],["a:join_verified","derive"]] },
+  { id:"chkprice", label:"check_price_match", module:"assembler.py",
+    desc:"Same check for money. Strips the dollar signs and commas off both sides and compares the bare digits.",
+    ins:["d:header.price_text","x:consid"],
+    outs:[["a:jc.price","derive"],["a:join_verified","derive"]] },
+  { id:"chkdate", label:"check_date_match", module:"assembler.py",
+    desc:"Same check for the date. The two files write it differently — “31 Oct 2014” against “10/31/2014” — so both get broken into day, month and year first.",
+    ins:["d:header.date_text","x:date"],
+    outs:[["a:jc.date","derive"],["a:join_verified","derive"]] },
+  { id:"fallback", label:"find_matching_export ⟲ fallback", module:"assembler.py",
+    desc:"Only runs when the position guess looks wrong. Searches every export row for one whose address, price and date all agree, and uses that row instead.",
+    ins:["d:header.address_lines","d:header.price_text","d:header.date_text"],
+    outs:[["a:export.address","derive"],["a:export.consid","derive"],["a:export.date","derive"]] },
+  { id:"assemble", label:"assemble_record", module:"assembler.py",
+    desc:"Wraps all three records into one file named by RT ID, and marks join_verified true only if all three checks above passed.",
+    ins:["d:meta.rt_id","d:meta.source_folder"],
+    outs:[["a:rt_id","pass"],["a:source_folder","pass"]] },
+];
+
+/* ---------- verbatim nesting: every parsed field → assembled ---------- */
+
+const NEST = [];
+DETAIL_FIELDS.filter(f=>!f.sec).forEach(f =>
+  NEST.push({ from:f.id, to:"a:"+f.id.replace(/^d:/,"detail."), type:"pass" }));
+EXPORT_FIELDS.forEach(f =>
+  NEST.push({ from:f.id, to:"a:"+f.id.replace(/^x:/,"export."), type:"pass" }));
+RESULTS_FIELDS.forEach(f =>
+  NEST.push({ from:f.id, to:"a:"+f.id.replace(/^r:/,"results."), type:"pass" }));
+
+/* ============================================================
+   Build the DOM
+   ============================================================ */
+
+const inner = document.getElementById("inner");
+const svg   = document.getElementById("wires");
+
+function makeRow(f) {
+  const row = document.createElement("div");
+  row.className = "row" + (f.stack ? " stack" : "");
+  row.dataset.fieldId = f.id;
+  const isEmpty = f.v === EMPTY;
+  if (isEmpty) row.classList.add("empty");
+
+  const din = document.createElement("span"); din.className = "dot in";
+  const dout = document.createElement("span"); dout.className = "dot out";
+
+  const lbl = document.createElement("span"); lbl.className = "lbl"; lbl.textContent = f.lbl;
+  const val = document.createElement("span");
+  val.className = "val" + (f.mono ? " mono" : "") + (isEmpty ? " em" : "");
+  val.textContent = isEmpty ? "EMPTY" : f.v;
+
+  row.append(din, lbl, val, dout);
+  row.addEventListener("pointerenter", () => setHover(f.id));
+  row.addEventListener("pointerleave", () => setHover(null));
+  row.addEventListener("click", e => { e.stopPropagation(); lockField(f.id, isEmpty ? "" : f.v); });
+  return row;
+}
+
+function makeCard(title, sub, note, fields, width) {
+  const card = document.createElement("div");
+  card.className = "card"; card.style.width = width + "px";
+  const hd = document.createElement("div"); hd.className = "card-hd";
+  const t = document.createElement("div"); t.className = "t"; t.textContent = title; hd.append(t);
+  if (sub) { const s = document.createElement("div"); s.className = "s"; s.textContent = sub; hd.append(s); }
+  if (note) { const n = document.createElement("div"); n.className = "s";
+    n.style.fontFamily = "inherit"; n.style.marginTop = "3px"; n.textContent = note; hd.append(n); }
+  const bd = document.createElement("div"); bd.className = "card-bd";
+  fields.forEach(f => {
+    if (f.sec) { const s = document.createElement("div"); s.className = "sec"; s.textContent = f.sec; bd.append(s); }
+    else bd.append(makeRow(f));
+  });
+  card.append(hd, bd);
+  return card;
+}
+
+function makeLane(nodes) {
+  const lane = document.createElement("div");
+  lane.className = "lane";
+  nodes.forEach((n, i) => {
+    const el = document.createElement("div");
+    el.className = "node"; el.dataset.node = n.id;
+    el.style.top = (i * 64 + 40) + "px";
+
+    const pl = document.createElement("div"); pl.className = "pins l";
+    n.ins.forEach((_, j) => { const p = document.createElement("span");
+      p.className = "pin"; p.dataset.anchor = `n:${n.id}:in:${j}`; pl.append(p); });
+
+    const body = document.createElement("div"); body.className = "body";
+    const nl = document.createElement("div"); nl.className = "nl"; nl.textContent = n.label;
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = n.module;
+    body.append(nl, nm);
+    if (n.desc) { const nd = document.createElement("div"); nd.className = "nd";
+      nd.textContent = n.desc; body.append(nd); }
+
+    const pr = document.createElement("div"); pr.className = "pins r";
+    n.outs.forEach((_, j) => { const p = document.createElement("span");
+      p.className = "pin"; p.dataset.anchor = `n:${n.id}:out:${j}`; pr.append(p); });
+
+    el.append(pl, body, pr);
+    el.addEventListener("pointerenter", () => setHover(`n:${n.id}:in:0`));
+    el.addEventListener("pointerleave", () => setHover(null));
+    el.addEventListener("click", e => { e.stopPropagation();
+      lockField(`n:${n.id}:in:0`,
+        { rule:n.label, module:n.module, reads:n.ins, writes:n.outs.map(o=>o[0]) }); });
+    lane.append(el);
+  });
+  return lane;
+}
+
+// Column 1 — raw source files (label above, HTML snippet below)
+RAW.forEach(rf => rf.rows.forEach(r => { r.stack = true; }));
+const col1 = document.createElement("div"); col1.className = "col";
+RAW.forEach(rf => col1.append(makeCard(rf.title, rf.sub, rf.note, rf.rows, 340)));
+
+// Lane 1 — parser rules
+const lane1 = makeLane(LANE1);
+
+// Column 2 — parsed field sets
+const col2 = document.createElement("div"); col2.className = "col";
+col2.append(makeCard("Detail Record", "parsers/detail.py", "26 fields · always present in the contract", DETAIL_FIELDS, 320));
+col2.append(makeCard("Results Record", "parsers/results.py", "9 fields", RESULTS_FIELDS, 320));
+col2.append(makeCard("Export Record", "parsers/export.py", "15 fields", EXPORT_FIELDS, 320));
+
+// Lane 2 — assembler
+const lane2 = makeLane(LANE2);
+
+// Column 3 — assembled record
+const col3 = document.createElement("div"); col3.className = "col";
+col3.append(makeCard("Assembled Record", "engines/rt/pipeline/assembled/*.json",
+  "The downstream contract. 7 envelope fields + all 50 nested verbatim.", ASM_FIELDS, 340));
+
+inner.append(col1, lane1, col2, lane2, col3);
+
+/* ============================================================
+   Connections
+   ============================================================ */
+
+const CONNS = [];
+[...LANE1, ...LANE2].forEach(n => {
+  n.ins.forEach((f, i) => CONNS.push({ from:f, to:`n:${n.id}:in:${i}`, type:n.outs[0] ? n.outs[0][1] : "pass" }));
+  n.outs.forEach(([f, t], i) => CONNS.push({ from:`n:${n.id}:out:${i}`, to:f, type:t }));
+});
+CONNS.push(...NEST);
+
+const NODE_ANCHORS = {};
+[...LANE1, ...LANE2].forEach(n => {
+  NODE_ANCHORS[n.id] = [
+    ...n.ins.map((_, i) => `n:${n.id}:in:${i}`),
+    ...n.outs.map((_, i) => `n:${n.id}:out:${i}`),
+  ];
+});
+
+/* Directed graph for chain highlighting. Each rule collapses to ONE vertex
+   (nd:<id>) so a hover walks strictly upstream + downstream. An undirected
+   walk would bleed sideways: join_verified is written by all three checks,
+   so hovering date_text would light up price and address too. */
+const anchorVertex = id =>
+  id.startsWith("n:") ? "nd:" + id.split(":")[1] : id;
+
+const FWD = new Map(), BACK = new Map();
+const link = (u, v) => {
+  if (u === v) return;
+  if (!FWD.has(u)) FWD.set(u, new Set());
+  if (!BACK.has(v)) BACK.set(v, new Set());
+  FWD.get(u).add(v); BACK.get(v).add(u);
+};
+CONNS.forEach(c => link(anchorVertex(c.from), anchorVertex(c.to)));
+
+function walk(seed, map) {
+  const seen = new Set([seed]); const q = [seed];
+  while (q.length) {
+    const cur = q.pop();
+    for (const nx of (map.get(cur) || [])) if (!seen.has(nx)) { seen.add(nx); q.push(nx); }
+  }
+  return seen;
+}
+
+/* ============================================================
+   Wire drawing
+   ============================================================ */
+
+let zoom = 1, panX = 16, panY = 16;
+let hovered = null, locked = null;
+
+function anchorEl(id, role) {
+  if (id.startsWith("n:")) return inner.querySelector(`[data-anchor="${id}"]`);
+  const row = inner.querySelector(`[data-field-id="${CSS.escape(id)}"]`);
+  return row ? row.querySelector(role === "out" ? ".dot.out" : ".dot.in") : null;
+}
+
+function layoutLanes() {
+  const ir = inner.getBoundingClientRect();
+  const yOf = (id, role) => {
+    const el = anchorEl(id, role);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return (r.top + r.height / 2 - ir.top) / zoom;
+  };
+  [[LANE1, lane1], [LANE2, lane2]].forEach(([defs, laneEl]) => {
+    // 1. desired Y = mean Y of every field the rule reads or writes
+    const items = [];
+    defs.forEach(n => {
+      const el = laneEl.querySelector(`[data-node="${n.id}"]`);
+      if (!el) return;
+      const ys = [];
+      n.ins.forEach(f => { const y = yOf(f, "out"); if (y != null) ys.push(y); });
+      n.outs.forEach(([f]) => { const y = yOf(f, "in"); if (y != null) ys.push(y); });
+      items.push({ el, h: el.offsetHeight,
+                   want: ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : 0 });
+    });
+
+    // 2. resolve overlaps — sweep down, then correct back up so the block
+    //    stays centred on where the fields actually are
+    items.sort((a, b) => a.want - b.want);
+    const GAP = 10;
+    let cur = -1e9;
+    items.forEach(it => {
+      it.top = Math.max(it.want - it.h / 2, cur + GAP);
+      cur = it.top + it.h;
+    });
+    for (let i = items.length - 1; i > 0; i--) {
+      const it = items[i], prev = items[i - 1];
+      const ideal = it.want - it.h / 2;
+      if (it.top > ideal) it.top = Math.max(ideal, prev.top + prev.h + GAP);
+    }
+    items.forEach(it => { it.el.style.top = it.top + "px"; });
+  });
+}
+
+function drawWires() {
+  const ir = inner.getBoundingClientRect();
+  svg.setAttribute("width", inner.scrollWidth);
+  svg.setAttribute("height", inner.scrollHeight);
+  const chain = activeChain();
+  let out = "";
+  for (const c of CONNS) {
+    const a = anchorEl(c.from, "out"), b = anchorEl(c.to, "in");
+    if (!a || !b) continue;
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    const x1 = (ra.left + ra.width / 2 - ir.left) / zoom, y1 = (ra.top + ra.height / 2 - ir.top) / zoom;
+    const x2 = (rb.left + rb.width / 2 - ir.left) / zoom, y2 = (rb.top + rb.height / 2 - ir.top) / zoom;
+    const dx = (x2 - x1) * 0.4;
+    const hot = chain && chain.edge(anchorVertex(c.from), anchorVertex(c.to));
+    const dim = chain && !hot;
+    out += `<path d="M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}" fill="none" `
+         + `stroke="${TYPE_COLORS[c.type] || TYPE_COLORS.pass}" stroke-width="${hot ? 2.5 : 1.1}" `
+         + `stroke-opacity="${dim ? 0.06 : hot ? 1 : 0.3}" `
+         + `${c.type === "pass" ? 'stroke-dasharray="4 3"' : ""} />`;
+  }
+  svg.innerHTML = out;
+  applyDim(chain);
+}
+
+function activeChain() {
+  const seedAnchor = locked || hovered;
+  if (!seedAnchor) return null;
+  const seed = anchorVertex(seedAnchor);
+  const up = walk(seed, BACK);      // where it came from
+  const down = walk(seed, FWD);     // where it goes
+  const all = new Set([...up, ...down]);
+  return { all, up, down,
+           has: v => all.has(v),
+           edge: (u, v) => (up.has(u) && up.has(v)) || (down.has(u) && down.has(v)) };
+}
+
+function applyDim(chain) {
+  inner.querySelectorAll(".row").forEach(r => {
+    const on = !chain || chain.has(r.dataset.fieldId);
+    r.classList.toggle("dim", !on);
+    r.classList.toggle("locked", locked === r.dataset.fieldId);
+  });
+  inner.querySelectorAll(".node").forEach(n => {
+    const ids = NODE_ANCHORS[n.dataset.node] || [];
+    const on = !chain || chain.has("nd:" + n.dataset.node);
+    n.classList.toggle("dim", !on);
+    n.classList.toggle("locked", locked != null && ids.includes(locked));
+  });
+}
+
+function setHover(id) { hovered = id; drawWires(); }
+
+function lockField(id, value) {
+  if (locked === id) { locked = null; document.getElementById("detail").style.display = "none"; }
+  else {
+    locked = id;
+    document.getElementById("dId").textContent = id;
+    document.getElementById("dVal").textContent =
+      typeof value === "string" ? (value || "(empty)") : JSON.stringify(value, null, 2);
+    document.getElementById("detail").style.display = "block";
+  }
+  drawWires();
+}
+document.getElementById("dX").onclick = () => {
+  locked = null; document.getElementById("detail").style.display = "none"; drawWires();
+};
+
+/* ============================================================
+   Pan / zoom
+   ============================================================ */
+
+const canvas = document.getElementById("canvas");
+function applyTransform() {
+  inner.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+  document.getElementById("pct").textContent = Math.round(zoom * 100) + "%";
+}
+function zoomAt(f, cx, cy) {
+  const nz = Math.min(2.5, Math.max(0.08, zoom * f));
+  const k = nz / zoom;
+  panX = cx - (cx - panX) * k; panY = cy - (cy - panY) * k; zoom = nz;
+  applyTransform(); drawWires();
+}
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  const r = canvas.getBoundingClientRect();
+  if (e.ctrlKey || e.metaKey) zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+  else { panX -= e.deltaX; panY -= e.deltaY; applyTransform(); }
+}, { passive:false });
+
+let drag = null;
+canvas.addEventListener("pointerdown", e => {
+  if (e.target.closest(".row") || e.target.closest(".node")) return;
+  drag = { x:e.clientX, y:e.clientY, ox:panX, oy:panY };
+  canvas.classList.add("grabbing");
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove", e => {
+  if (!drag) return;
+  panX = drag.ox + (e.clientX - drag.x); panY = drag.oy + (e.clientY - drag.y);
+  applyTransform();
+});
+["pointerup", "pointerleave"].forEach(ev =>
+  canvas.addEventListener(ev, () => { drag = null; canvas.classList.remove("grabbing"); }));
+
+document.getElementById("zi").onclick = () => zoomAt(1.2, 400, 260);
+document.getElementById("zo").onclick = () => zoomAt(1 / 1.2, 400, 260);
+document.getElementById("rst").onclick = () => { zoom = 0.62; panX = 16; panY = 16; applyTransform(); drawWires(); };
+
+/* ---------- initial paint ---------- */
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  layoutLanes();
+  requestAnimationFrame(() => {
+    zoom = 0.62; applyTransform(); drawWires();
+  });
+}));
+window.addEventListener("resize", () => { layoutLanes(); drawWires(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"/>
+<title>RT HTML → Screen · one property, every decision</title><style>
+  :root {
+    --gray-1:#fcfcfd; --gray-2:#f9f9fb; --gray-3:#f0f0f3; --gray-4:#e8e8ec;
+    --gray-5:#e0e1e6; --gray-6:#d9d9e0; --gray-7:#cdced6; --gray-8:#b9bbc6;
+    --gray-9:#8b8d98; --gray-10:#80838d; --gray-11:#60646c; --gray-12:#1c2024;
+    --jade-2:#f4fbf7; --jade-6:#acdec8; --jade-9:#29a383; --jade-11:#208368;
+    --amber-2:#fefbe9; --amber-4:#fff7c2; --amber-11:#ab6400;
+    --violet-11:#6550b9; --blue-11:#0d74ce; --cyan-11:#107d98;
+    --card-radius:8px;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; height:100%; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+    color:var(--gray-12); background:var(--gray-1); overflow:hidden;
+  }
+  .legend {
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    padding:8px 16px; border-bottom:1px solid var(--gray-4); background:var(--gray-1);
+  }
+  .legend .lab { font-size:11px; font-weight:500; color:var(--gray-9); }
+  .legend .item { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--gray-9); }
+  .legend .swatch { display:inline-block; width:16px; height:2px; border-radius:2px; }
+  .legend .swatch.dashed {
+    height:0; border-top:2px dashed var(--gray-8); background:none; width:18px;
+  }
+  .legend .chip { display:inline-block; width:12px; height:12px; border-radius:3px; }
+  .ctrls { margin-left:auto; display:flex; align-items:center; gap:4px; }
+  .ctrls button {
+    padding:2px 8px; border-radius:4px; border:1px solid var(--gray-6);
+    background:#fff; color:var(--gray-11); font-size:11px; cursor:pointer;
+  }
+  .ctrls button:hover { background:var(--gray-2); }
+  .ctrls .pct { font-size:11px; color:var(--gray-9); min-width:40px; text-align:center;
+    font-variant-numeric:tabular-nums; }
+
+  #canvas { position:relative; overflow:hidden; height:calc(100vh - 41px);
+    background:var(--gray-1); cursor:grab; touch-action:none; }
+  #canvas.grabbing { cursor:grabbing; }
+  #inner { position:relative; display:flex; align-items:flex-start; gap:140px;
+    transform-origin:0 0; min-width:fit-content; padding:8px; }
+  #wires { position:absolute; top:0; left:0; pointer-events:none; z-index:10; overflow:visible; }
+
+  .col { display:flex; flex-direction:column; gap:28px; flex-shrink:0; }
+
+  .card { border:1px solid var(--gray-6); border-radius:var(--card-radius);
+    background:#fff; flex-shrink:0; }
+  .card-hd { padding:8px 12px; border-bottom:1px solid var(--gray-4);
+    background:var(--gray-2); border-radius:var(--card-radius) var(--card-radius) 0 0; }
+  .card-hd .t { font-size:13px; font-weight:500; color:var(--gray-12); }
+  .card-hd .s { font-size:10px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    color:var(--gray-9); margin-top:1px; }
+  .card-bd { padding:4px 0 6px; }
+
+  .sec { font-size:9.5px; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--gray-9); padding:7px 12px 3px; }
+
+  .row { position:relative; display:flex; align-items:flex-start; gap:8px;
+    padding:2.5px 12px; cursor:pointer; }
+  .row:hover { background:var(--gray-2); }
+  .row.empty { background:var(--amber-2); box-shadow:inset 0 0 0 1px var(--amber-4); }
+  .row.locked { background:var(--jade-2); box-shadow:inset 0 0 0 1px var(--jade-6); }
+  .row .lbl { font-size:10.5px; color:var(--gray-11); flex:0 0 auto;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .row .val { font-size:10.5px; color:var(--gray-12); margin-left:auto;
+    text-align:left; word-break:break-word; white-space:pre-wrap; }
+  .row .val.mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:9.5px;
+    color:var(--gray-11); }
+  .row .val.em { color:var(--amber-11); font-style:italic; }
+  .row.stack { flex-direction:column; align-items:stretch; gap:1px; padding:4px 12px 5px; }
+  .row.stack .lbl { color:var(--gray-12); }
+  .row.stack .val { margin-left:0; padding-left:8px; border-left:2px solid var(--gray-4); }
+  .dot { position:absolute; top:6px; width:7px; height:7px; border-radius:50%;
+    background:var(--gray-8); }
+  .dot.in { left:-3.5px; }
+  .dot.out { right:-3.5px; }
+  .row.dim { opacity:.18; }
+
+  .lane { position:relative; flex-shrink:0; width:228px; align-self:stretch; }
+  .node { position:absolute; left:0; right:0; display:flex; align-items:stretch;
+    border:1px solid var(--jade-6); background:var(--jade-2); border-radius:6px;
+    cursor:pointer; }
+  .node.locked { border-color:var(--jade-9); }
+  .node.dim { opacity:.18; }
+  .node .pins { display:flex; flex-direction:column; justify-content:space-around; padding:4px 0; }
+  .node .pins.l { margin-left:-4px; }
+  .node .pins.r { margin-right:-4px; }
+  .node .pin { width:7px; height:7px; border-radius:50%; background:var(--jade-9); }
+  .node .body { flex:1; padding:5px 7px; text-align:center;
+    display:flex; flex-direction:column; justify-content:center; }
+  .node .nl { font-size:10px; font-weight:500; line-height:1.2; color:var(--jade-11); }
+  .node .nm { font-size:8.5px; line-height:1.2; color:var(--gray-9);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; margin-top:1px; }
+  .node .nd { font-size:9px; line-height:1.35; color:var(--gray-11); margin-top:4px;
+    padding-top:4px; border-top:1px solid var(--jade-6); text-align:left; }
+
+  #detail { position:fixed; left:0; right:0; bottom:0; border-top:1px solid var(--gray-4);
+    background:var(--gray-1); padding:10px 16px; display:none; z-index:40; }
+  #detail .hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  #detail .id { font-size:12px; font-weight:500;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  #detail pre { margin:0; font-size:11.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    padding:10px; border-radius:6px; background:#fff; border:1px solid var(--gray-4);
+    max-height:180px; overflow:auto; white-space:pre-wrap; color:var(--gray-12); }
+  #detail button { border:none; background:none; color:var(--gray-9); font-size:12px; cursor:pointer; }
+
+.row .val.big{font-size:13px;font-weight:600;color:var(--jade-11)}
+.node .nl{font-size:9.5px}
+</style></head><body>
+<div class="legend">
+ <span class="lab">Wire types:</span>
+ <span class="item"><span class="swatch dashed"></span>Unchanged</span>
+ <span class="item"><span class="swatch" style="background:#6550b9"></span>Pulled out of text</span>
+ <span class="item"><span class="swatch" style="background:#0d74ce"></span>Reformatted</span>
+ <span class="item"><span class="swatch" style="background:#1a7a63"></span>Restructured</span>
+ <span class="item"><span class="swatch" style="background:#107d98"></span>Decision / derived</span>
+ <span class="lab" style="color:var(--gray-8)">|</span>
+ <span class="item"><span class="chip" style="background:var(--amber-2);border:1px solid var(--amber-4)"></span>Empty</span>
+ <span class="lab">RT200339 → PRO_56859 · 32 Mount Elgin Road</span>
+ <span class="ctrls"><button id="zo">−</button><span class="pct" id="pct">100%</span>
+ <button id="zi">+</button><button id="rst">Reset</button></span></div>
+<div id="canvas"><div id="inner"><svg id="wires"></svg></div></div>
+<div id="detail"><div class="hd"><span class="id" id="dId"></span><button id="dX">Close</button></div><pre id="dVal"></pre></div>
+<script>
+const D={"cols": [{"title": "Raw RT source", "sub": "raw-data/rt/pages/_daily/2026-07-30_073728/p001/", "note": "detail_011.html + export.json", "rows": [{"id": "raw.addr", "lbl": "<strong id=\"address\">", "v": "32 MOUNT ELGIN RD", "mono": 1, "stack": 1}, {"id": "raw.cityreg", "lbl": "city : region line", "v": "SW Oxford : Oxford", "mono": 1, "stack": 1}, {"id": "raw.dateprice", "lbl": "date + price line", "v": "24 Jul 2026   $3,775,000", "mono": 1, "stack": 1}, {"id": "raw.desc", "lbl": "\u00a7 Description", "v": "Land - 107.38 Ac", "mono": 1, "stack": 1}, {"id": "raw.site", "lbl": "\u00a7 Site", "v": "Conc 5 - Dereham, Part Lot 9\nPIN: 00023-0145\n107.38 acre", "mono": 1, "stack": 1}, {"id": "raw.arn", "lbl": "\u00a7 Assessment Roll Number", "v": "32 40 100 020 08000", "mono": 1, "stack": 1}, {"id": "raw.export", "lbl": "export.json[11]", "v": "postcode / acreage / consid", "mono": 1, "stack": 1}], "w": 300}, {"title": "Assembled", "sub": "engines/rt/pipeline/assembled/", "note": "RT200339\u2026pos011.json", "rows": [{"id": "a.addr", "lbl": "detail.header.address_lines", "v": "[\"32 MOUNT ELGIN RD\"]"}, {"id": "a.cityreg", "lbl": "detail.header.city_region", "v": "SW Oxford : Oxford"}, {"id": "a.date", "lbl": "detail.header.date_text", "v": "24 Jul 2026"}, {"id": "a.price", "lbl": "detail.header.price_text", "v": "$3,775,000"}, {"id": "a.desc", "lbl": "detail.description_lines", "v": "[\"Land - 107.38 Ac\"]"}, {"id": "a.site", "lbl": "detail.site_lines", "v": "[\"Conc 5 - Dereham, Part Lot 9\",\n \"PIN: 00023-0145\", \"107.38 acre\"]"}, {"id": "a.arn", "lbl": "detail.arn_text", "v": "32 40 100 020 08000"}, {"id": "a.acre", "lbl": "export.acreage", "v": "107.38"}], "w": 290}, {"title": "Classified", "sub": "engines/rt/pipeline/classified/", "note": "same filename", "rows": [{"id": "c.addr", "lbl": "header.address_entries", "v": "[{lines:[\"32 MOUNT ELGIN RD\"],\n  type:\"street_address\",\n  geocodable:true}]"}, {"id": "c.city", "lbl": "header.city", "v": "SW Oxford"}, {"id": "c.region", "lbl": "header.region", "v": "Oxford"}, {"id": "c.date", "lbl": "header.sale_date", "v": "2026-07-24"}, {"id": "c.price", "lbl": "header.sale_price", "v": "3,775,000"}, {"id": "c.legal", "lbl": "site.legal_description", "v": "Conc 5 - Dereham, Part Lot 9"}, {"id": "c.acre", "lbl": "site.acreage", "v": "107.38"}, {"id": "c.arn", "lbl": "arn", "v": "32 40 100 020 08000"}], "w": 280}, {"title": "Clean record", "sub": "clean-data/rt/", "note": "RT200339.json", "rows": [{"id": "k.disp", "lbl": "property.addresses[0].display", "v": "32 Mount Elgin Road"}, {"id": "k.orig", "lbl": "property.addresses[0].original", "v": "32 MOUNT ELGIN RD"}, {"id": "k.comp", "lbl": "\u2026addresses[0].components", "v": "{street_number:\"32\",\n street_name:\"Mount Elgin\",\n street_suffix:\"Road\"}"}, {"id": "k.city", "lbl": "transaction.city", "v": "SW Oxford"}, {"id": "k.region", "lbl": "transaction.region", "v": "Oxford"}, {"id": "k.date", "lbl": "transaction.sale_date", "v": "2026-07-24"}, {"id": "k.price", "lbl": "transaction.sale_price", "v": "3775000"}, {"id": "k.acre", "lbl": "site.acreage", "v": "107.38"}, {"id": "k.arn", "lbl": "site.arn.api_format", "v": "32401000200 8000"}, {"id": "k.postal", "lbl": "property.postal", "v": "434,563 SM"}], "w": 290}, {"title": "SQLite \u00b7 properties", "sub": "data/cleo.db", "note": "row PRO_56859 \u00b7 24 columns written", "rows": [{"id": "d.id", "lbl": "id", "v": "PRO_56859"}, {"id": "d.arn", "lbl": "arn", "v": "32401000200 8000"}, {"id": "d.disp", "lbl": "display_address", "v": "32 Mount Elgin Road"}, {"id": "d.city", "lbl": "city", "v": "SW Oxford"}, {"id": "d.region", "lbl": "region", "v": "Oxford County"}, {"id": "d.postal", "lbl": "postal", "v": "434,563 SM"}, {"id": "d.acre", "lbl": "acreage", "v": "107.38"}, {"id": "d.sqft", "lbl": "land_size_sqft", "v": "4677472.8"}, {"id": "d.bsr", "lbl": "building_size_raw", "v": "__EMPTY__"}, {"id": "d.legal", "lbl": "legal_description", "v": "Conc 5 - Dereham, Part Lot 9"}, {"id": "d.owner", "lbl": "current_owner_name", "v": "__EMPTY__"}, {"id": "d.src", "lbl": "most_recent_source_id", "v": "RT200339"}, {"id": "d.date", "lbl": "most_recent_sale_date", "v": "2026-07-24"}, {"id": "d.price", "lbl": "most_recent_sale_price", "v": "3775000"}, {"id": "d.msrc", "lbl": "most_recent_sale_source", "v": "RT"}, {"id": "d.cnt", "lbl": "transaction_count", "v": "2"}, {"id": "d.ptype", "lbl": "primary_property_type", "v": "comm-ind-land"}, {"id": "d.aclass", "lbl": "asset_class", "v": "land"}], "w": 270}, {"title": "API response", "sub": "GET /api/properties/PRO_56859", "note": "PropertyDetail (125 leaf fields)", "rows": [{"id": "p.disp", "lbl": "display_address", "v": "32 Mount Elgin Road"}, {"id": "p.city", "lbl": "city", "v": "SW Oxford"}, {"id": "p.region", "lbl": "region", "v": "Oxford County"}, {"id": "p.ptype", "lbl": "primary_property_type", "v": "comm-ind-land"}, {"id": "p.msrc", "lbl": "most_recent_sale_source", "v": "RT"}, {"id": "p.price", "lbl": "most_recent_sale_price", "v": "3775000"}, {"id": "p.date", "lbl": "most_recent_sale_date", "v": "2026-07-24"}, {"id": "p.acre", "lbl": "acreage", "v": "107.38"}, {"id": "p.arn", "lbl": "arn", "v": "32401000200 8000"}, {"id": "p.bsr", "lbl": "building_size_raw", "v": "__EMPTY__"}], "w": 270}, {"title": "Rendered on screen", "sub": "PropertyDetailPage.tsx", "note": "what you actually see", "rows": [{"id": "s.addr", "lbl": "L536  <Heading size=6>", "v": "32 Mount Elgin Road", "big": 1}, {"id": "s.cityreg", "lbl": "L538  <Text size=2>", "v": "SW Oxford, Oxford County"}, {"id": "s.badge", "lbl": "L541  <Badge>", "v": "Land"}, {"id": "s.msrc", "lbl": "L568  <Badge>", "v": "RT"}, {"id": "s.price", "lbl": "L574  Last Sale", "v": "$3,775,000"}, {"id": "s.date", "lbl": "L581  Sale Date", "v": "Jul 24, 2026"}, {"id": "s.acre", "lbl": "L613  Land", "v": "107.38 ac"}, {"id": "s.bsr", "lbl": "L603  Building", "v": "__EMPTY__"}], "w": 290}], "lanes": [[{"id": "phead", "label": "parse_header", "module": "parsers/detail.py", "desc": "Reads the bold address block and the city, region, date and price lines under it. Everything stays as raw text.", "ins": ["raw.addr", "raw.cityreg", "raw.dateprice"], "outs": [["a.addr", "restructure"], ["a.cityreg", "extract"], ["a.date", "parse"], ["a.price", "parse"]]}, {"id": "pdesc", "label": "parse_description", "module": "parsers/detail.py", "desc": "Keeps the Description section, one line per paragraph.", "ins": ["raw.desc"], "outs": [["a.desc", "restructure"]]}, {"id": "psite", "label": "parse_site", "module": "parsers/detail.py", "desc": "Copies the Site section line by line. PIN, legal description and acreage are still plain text here.", "ins": ["raw.site"], "outs": [["a.site", "restructure"]]}, {"id": "parn", "label": "parse_arn", "module": "parsers/detail.py", "desc": "Pulls the assessment roll number out as one string.", "ins": ["raw.arn"], "outs": [["a.arn", "extract"]]}, {"id": "pexp", "label": "parse_export_at_position", "module": "parsers/export.py", "desc": "Copies row 11 of the scraper JSON straight across, no parsing.", "ins": ["raw.export"], "outs": [["a.acre", "pass"]]}], [{"id": "clsh", "label": "classifier \u00b7 header", "module": "engines/rt/classifier", "desc": "Splits \u201cSW Oxford : Oxford\u201d on the colon into city and region. Turns the date into ISO and strips the dollar sign off the price.", "ins": ["a.cityreg", "a.date", "a.price"], "outs": [["c.city", "extract"], ["c.region", "extract"], ["c.date", "parse"], ["c.price", "parse"]]}, {"id": "clsa", "label": "classifier \u00b7 address", "module": "engines/rt/classifier", "desc": "Wraps each address line as an entry and decides whether it looks geocodable. A PO box or a legal-only description is marked not geocodable and never reaches the geocoder.", "ins": ["a.addr"], "outs": [["c.addr", "restructure"]]}, {"id": "clss", "label": "classifier \u00b7 site", "module": "engines/rt/classifier", "desc": "Pulls PIN, acreage and the legal description out of the flat site lines using labelled prefixes.", "ins": ["a.site", "a.acre"], "outs": [["c.legal", "extract"], ["c.acre", "extract"]]}, {"id": "clsr", "label": "pass through", "module": "engines/rt/classifier", "desc": "The roll number is carried across unchanged.", "ins": ["a.arn"], "outs": [["c.arn", "pass"]]}], [{"id": "addr", "label": "Address engine", "module": "cleo/address", "desc": "Title-cases the address and expands the abbreviation: RD becomes Road. Splits it into street number, name and suffix, and builds the geocode string. This is where \u201c32 MOUNT ELGIN RD\u201d becomes \u201c32 Mount Elgin Road\u201d.", "ins": ["c.addr"], "outs": [["k.disp", "restructure"], ["k.orig", "pass"], ["k.comp", "restructure"]]}, {"id": "cpass", "label": "carry through to clean", "module": "engines/rt/compile.py", "desc": "City, region, date, price, acreage and ARN are written into the clean record unchanged.", "ins": ["c.city", "c.region", "c.date", "c.price", "c.acre", "c.arn"], "outs": [["k.city", "pass"], ["k.region", "pass"], ["k.date", "pass"], ["k.price", "pass"], ["k.acre", "pass"], ["k.arn", "derive"]]}, {"id": "cpost", "label": "postal capture", "module": "engines/rt/compile.py", "desc": "The export postcode is written to property.postal with no format check. On this record RT supplied \u201c434,563 sm\u201d, a land area, and it was stored as the postal code.", "ins": ["raw.export"], "outs": [["k.postal", "extract"]]}], [{"id": "w686", "label": "addrs[0] only", "module": "writer.py:686", "desc": "Takes the FIRST address on the record and ignores any others. A property with two addresses shows only one on screen.", "ins": ["k.disp"], "outs": [["d.disp", "derive"]]}, {"id": "w688", "label": "comma spacing", "module": "writer.py:688", "desc": "Runs a regular expression that inserts a space after any comma that does not already have one.", "ins": ["k.disp"], "outs": [["d.disp", "parse"]]}, {"id": "w729", "label": "most recent sale wins", "module": "writer.py:729", "desc": "A property is one row per ARN, but many transactions can share an ARN. This only overwrites the address, city, region and price when the new transaction's sale date is the latest so far, and only when the new value is not blank.", "ins": ["k.date", "k.price", "k.city", "k.region"], "outs": [["d.date", "derive"], ["d.price", "derive"], ["d.city", "derive"], ["d.region", "derive"], ["d.src", "derive"]]}, {"id": "w958", "label": "INSERT INTO properties", "module": "writer.py:958", "desc": "Writes the 24 property columns. most_recent_sale_source is hard-coded to the literal 'RT' here, so it reports the writer that ran, not where the figure came from.", "ins": ["k.arn", "k.acre", "k.postal"], "outs": [["d.arn", "pass"], ["d.acre", "pass"], ["d.postal", "pass"], ["d.msrc", "derive"], ["d.id", "derive"]]}, {"id": "wsqft", "label": "acres \u2192 sqft", "module": "compiler", "desc": "Multiplies acreage by 43,560. 107.38 acres becomes 4,677,472.8 square feet.", "ins": ["k.acre"], "outs": [["d.sqft", "parse"]]}, {"id": "wcls", "label": "asset classifier", "module": "classifier", "desc": "Reads the description text and assigns a property type, then maps that type to an asset class.", "ins": ["a.desc"], "outs": [["d.ptype", "extract"], ["d.aclass", "extract"]]}], [{"id": "sql", "label": "SELECT * FROM properties", "module": "properties.py:268", "desc": "GET /api/properties/{property_id} runs SELECT * WHERE id = ?. Because it is a star select, every column of the row is returned, including ones the page never shows.", "ins": ["d.disp", "d.city", "d.region", "d.ptype", "d.msrc", "d.price", "d.date", "d.acre", "d.arn", "d.bsr"], "outs": [["p.disp", "parse"], ["p.city", "parse"], ["p.region", "parse"], ["p.ptype", "parse"], ["p.msrc", "parse"], ["p.price", "parse"], ["p.date", "parse"], ["p.acre", "parse"], ["p.arn", "parse"], ["p.bsr", "parse"]]}], [{"id": "j536", "label": "<Heading>{prop.display_address}</Heading>", "module": "PropertyDetailPage.tsx:536", "desc": "Printed as-is, no formatting. This is the big address at the top of the page.", "ins": ["p.disp"], "outs": [["s.addr", "restructure"]]}, {"id": "j538", "label": "{prop.city}{prop.region ? `, ${prop.region}` : \"\"}", "module": "PropertyDetailPage.tsx:538", "desc": "City and region are joined into one line with a comma, but only when a region exists.", "ins": ["p.city", "p.region"], "outs": [["s.cityreg", "restructure"]]}, {"id": "j541", "label": "propertyTypeLabel(prop.primary_property_type)", "module": "PropertyDetailPage.tsx:541", "desc": "The stored code comm-ind-land is looked up and shown as the word Land. The raw code never appears on screen.", "ins": ["p.ptype"], "outs": [["s.badge", "extract"]]}, {"id": "j568", "label": "<Badge>{prop.most_recent_sale_source}</Badge>", "module": "PropertyDetailPage.tsx:568", "desc": "Shown as a blue badge when the value is RT, amber otherwise.", "ins": ["p.msrc"], "outs": [["s.msrc", "pass"]]}, {"id": "j574", "label": "formatCurrency(prop.most_recent_sale_price)", "module": "PropertyDetailPage.tsx:574", "desc": "Formats the integer 3775000 as $3,775,000 in Canadian dollars.", "ins": ["p.price"], "outs": [["s.price", "parse"]]}, {"id": "j581", "label": "formatDate(prop.most_recent_sale_date)", "module": "PropertyDetailPage.tsx:581", "desc": "Turns 2026-07-24 into Jul 24, 2026. Shows an em dash when the date is missing.", "ins": ["p.date"], "outs": [["s.date", "parse"]]}, {"id": "j613", "label": "{prop.acreage} ac", "module": "PropertyDetailPage.tsx:613", "desc": "Prints the number with the unit appended.", "ins": ["p.acre"], "outs": [["s.acre", "parse"]]}, {"id": "j603", "label": "{prop.building_size_raw}", "module": "PropertyDetailPage.tsx:603", "desc": "Only renders when a building size was reported. This record has none, so nothing appears on the page.", "ins": ["p.bsr"], "outs": [["s.bsr", "pass"]]}]], "EMPTY": "__EMPTY__"}, TC={pass:"#b9bbc6",extract:"#6550b9",parse:"#0d74ce",restructure:"#1a7a63",derive:"#107d98"};
+const inner=document.getElementById("inner"),svg=document.getElementById("wires");
+let zoom=1,panX=16,panY=16,hovered=null,locked=null,CONNS=[],NA={},FWD=new Map(),BACK=new Map();
+function mkRow(f){const r=document.createElement("div");
+ const em=f.v===D.EMPTY;r.className="row"+(f.stack?" stack":"")+(em?" empty":"");r.dataset.fieldId=f.id;
+ const a=document.createElement("span");a.className="dot in";const b=document.createElement("span");b.className="dot out";
+ const l=document.createElement("span");l.className="lbl";l.textContent=f.lbl;
+ const v=document.createElement("span");v.className="val"+(f.mono?" mono":"")+(em?" em":"")+(f.big?" big":"");
+ v.textContent=em?"EMPTY":f.v;r.append(a,l,v,b);
+ r.onpointerenter=()=>{hovered=f.id;draw()};r.onpointerleave=()=>{hovered=null;draw()};
+ r.onclick=e=>{e.stopPropagation();lock(f.id,em?"":f.v)};return r;}
+function mkCard(c){const el=document.createElement("div");el.className="card";el.style.width=c.w+"px";
+ const h=document.createElement("div");h.className="card-hd";
+ const t=document.createElement("div");t.className="t";t.textContent=c.title;
+ const s=document.createElement("div");s.className="s";s.textContent=c.sub;
+ const n=document.createElement("div");n.className="s";n.style.fontFamily="inherit";n.style.marginTop="3px";n.textContent=c.note;
+ h.append(t,s,n);const b=document.createElement("div");b.className="card-bd";
+ c.rows.forEach(f=>b.append(mkRow(f)));el.append(h,b);return el;}
+function mkLane(defs){const L=document.createElement("div");L.className="lane";
+ defs.forEach((d,i)=>{const el=document.createElement("div");el.className="node";el.dataset.node=d.id;el.style.top=(i*100+30)+"px";
+  const pl=document.createElement("div");pl.className="pins l";
+  d.ins.forEach((_,j)=>{const p=document.createElement("span");p.className="pin";p.dataset.anchor=`n:${d.id}:in:${j}`;pl.append(p)});
+  const bd=document.createElement("div");bd.className="body";
+  const nl=document.createElement("div");nl.className="nl";nl.textContent=d.label;
+  const nm=document.createElement("div");nm.className="nm";nm.textContent=d.module;
+  const nd=document.createElement("div");nd.className="nd";nd.textContent=d.desc;bd.append(nl,nm,nd);
+  const pr=document.createElement("div");pr.className="pins r";
+  d.outs.forEach((_,j)=>{const p=document.createElement("span");p.className="pin";p.dataset.anchor=`n:${d.id}:out:${j}`;pr.append(p)});
+  el.append(pl,bd,pr);
+  el.onpointerenter=()=>{hovered=`n:${d.id}:in:0`;draw()};el.onpointerleave=()=>{hovered=null;draw()};
+  el.onclick=e=>{e.stopPropagation();lock(`n:${d.id}:in:0`,{rule:d.label,where:d.module,what:d.desc,reads:d.ins,writes:d.outs.map(o=>o[0])})};
+  L.append(el)});return L;}
+const laneEls=[];
+D.cols.forEach((c,i)=>{inner.append(mkCard(c));
+ if(D.lanes[i]){const L=mkLane(D.lanes[i]);laneEls.push([D.lanes[i],L]);inner.append(L);}});
+D.lanes.flat().forEach(d=>{NA[d.id]=[...d.ins.map((_,i)=>`n:${d.id}:in:${i}`),...d.outs.map((_,i)=>`n:${d.id}:out:${i}`)];
+ d.ins.forEach((f,i)=>CONNS.push({from:f,to:`n:${d.id}:in:${i}`,type:d.outs[0][1]}));
+ d.outs.forEach(([f,t],i)=>CONNS.push({from:`n:${d.id}:out:${i}`,to:f,type:t}));});
+const av=id=>id.startsWith("n:")?"nd:"+id.split(":")[1]:id;
+CONNS.forEach(c=>{const u=av(c.from),v=av(c.to);if(u===v)return;
+ if(!FWD.has(u))FWD.set(u,new Set());if(!BACK.has(v))BACK.set(v,new Set());FWD.get(u).add(v);BACK.get(v).add(u)});
+function aEl(id,role){return id.startsWith("n:")?inner.querySelector(`[data-anchor="${id}"]`)
+ :(inner.querySelector(`[data-field-id="${CSS.escape(id)}"]`)||{querySelector:()=>null}).querySelector(role==="out"?".dot.out":".dot.in");}
+function layout(){const ir=inner.getBoundingClientRect();
+ const y=(id,r)=>{const e=aEl(id,r);if(!e)return null;const b=e.getBoundingClientRect();return (b.top+b.height/2-ir.top)/zoom;};
+ laneEls.forEach(([defs,L])=>{const it=[];
+  defs.forEach(d=>{const n=L.querySelector(`[data-node="${d.id}"]`);if(!n)return;const ys=[];
+   d.ins.forEach(f=>{const v=y(f,"out");if(v!=null)ys.push(v)});
+   d.outs.forEach(([f])=>{const v=y(f,"in");if(v!=null)ys.push(v)});
+   it.push({el:n,h:n.offsetHeight,want:ys.length?ys.reduce((a,b)=>a+b,0)/ys.length:0})});
+  it.sort((a,b)=>a.want-b.want);let cur=-1e9;
+  it.forEach(x=>{x.top=Math.max(x.want-x.h/2,cur+10);cur=x.top+x.h});
+  for(let i=it.length-1;i>0;i--){const x=it[i],p=it[i-1],id=x.want-x.h/2;if(x.top>id)x.top=Math.max(id,p.top+p.h+10)}
+  it.forEach(x=>x.el.style.top=x.top+"px")})}
+function walk(s,m){const q=[s],seen=new Set([s]);while(q.length){const c=q.pop();
+ for(const n of (m.get(c)||[]))if(!seen.has(n)){seen.add(n);q.push(n)}}return seen;}
+function chain(){const s0=locked||hovered;if(!s0)return null;const s=av(s0),u=walk(s,BACK),d=walk(s,FWD);
+ const all=new Set([...u,...d]);return{has:v=>all.has(v),edge:(a,b)=>(u.has(a)&&u.has(b))||(d.has(a)&&d.has(b))};}
+function draw(){const ir=inner.getBoundingClientRect();
+ svg.setAttribute("width",inner.scrollWidth);svg.setAttribute("height",inner.scrollHeight);
+ const ch=chain();let o="";
+ for(const c of CONNS){const a=aEl(c.from,"out"),b=aEl(c.to,"in");if(!a||!b)continue;
+  const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+  const x1=(ra.left+ra.width/2-ir.left)/zoom,y1=(ra.top+ra.height/2-ir.top)/zoom;
+  const x2=(rb.left+rb.width/2-ir.left)/zoom,y2=(rb.top+rb.height/2-ir.top)/zoom,dx=(x2-x1)*0.4;
+  const hot=ch&&ch.edge(av(c.from),av(c.to)),dim=ch&&!hot;
+  o+=`<path d="M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}" fill="none" stroke="${TC[c.type]}" stroke-width="${hot?2.6:1.1}" stroke-opacity="${dim?.06:hot?1:.3}" ${c.type==="pass"?'stroke-dasharray="4 3"':""}/>`;}
+ svg.innerHTML=o;
+ inner.querySelectorAll(".row").forEach(r=>{r.classList.toggle("dim",!(!ch||ch.has(r.dataset.fieldId)));
+  r.classList.toggle("locked",locked===r.dataset.fieldId)});
+ inner.querySelectorAll(".node").forEach(n=>{n.classList.toggle("dim",!(!ch||ch.has("nd:"+n.dataset.node)));
+  n.classList.toggle("locked",locked!=null&&(NA[n.dataset.node]||[]).includes(locked))});}
+function lock(id,v){if(locked===id){locked=null;document.getElementById("detail").style.display="none";}
+ else{locked=id;document.getElementById("dId").textContent=id;
+  document.getElementById("dVal").textContent=typeof v==="string"?(v||"(empty)"):JSON.stringify(v,null,2);
+  document.getElementById("detail").style.display="block";}draw();}
+document.getElementById("dX").onclick=()=>{locked=null;document.getElementById("detail").style.display="none";draw()};
+const cv=document.getElementById("canvas");
+function ap(){inner.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;document.getElementById("pct").textContent=Math.round(zoom*100)+"%"}
+function za(f,cx,cy){const nz=Math.min(2.5,Math.max(.05,zoom*f)),k=nz/zoom;panX=cx-(cx-panX)*k;panY=cy-(cy-panY)*k;zoom=nz;ap();draw()}
+cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect();
+ if(e.ctrlKey||e.metaKey)za(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top);else{panX-=e.deltaX;panY-=e.deltaY;ap()}},{passive:false});
+let dr=null;cv.addEventListener("pointerdown",e=>{if(e.target.closest(".row")||e.target.closest(".node"))return;
+ dr={x:e.clientX,y:e.clientY,ox:panX,oy:panY};cv.classList.add("grabbing");cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!dr)return;panX=dr.ox+(e.clientX-dr.x);panY=dr.oy+(e.clientY-dr.y);ap()});
+["pointerup","pointerleave"].forEach(v=>cv.addEventListener(v,()=>{dr=null;cv.classList.remove("grabbing")}));
+document.getElementById("zi").onclick=()=>za(1.2,400,260);document.getElementById("zo").onclick=()=>za(1/1.2,400,260);
+document.getElementById("rst").onclick=()=>{zoom=.55;panX=16;panY=16;ap();draw()};
+requestAnimationFrame(()=>requestAnimationFrame(()=>{layout();requestAnimationFrame(()=>{zoom=.55;ap();draw()})}));
+window.addEventListener("resize",()=>{layout();draw()});
+</script></body></html>
