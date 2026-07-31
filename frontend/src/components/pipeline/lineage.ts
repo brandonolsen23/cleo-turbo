@@ -180,7 +180,24 @@ const LINEAGE: Record<string, FieldLineage> = {
   },
 };
 
+/**
+ * The three source-doc cards (src_detail / src_export / src_results) read the
+ * sub-objects of the assembled record, so their field ids drop the doc prefix.
+ * Map them back to the "assembled:<doc>.<path>" keys the LINEAGE table uses.
+ */
+function toAssembledId(id: string): string | null {
+  if (id.startsWith("src_detail:")) return "assembled:detail." + id.slice("src_detail:".length);
+  if (id.startsWith("src_export:")) return "assembled:export." + id.slice("src_export:".length);
+  if (id.startsWith("src_results:")) return "assembled:results." + id.slice("src_results:".length);
+  return null;
+}
+
 /** Look up lineage for a field id (array indices normalized to [*]). */
 export function getLineage(id: string): FieldLineage | undefined {
-  return LINEAGE[normalizeId(id)] ?? LINEAGE[id];
+  const mapped = toAssembledId(id);
+  return (
+    LINEAGE[normalizeId(id)] ??
+    LINEAGE[id] ??
+    (mapped ? LINEAGE[normalizeId(mapped)] ?? LINEAGE[mapped] : undefined)
+  );
 }

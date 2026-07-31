@@ -235,55 +235,80 @@ function stageFields(stage: string, data: any): FieldDef[] {
   }
 
   switch (stage) {
+    // The three RealTrack source docs, shown as their own cards feeding the assembler.
+    case "src_detail": return [
+      { ...s("meta.rt_id", "rt_id"), section: "detail · meta" },
+      { ...s("header.date_text", "date_text"), section: "detail · Header" },
+      s("header.price_text", "price_text"),
+      s("header.city_region", "city_region"),
+      s("header.address_lines", "address_lines"),
+      s("header.note", "note"),
+      { ...s("transferor.party_lines", "party_lines"), section: "detail · Seller" },
+      s("transferor.contact_lines", "contact_lines"),
+      s("transferor.trade_name", "trade_name"),
+      { ...s("transferee.party_lines", "party_lines"), section: "detail · Buyer" },
+      s("transferee.contact_lines", "contact_lines"),
+      s("transferee.trade_name", "trade_name"),
+      { ...s("site_lines", "site_lines"), section: "detail · Site" },
+      s("arn_text", "arn_text"),
+      { ...s("consideration_lines", "consideration_lines"), section: "detail · Financial" },
+      s("broker_lines", "broker_lines"),
+      { ...s("description_lines", "description_lines"), section: "detail · Other" },
+      s("more_info_url", "more_info_url"),
+      { ...s("photos.street_photo_urls", "street_photos"), section: "detail · Media" },
+      s("photos.aerial_photo_urls", "aerial_photos"),
+    ];
+    case "src_export": return [
+      { ...s("address", "address"), section: "export · JSON feed" },
+      s("postcode", "postcode"),
+      s("municipality", "municipality"),
+      s("region", "region"),
+      s("date", "date"),
+      s("desc", "desc"),
+      s("consid", "consid"),
+      s("cash", "cash"),
+      s("debt", "debt"),
+      s("bldg", "bldg"),
+      s("acreage", "acreage"),
+      s("pin", "pin"),
+      s("rollno", "rollno"),
+      s("note", "note"),
+    ];
+    case "src_results": return [
+      { ...s("address_lines", "address_lines"), section: "results · carried, unused" },
+      s("city_region", "city_region"),
+      s("date_text", "date_text"),
+      s("price_text", "price_text"),
+      s("description", "description"),
+      s("seller_lines", "seller_lines"),
+      s("buyer_lines", "buyer_lines"),
+      s("note", "note"),
+    ];
     case "assembled": return [
-      // The assembled record BUNDLES three RealTrack docs (detail + export + results)
-      // and verifies they describe the same transaction (detail vs export cross-check).
-      { ...s("join_verified", "join_verified"), section: "Assembler · combine + verify" },
+      // The assembled record is the VERIFIED BUNDLE of the three source docs.
+      // Its body is the detail doc; export + results are bundled alongside
+      // (shown in the three source cards). Downstream stages read from here.
+      { ...s("join_verified", "join_verified"), section: "Assembler result · verify" },
       s("join_checks.address_match", "address_match"),
       s("join_checks.price_match", "price_match"),
       s("join_checks.date_match", "date_match"),
-      // Doc 1 — detail (the scraped HTML page)
-      { ...s("detail.header.date_text", "date_text"), section: "Detail doc · Header" },
+      { ...s("detail.header.date_text", "date_text"), section: "Assembled body (from detail) · Header" },
       s("detail.header.price_text", "price_text"),
       s("detail.header.city_region", "city_region"),
       s("detail.header.address_lines", "address_lines"),
       s("detail.header.note", "note"),
-      { ...s("detail.transferor.party_lines", "party_lines"), section: "Detail doc · Seller" },
+      { ...s("detail.transferor.party_lines", "party_lines"), section: "Assembled · Seller" },
       s("detail.transferor.contact_lines", "contact_lines"),
       s("detail.transferor.trade_name", "trade_name"),
-      { ...s("detail.transferee.party_lines", "party_lines"), section: "Detail doc · Buyer" },
+      { ...s("detail.transferee.party_lines", "party_lines"), section: "Assembled · Buyer" },
       s("detail.transferee.contact_lines", "contact_lines"),
       s("detail.transferee.trade_name", "trade_name"),
-      { ...s("detail.site_lines", "site_lines"), section: "Detail doc · Site" },
+      { ...s("detail.site_lines", "site_lines"), section: "Assembled · Site" },
       s("detail.arn_text", "arn_text"),
-      { ...s("detail.consideration_lines", "consideration_lines"), section: "Detail doc · Financial" },
+      { ...s("detail.consideration_lines", "consideration_lines"), section: "Assembled · Financial" },
       s("detail.broker_lines", "broker_lines"),
-      { ...s("detail.photos.street_photo_urls", "street_photos"), section: "Detail doc · Media" },
+      { ...s("detail.photos.street_photo_urls", "street_photos"), section: "Assembled · Media" },
       s("detail.photos.aerial_photo_urls", "aerial_photos"),
-      // Doc 2 — export (structured JSON feed; the only source of postal + building size)
-      { ...s("export.address", "address"), section: "Export doc · JSON" },
-      s("export.postcode", "postcode"),
-      s("export.municipality", "municipality"),
-      s("export.region", "region"),
-      s("export.date", "date"),
-      s("export.consid", "consid"),
-      s("export.cash", "cash"),
-      s("export.debt", "debt"),
-      s("export.bldg", "bldg"),
-      s("export.acreage", "acreage"),
-      s("export.pin", "pin"),
-      s("export.rollno", "rollno"),
-      s("export.note", "note"),
-      s("export.desc", "desc"),
-      // Doc 3 — results (bundled + cross-checked, but contributes no field values)
-      { ...s("results.address_lines", "address_lines"), section: "Results doc · carried, unused" },
-      s("results.seller_lines", "seller_lines"),
-      s("results.buyer_lines", "buyer_lines"),
-      s("results.price_text", "price_text"),
-      s("results.description", "description"),
-      s("results.city_region", "city_region"),
-      s("results.date_text", "date_text"),
-      s("results.note", "note"),
     ];
     case "classified": return [
       { ...s("header.sale_date"), section: "Header" },
@@ -482,6 +507,15 @@ function getNestedValue(obj: any, path: string): any {
 }
 
 function getStageRecord(trace: TraceData, stage: string): any | null {
+  // Virtual source-doc stages: the assembled record bundles the three
+  // RealTrack docs under .detail / .export / .results.
+  if (stage === "src_detail" || stage === "src_export" || stage === "src_results") {
+    const asm = getStageRecord(trace, "assembled");
+    if (!asm) return null;
+    if (stage === "src_detail") return asm.detail ?? null;
+    if (stage === "src_export") return asm.export ?? null;
+    return asm.results ?? null;
+  }
   const d = trace.stages[stage];
   if (!d) return null;
   if (Array.isArray(d)) return d[0]?.data ?? null;
@@ -770,6 +804,22 @@ interface EngineDef {
 }
 
 const ENGINES: EngineDef[] = [
+  { id: "assembler", label: "Assembler · bundle + verify", module: "engines/rt/assembler.py", gapAfter: "src_results",
+    inputs: [
+      { field: "src_detail:header.address_lines", type: "pass" },
+      { field: "src_detail:header.price_text", type: "pass" },
+      { field: "src_detail:header.date_text", type: "pass" },
+      { field: "src_export:address", type: "restructure" },
+      { field: "src_export:postcode", type: "restructure" },
+      { field: "src_export:bldg", type: "restructure" },
+      { field: "src_results:address_lines", type: "pass" },
+    ],
+    outputs: [
+      { field: "assembled:join_verified", type: "restructure" },
+      { field: "assembled:detail.header.address_lines", type: "pass" },
+      { field: "assembled:detail.header.price_text", type: "pass" },
+      { field: "assembled:detail.header.date_text", type: "pass" },
+    ] },
   { id: "fmt", label: "Value formatters", module: "engines/rt · classifier", gapAfter: "assembled",
     inputs: [
       { field: "assembled:detail.header.price_text", type: "parse" },
@@ -963,7 +1013,10 @@ function EngineLane({ engines, connectedSet, engineY, onHover, onFieldClick, loc
 }
 
 const STAGE_ORDER = [
-  { key: "assembled", label: "Assembled · 3 source docs" },
+  { key: "src_detail", label: "Source · detail (HTML)" },
+  { key: "src_export", label: "Source · export (JSON)" },
+  { key: "src_results", label: "Source · results" },
+  { key: "assembled", label: "Assembled" },
   { key: "classified", label: "Classified" },
   { key: "addresses", label: "Addresses" },
   { key: "clean", label: "Clean Record · RT-only" },
