@@ -1,6 +1,6 @@
 # Cleo Display Rulebook
 
-**Status: DRAFT — Properties section only. Canonical rules marked PROPOSED are Claude's drafts awaiting Brandon's ratification.**
+**Status: DRAFT — ALL FIVE primary views audited (Properties, Transactions, Contacts, Groups, Map). Canonical rules marked PROPOSED are Claude's drafts awaiting Brandon's ratification.**
 
 Every value the app displays maps to exactly one rule in this document — even when the rule is "verbatim from source X." A field with no declared rule is a defect (`UNDECLARED`), regardless of whether the displayed value happens to look right. This is the NULL-vs-missing-column principle applied to rules: pass-through must be a decision, not an accident.
 
@@ -93,6 +93,105 @@ Raw code trace with full SQL/file:line citations: `docs/_audit_properties_trace.
 
 ---
 
+---
+
+## Transactions — Browse (`/transactions`)
+
+Raw trace: `docs/_audit_transactions_trace.md`.
+
+| # | Field | Class | Observed rule | Canonical (PROPOSED) | Status |
+|---|---|---|---|---|---|
+| TB1 | Address / City | Fact (RT) | Per-transaction snapshot, never refreshed (correct — a transaction is a historical record) | Verbatim from the record, declared | ALIGNED |
+| TB2 | Seller / Buyer | Fact (RT) | First entry of `seller_parties`/`buyer_parties` JSON | First named party + "+N" count when multiple; post-P2 shows intact SPV names | ALIGNED (until P2) |
+| TB3 | Date sort (page default) | — | `ORDER BY sale_date` on TEXT, lexicographic; '' sorts to tail DESC | Date-typed ordering, blanks explicitly last | DIVERGENT |
+| TB4 | Price | Fact (RT) | Verbatim; $0 renders "—" | Distinguish reported-$0 from missing (package-aware later per K1) | DIVERGENT (minor) |
+| TB5 | Filters | — | **API supports city/region/min/max price; UI exposes none** — no panel, no options endpoint, no URL persistence at all | Filter parity with Properties browse + URL state | **UNDECLARED (missing UI)** |
+| TB6 | Search | Fact (relate) | 4 unindexed LIKEs incl. raw-JSON party text; no ORDER BY; total = capped row count (max 50, displayed as "N total"); sorting silently no-ops in search mode; FTS table exists, rebuilt every compile, never queried | FTS-backed search with true COUNT and honest truncation indicator | **DIVERGENT** |
+| TB7 | Source-HTML icon | Fact (provenance) | Browse: "provenance columns present"; Detail: "file exists on disk"; Search: absent — three semantics | One predicate (file exists), computed once server-side | DIVERGENT |
+
+## Transactions — Detail (`/transactions/:id`)
+
+| # | Field | Class | Observed rule | Canonical (PROPOSED) | Status |
+|---|---|---|---|---|---|
+| TD1 | Parties | Fact (RT) | Renders party-rows AND contact-rows through one template → contact rows show literal **"Unknown"** as the name; browse and detail read two different stores (JSON vs rows) that disagree when names are blank; 'Named Individual(s)' gets a third treatment vs property page | Entities from party list, people nested beneath their entity (post-ledger: credits). One sentinel policy app-wide | **KNOWN-BUG** |
+| TD2 | Party phone | Fact (RT) | Side-level phone stamped on every party row — renders as each party's own number | Phone displayed once per side, labeled "side contact number" | KNOWN-BUG |
+| TD3 | Mailing address | Fact (RT) | Hidden when the side has zero party rows (nested inside the parties branch) — unparsed names drop the address | Address renders independently of party parse success | KNOWN-BUG (same gating class as B3) |
+| TD4 | Consideration | Fact (RT classifier) | cash/debt/chattels/other verbatim; charges still `[object Object]` **here** (fixed on Properties only); charges gated inside hasConsideration; principal/rate/registered/due never displayed (≈15k records of mortgage data) | Charges render chargee + principal/rate; own gate; one shared component with the property page | KNOWN-BUG |
+| TD5 | ARN card | Determination — Precedence | Written by Pass 3, rewritten by Pass 6 (`LIMIT 1` no ORDER BY over gw_assessments) and by the live GW watcher; no provenance shown | ARN displays with basis chip (resolver method / PIN-bridge / GW), consistent with resolver method names | DIVERGENT |
+| TD6 | Photos | Fact (RT) | 4th distinct photo implementation; aerials emitted as relative paths → guaranteed 404 on the only page that shows them; street photos mixed-content http | One shared photo-resolution helper (D17) | KNOWN-BUG |
+| TD7 | Description card | Fact (RT) | Renders `description ?? transaction_note` under the label "Description" — but transaction_note is a category flag (Portfolio / Power of Sale / 80% Interest) | Note renders as a Badge (it's a classification), description as prose | DIVERGENT |
+| TD8 | Brokers | Fact (RT) | Only surface in the app for broker data; unreachable except by direct navigation; plain INSERT (non-idempotent family with parties/agents/gw_sales_history) | Brokers searchable/filterable eventually; idempotent writes with the P3 schema work | UNDECLARED |
+| TD9 | CRM affordances | Overlay | None — no star, log-activity, lists, notes, or issue reporter on transaction pages | Transaction pages get the standard CRM bar (they're where deal history lives) | UNDECLARED |
+| TD10 | Hidden fields | — | ~30 columns returned and never rendered: ALL parcel-resolution telemetry (method/confidence/reason), trade names, care_of, law firms, companies — the branded-portfolio identifier fields from the domain-facts map | Evidence view (P5) surfaces them with provenance; trade_name/care_of feed group identity, not hidden | **UNDECLARED — highest-value hidden data in the app** |
+
+*(Correction to Properties section item D11/roll-up 11: `formatDate` was fixed 2026-07-31 to parse SQLite datetimes — the raw-timestamp rendering claim is retired.)*
+
+---
+
+## Contacts — Browse + Detail (`/contacts`, `/contacts/:id`)
+
+Raw trace: `docs/_audit_contacts_trace.md`. This page is where the attribution work lands, so most canonical rules here are "read the ledger" — already ratified in attribution-contract v2, not new proposals.
+
+| # | Field | Class | Observed rule | Canonical (per attribution-contract v2) | Status |
+|---|---|---|---|---|---|
+| C1 | Transactions count (stat + tab + via badges) | Determination — Definitional | **The 2026-07-21 via_entity rollup patch is still live** (contacts.py:304-354) — the rule v2 rejected and step 4 deletes. Also poisons last_activity_date and career "N credited" | Named credits from `transaction_credits` (basis='named') only | **KNOWN-BUG (contract violation)** |
+| C2 | Owned / portfolio counts | Determination — Temporal | Route re-implements a holdings walk (contacts.py:404-453) without the digit-start addr-key guard; THREE ownership rules render on one card; a FOURTH sits in an unreferenced endpoint | Open holdings from `property_holdings` (disposed IS NULL); one rule everywhere | **KNOWN-BUG** |
+| C3 | Ledgers | — | `transaction_credits`/`property_holdings` built every compile, read by nothing in web/frontend (write-only); schema comment still advertises retired v1 basis | Repoint per contract steps 3-5 | KNOWN-GAP (the plan) |
+| C4 | Group (browse column, subtitle, group card, map toggle, tenure fallback) | Determination — Identity | `current_group_id` = parties[0] of latest named side → legacy→auto map; propagates to ~8 surfaces | Group from credits/tenures (current employer), per contract | KNOWN-BUG |
+| C5 | Contact identity | Determination — Identity | UNIQUE name fingerprint merges namesakes across careers, phones, tenure maps — no marker | Namesake tolerance = open decision in contract; at minimum surface a "shared name" flag when tenures conflict | UNDECLARED |
+| C6 | "Last Activity" / "Last engaged" / "Never contacted" | Overlay + Determination | last_activity_date includes via-rows (violates Bauer acceptance case); `last_engaged_date` + `hubspot_id` not persisted in overrides → **wiped every compile**; stamps only on first activity; /promote vs /engage set different fields | Engagement = overlay facts that survive compiles; activity date = named credits only | **KNOWN-BUG (data loss)** |
+| C7 | "Ownership" column on txn rows | Determination — Definitional | Years-since-sale computed in browser — rendered on seller rows and via rows | Holding duration (acquired→disposed) for holdings; nothing for sellers; `property_traded` = the outreach signal | KNOWN-BUG |
+| C8 | Phone (browse) | Fact (RT) | Side-level phone stamped per contact; channel verdicts (dead/wrong_number) not consulted | Best channel from contact_phones by verdict rank | DIVERGENT |
+| C9 | Tenure map attribution | Determination — Definitional | Address-canonical key built two ways ('' vs 'suite' for empty suite-type) — map shows "Unattributed" where txn tab attributes; hand-built key is marked LEGACY in code | Single canonical key from party_fingerprints.party_address_canonical | KNOWN-BUG |
+| C10 | Buy Value (column + filter) | Fact (relate) | SUM over party rows without DISTINCT source_id — double-counts multi-row sides | SUM over DISTINCT transactions (or ledger credits) | KNOWN-BUG |
+| C11 | Asset Class (owned) filter | — | Label says owned; SQL comment says "full history, not current-ownership" | Rename or repoint to holdings mix | DIVERGENT (label lies) |
+| C12 | LinkedIn save | Overlay | PATCH with linkedin_url → guaranteed 500 (column doesn't exist on contacts; only caller shows "Failed to save") | Write to contact_field_overrides only | KNOWN-BUG |
+| C13 | POI brand badges on txn rows | Fact (relate) | Current tenants rendered against historical transactions, no time bound | Label as "current tenants" or drop from historical rows | DIVERGENT (minor) |
+| C14 | Notes "manual" badge | Overlay | Hard-coded; schema has no source column | Add source when import lands; until then no badge | DIVERGENT (minor) |
+
+---
+
+## Groups — Browse + Detail (`/groups`, `/groups/:id`)
+
+Raw trace: `docs/_audit_groups_trace.md`. Both pages read AGRP (discovery_v2) exclusively; GRP_ ids map through `legacy_to_auto_group_map`. Legacy groups surface only in the SPVs tab and inside analytics rollups.
+
+| # | Field | Class | Observed rule | Canonical (PROPOSED) | Status |
+|---|---|---|---|---|---|
+| G1 | Freshness | — | **AGRP tables survive compiles and go stale silently** — discovery runs only from a manual dev entry point; stale map rows shrink SPV lists; new GRP ids 404; refreshed_at exists (date-only) and is never shown | Discovery staleness marker in UI + discovery runs as part of (or gated with) compile — attribution-contract sequencing item 6 | **KNOWN-BUG (trust killer #1)** |
+| G2 | Props / Txns / Values in one row | Determination | Txns = legacy tp.group_id population; Props/Buy/Sell = auto_group_members population; property_count fallback silently swaps to a third definition | One membership basis (post-ledger: credits/holdings per contract items 5-6) | **DIVERGENT** |
+| G3 | Owned / SPVs-tab property count | Determination — Temporal | Owned = latest-side-buyer walk (A10); SPV tab shows `groups.property_count` = ARNs EVER bought, never decremented — both labeled "Properties" | Open holdings from `property_holdings` | KNOWN-BUG (contract item 5) |
+| G4 | Buy/Sell Value | Fact (relate) | Full sale price added per co-buying group; self-transfers count both sides | Price counted once per deed per declared basis; package-aware (K1/K4) | DIVERGENT |
+| G5 | Type badge + filter | Determination — Definitional | COALESCE of two mixes with different key vocabularies; badge map knows only one; filter options can't select fallback values | One classification vocabulary (B4 decision governs) | DIVERGENT |
+| G6 | HQ address | Fact + Overlay | Raw canonical pipe key rendered through titleCase (`Toronto\|123\|yonge…`); 3 formatter implementations, display uses none; 4 provenance strings, 'user' unprotected from algorithmic overwrite | formatCanonicalAddress everywhere; provenance enum {algorithmic, manual, ai_enriched}; manual always protected | KNOWN-BUG |
+| G7 | "SPVs" browse column | — | = n_members (incl. numbered corps), not SPVs | Rename to Members; SPV count from constituents | DIVERGENT (label) |
+| G8 | Engaged counts | Overlay | Header/browse = derived contacts only; Contacts tab = derived + manual links — header ≠ table | One membership rule incl. manual links | DIVERGENT |
+| G9 | Story narrative | Fact (profile) | Arbitrary constituent SPV's profile (latest-updated wins) represents the whole group | Profile keyed to the auto_group, or labeled with which SPV it describes | UNDECLARED |
+| G10 | Properties tab | Determination | Route recomputes unified identity per-request with a different membership than the stat card (unions manual links + current_owner) — tab total can exceed the card above it | Both read the same materialized store | DIVERGENT |
+| G11 | Merge workflow | Overlay | No merge UI on either page; legacy modal lives on /groups/compare which nothing links to; its search endpoint is retired → 404; AGRP merge endpoint has no UI | Merge/split surface on the group page (P3-P4 identity work needs it) | **KNOWN-GAP** |
+| G12 | "Portfolio Value" filter | Fact | `total_assessed_value` = sum of purchase prices; real assessed data loaded and unused | Rename, or compute from gw_assessments (latest valuation) | DIVERGENT (label lies) |
+| G13 | Omnisearch group rows | — | Mixes GRP rows (inflated ever-bought subtitle) and AGRP rows in one list | AGRP only, one count definition | DIVERGENT |
+
+---
+
+## Map (`/map`)
+
+Raw trace: `docs/_audit_map_trace.md`. Measured against the property-contract §5 map commitments (parcel lines, assembly highlight, discovery states) — none of which exist yet; today's map has exactly one styling dimension.
+
+| # | Field | Class | Observed rule | Canonical (PROPOSED / contract §5) | Status |
+|---|---|---|---|---|---|
+| M1 | Styling | — | Single dimension: primary_property_type. No data-state styling — POI-only, GW-only, RT-backed, engaged, stale all identical | Data-state styling: full / partial / POI-only discovery / RT-provisional; assembly highlight-together | **KNOWN-GAP (P5)** |
+| M2 | POI layer | Fact (OSM) | **Does not exist** — /api/geo/pois is dead code; tenants appear only as popup badges. The "see all brand locations, fill in the blanks" discovery workflow has no surface | POI layer with discovery styling — the prospecting frontier | **KNOWN-GAP (P5, Brandon's core workflow)** |
+| M3 | Exclude-known-groups | Overlay + Identity | No owner/group filter of any kind on the map | Engaged-groups exclusion filter (blocked on group identity trust — stray task) | KNOWN-GAP (workflow step 2) |
+| M4 | Data transport | — | /geo/properties = unbounded full-table dump + full POI scan, fetched once; parcels bbox scan with no lat/lng index | Bbox+filter server-side, indexed; evaluate tiles when assemblies land | DIVERGENT (perf) |
+| M5 | Popup assessed/zoning | Fact (GW) | gw_assessments LIMIT 1, no ORDER BY — arbitrary row | Latest valuation_date (same D12 rule) | KNOWN-BUG |
+| M6 | Price filter nulls | — | Unpriced coerced to $0 (passes max, fails min); adjacent filters use null-exclusion — two policies on one bar | One declared null policy (exclude from bounded filters, count shown) | DIVERGENT |
+| M7 | Brand filter universe | Overlay | User favorites only; non-favorite tenants unfilterable, silently dimmed as non-match | All registry brands filterable; favorites as default view, not the universe | DIVERGENT |
+| M8 | Counters | — | Filter bar = global filtered count; panel = viewport capped at 200 with no indicator | Label universes; "showing 200 of N" | DIVERGENT (minor) |
+| M9 | Popup photo | Fact (RT) | 4th photo implementation, http mixed content | Shared photo helper (D17) | KNOWN-BUG |
+| M10 | Type options | — | Hardcoded list on map, API-derived elsewhere; unknown types unfilterable + gray | One source (/properties/filters) | DIVERGENT (minor) |
+
+---
+
 ## Divergence roll-up (prioritized)
 
 **P0 — already covered by the attribution/ledger work (do not re-fix piecemeal):**
@@ -106,6 +205,21 @@ Raw code trace with full SQL/file:line citations: `docs/_audit_properties_trace.
 
 **P2 — display/UX defects, no data risk:**
 7. D16 charges [object Object]. 8. D17 photo handling (aerials dead code, mixed content). 9. F6 filter badge omits building size. 10. F1 region filter silently excludes GW/POI-only parcels. 11. D11/D18 datetime formatting + duplicated heading + dead Log Call/Send Email buttons. 12. D1 `display_address_source` discarded. 13. `asset_subclass` selected/indexed/filtered but never written.
+
+### Cross-page roll-up (added 2026-07-31, full-app audit)
+
+**P0 — data-loss and contract violations (fix ordering: these first):**
+A. Contacts C6: `last_engaged_date` + `hubspot_id` not persisted in overrides — **engagement history is silently wiped on every compile.** One-line overrides addition; do before the next compile.
+B. Contacts C1/C2: the 2026-07-21 via_entity patch and the route-level holdings walk are live contract violations — resolved by attribution steps 3-5 (repoint, then DELETE the patch), not by piecemeal fixes.
+C. Groups G1: discovery staleness — every group number on screen may describe a previous compile, invisibly. Marker + run-with-compile gating.
+
+**P1 — wrong values displayed:**
+Transactions TD1/TD2/TD3 ("Unknown" parties, cloned phones, hidden mailing addresses); TD4 charges (same fix as Properties, shared component); Groups G4 value double-counting, G6 HQ pipe key, G10 tab-vs-card totals; Map M5 arbitrary assessed value; Contacts C7 years-since-sale on seller rows, C10 buy-value double-count, C12 LinkedIn save 500.
+
+**P2 — missing surfaces the workflows need (feed P5 design):**
+Transactions TB5 (filters exist in API, no UI); Map M1/M2/M3 (data-state styling, POI discovery layer, exclude-known-groups — Brandon's prospecting steps 1-2 have no surface today); Groups G11 (no merge UI reachable; two broken modals 404/405).
+
+**Cross-cutting patterns (fix once, apply everywhere):** four photo implementations → one helper; three canonical-address formatters → one; TEXT-date ORDER BY on five surfaces; `$0 ≡ missing` in every currency formatter call; no-`.catch` fetches on most pages (permanent "Loading…" on error); FTS tables rebuilt every compile and queried by zero routes (3×); plain-INSERT non-idempotent derived tables (parties, brokers, agents, gw_sales_history); route-level reimplementations of determinations (≥7 distinct ownership/credit rules counted across routes — the two-ledger repoint eliminates them all).
 
 **Open decisions for Brandon (blocking canonical ratification):**
 - B6 tie-break: GW over RT on same-date sales — confirm.
