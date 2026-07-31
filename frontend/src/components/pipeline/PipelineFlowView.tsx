@@ -236,23 +236,54 @@ function stageFields(stage: string, data: any): FieldDef[] {
 
   switch (stage) {
     case "assembled": return [
-      { ...s("detail.header.date_text", "date_text"), section: "Header" },
+      // The assembled record BUNDLES three RealTrack docs (detail + export + results)
+      // and verifies they describe the same transaction (detail vs export cross-check).
+      { ...s("join_verified", "join_verified"), section: "Assembler · combine + verify" },
+      s("join_checks.address_match", "address_match"),
+      s("join_checks.price_match", "price_match"),
+      s("join_checks.date_match", "date_match"),
+      // Doc 1 — detail (the scraped HTML page)
+      { ...s("detail.header.date_text", "date_text"), section: "Detail doc · Header" },
       s("detail.header.price_text", "price_text"),
       s("detail.header.city_region", "city_region"),
       s("detail.header.address_lines", "address_lines"),
       s("detail.header.note", "note"),
-      { ...s("detail.transferor.party_lines", "party_lines"), section: "Seller" },
+      { ...s("detail.transferor.party_lines", "party_lines"), section: "Detail doc · Seller" },
       s("detail.transferor.contact_lines", "contact_lines"),
       s("detail.transferor.trade_name", "trade_name"),
-      { ...s("detail.transferee.party_lines", "party_lines"), section: "Buyer" },
+      { ...s("detail.transferee.party_lines", "party_lines"), section: "Detail doc · Buyer" },
       s("detail.transferee.contact_lines", "contact_lines"),
       s("detail.transferee.trade_name", "trade_name"),
-      { ...s("detail.site_lines", "site_lines"), section: "Site" },
+      { ...s("detail.site_lines", "site_lines"), section: "Detail doc · Site" },
       s("detail.arn_text", "arn_text"),
-      { ...s("detail.consideration_lines", "consideration_lines"), section: "Financial" },
+      { ...s("detail.consideration_lines", "consideration_lines"), section: "Detail doc · Financial" },
       s("detail.broker_lines", "broker_lines"),
-      { ...s("detail.photos.street_photo_urls", "street_photos"), section: "Media" },
+      { ...s("detail.photos.street_photo_urls", "street_photos"), section: "Detail doc · Media" },
       s("detail.photos.aerial_photo_urls", "aerial_photos"),
+      // Doc 2 — export (structured JSON feed; the only source of postal + building size)
+      { ...s("export.address", "address"), section: "Export doc · JSON" },
+      s("export.postcode", "postcode"),
+      s("export.municipality", "municipality"),
+      s("export.region", "region"),
+      s("export.date", "date"),
+      s("export.consid", "consid"),
+      s("export.cash", "cash"),
+      s("export.debt", "debt"),
+      s("export.bldg", "bldg"),
+      s("export.acreage", "acreage"),
+      s("export.pin", "pin"),
+      s("export.rollno", "rollno"),
+      s("export.note", "note"),
+      s("export.desc", "desc"),
+      // Doc 3 — results (bundled + cross-checked, but contributes no field values)
+      { ...s("results.address_lines", "address_lines"), section: "Results doc · carried, unused" },
+      s("results.seller_lines", "seller_lines"),
+      s("results.buyer_lines", "buyer_lines"),
+      s("results.price_text", "price_text"),
+      s("results.description", "description"),
+      s("results.city_region", "city_region"),
+      s("results.date_text", "date_text"),
+      s("results.note", "note"),
     ];
     case "classified": return [
       { ...s("header.sale_date"), section: "Header" },
@@ -932,7 +963,7 @@ function EngineLane({ engines, connectedSet, engineY, onHover, onFieldClick, loc
 }
 
 const STAGE_ORDER = [
-  { key: "assembled", label: "Assembled" },
+  { key: "assembled", label: "Assembled · 3 source docs" },
   { key: "classified", label: "Classified" },
   { key: "addresses", label: "Addresses" },
   { key: "clean", label: "Clean Record · RT-only" },

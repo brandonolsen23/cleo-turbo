@@ -105,6 +105,79 @@ const LINEAGE: Record<string, FieldLineage> = {
     drop:
       "This is the flatten point (cleo/compiler/writer.py:685). Every other address, all components, variations, search_keys, geocode_string and the original raw line are dropped here. Pick-up: a property_addresses child table modeled on transaction_mailing_addresses.",
   },
+
+  // ---- ASSEMBLER (three RealTrack docs bundled + verified) ----
+  "assembled:join_verified": {
+    rule:
+      "The assembler bundles the three RealTrack docs (detail HTML + export JSON + results) and verifies they describe the same transaction by cross-checking detail against export on address, price, and date. join_verified is true only if all three checks pass. Missing values can't be compared, so they never fail the join.",
+    storage: "assembled JSON: join_verified (bool)",
+    readers: ["engines/rt/assembler.py:159"],
+  },
+  "assembled:join_checks.address_match": {
+    rule:
+      "Cross-check: detail header.address_lines[0] vs export.address (normalized); passes if one contains the other. The results doc's address is passed in but ignored.",
+    storage: "assembled JSON: join_checks.address_match (bool)",
+    readers: ["engines/rt/assembler.py:22-36"],
+  },
+  "assembled:join_checks.price_match": {
+    rule: "Cross-check: detail header.price_text vs export.consid, compared as digit strings.",
+    storage: "assembled JSON: join_checks.price_match (bool)",
+    readers: ["engines/rt/assembler.py:39-52"],
+  },
+  "assembled:join_checks.date_match": {
+    rule: "Cross-check: detail header.date_text (DD Mon YYYY) vs export.date (MM/DD/YYYY).",
+    storage: "assembled JSON: join_checks.date_match (bool)",
+    readers: ["engines/rt/assembler.py:55-87"],
+  },
+
+  // ---- EXPORT DOC (what it actually contributes) ----
+  "assembled:export.postcode": {
+    sourceDoc: "export",
+    rule:
+      "Postal code from the structured export feed. The detail HTML has no postal, so this is the ONLY source of postal in the whole record.",
+    storage: "export.postcode -> clean property.postal",
+    readers: [
+      "engines/rt/address_normalizer/run.py:220,254",
+      "engines/rt/compile.py:132",
+      "cleo/compiler/writer.py (properties/transactions.postal)",
+    ],
+  },
+  "assembled:export.bldg": {
+    sourceDoc: "export",
+    rule:
+      'Free-text building size (e.g. "12,500 sf") from the export feed. Parsed into value + unit at compile time.',
+    storage: "export.bldg -> site.building_size_raw / _value / _unit",
+    readers: ["engines/rt/compile.py:107-111", "engines/rt/building_size.py"],
+  },
+  "assembled:export.pin": {
+    sourceDoc: "export",
+    rule: "PIN from the export feed. Fallback for site.pin when the detail Site block has no PIN.",
+    storage: "export.pin -> site.pin (fallback)",
+    readers: ["engines/rt/address_normalizer/run.py:243"],
+  },
+  "assembled:export.rollno": {
+    sourceDoc: "export",
+    rule: "Assessment roll number (ARN) from the export feed. Fallback for site.arn when the detail doc has no ARN.",
+    storage: "export.rollno -> site.arn (fallback)",
+    readers: ["engines/rt/address_normalizer/run.py:244"],
+  },
+  "assembled:export.acreage": {
+    sourceDoc: "export",
+    rule: "Acreage from the export feed.",
+    storage: "export.acreage",
+    drop:
+      "Parsed but never used. compile reads acreage from the detail Site block instead (classifier/site.py), so this export value is carried and ignored.",
+  },
+
+  // ---- RESULTS DOC (carried but unused) ----
+  "assembled:results.address_lines": {
+    sourceDoc: "results",
+    rule: "Address lines from the RealTrack results list page.",
+    storage: "results.address_lines",
+    readers: ["none"],
+    drop:
+      "The entire results doc is bundled and even passed to the address cross-check, then ignored (assembler.py never reads it). Results contributes zero field values to the assembled or clean record. Carried-but-unused.",
+  },
 };
 
 /** Look up lineage for a field id (array indices normalized to [*]). */
