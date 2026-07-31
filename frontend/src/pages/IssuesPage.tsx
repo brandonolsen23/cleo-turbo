@@ -7,6 +7,7 @@ import { formatDate } from "../lib/utils";
 import FilterPanel, { SelectFilter } from "../components/ui/FilterPanel";
 import TasksTab from "../components/build/TasksTab";
 import LibraryTab from "../components/build/LibraryTab";
+import RecaptureTab from "../components/build/RecaptureTab";
 import type {
   Issue, IssueStatus, IssueSeverity, IssueCategory,
   IssueEntityType, BrowseResponse,
@@ -75,10 +76,12 @@ export default function IssuesPage() {
           <Tabs.Trigger value="tasks">Tasks</Tabs.Trigger>
           <Tabs.Trigger value="issues">Issues</Tabs.Trigger>
           <Tabs.Trigger value="library">Library</Tabs.Trigger>
+          <Tabs.Trigger value="recapture">Recapture</Tabs.Trigger>
         </Tabs.List>
         <div className="pt-4">
           {tab === "tasks" && <TasksTab onOpenDoc={openDocRef} />}
           {tab === "issues" && <IssuesTab />}
+          {tab === "recapture" && <RecaptureTab />}
           {tab === "library" && (
             <LibraryTab
               openDoc={searchParams.get("doc")}
