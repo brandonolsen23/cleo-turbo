@@ -95,7 +95,11 @@ function tryCapture() {
 
     // Expand truncated disclosures first, then snapshot the settled DOM.
     expandDisclosures(() => {
-      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      // Version stamp — makes every capture self-identify which extension
+      // build produced it (diagnosing stale/duplicate installs).
+      const ver = chrome.runtime.getManifest().version;
+      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML +
+        "\n<!-- cleo-gw-capture v" + ver + " -->";
       // Encode here (content script has full window APIs) so the worker just saves.
       const b64 = btoa(unescape(encodeURIComponent(html)));
       chrome.runtime.sendMessage(
