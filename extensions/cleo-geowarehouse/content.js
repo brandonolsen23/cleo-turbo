@@ -12,6 +12,34 @@ const SETTLE_MS = 1200;                          // let Angular finish painting
 const EXPAND_WAIT_MS = 500;                      // per expansion round
 const EXPAND_ROUNDS = 4;                         // safety cap on expand cycles
 
+// GW shows a promo dialog (gema3g-ab-testing-image-dialog, Angular Material)
+// on the first property view after login. Its dark backdrop sits over the
+// report and was corrupting first captures. Detect any showing Material
+// backdrop; flip the "do not show again" switch when it's that promo dialog,
+// close it, and hold the capture until the backdrop is gone.
+function overlayBlocking() {
+  const b = document.querySelector(".cdk-overlay-backdrop-showing");
+  return !!(b && b.offsetParent !== null);
+}
+
+function dismissDialogs() {
+  for (const dlg of document.querySelectorAll("mat-dialog-container")) {
+    if (dlg.offsetParent === null) continue;
+    const dnsa = dlg.querySelector("#abd-dnsa-toggle-id-button");
+    if (dnsa && String(dnsa.className).includes("unselected")) {
+      try { dnsa.click(); } catch (e) { /* keep going */ }
+    }
+    const close = dlg.querySelector(
+      '#abd-btn-close, .dialog-close-btn, button[aria-label="Close"]'
+    );
+    if (close) { try { close.click(); } catch (e) { /* keep going */ } }
+  }
+  // Generic fallback — Material dialogs close on Escape.
+  document.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", keyCode: 27, bubbles: true })
+  );
+}
+
 // Expand every truncated disclosure before snapshotting — most importantly the
 // Sales History "More" toggle (id vs-tbl-link-notes-m-or-l) that hides the full
 // "PINs transferred together" list. Without this the capture keeps only the
@@ -54,6 +82,15 @@ function tryCapture() {
     const pin = currentPin() || urlPin();
     const k = urlPin() || pin || location.href;
     if (captured.has(k)) return;
+
+    // A modal backdrop over the report means the snapshot would be corrupted.
+    // Dismiss and retry — the key is NOT marked captured, so the observer or
+    // this timer will bring us back once the dialog is gone.
+    if (overlayBlocking()) {
+      dismissDialogs();
+      setTimeout(tryCapture, 900);
+      return;
+    }
     captured.add(k);
 
     // Expand truncated disclosures first, then snapshot the settled DOM.
