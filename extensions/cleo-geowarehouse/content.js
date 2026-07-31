@@ -44,17 +44,23 @@ function dismissDialogs() {
 // Sales History "More" toggle (id vs-tbl-link-notes-m-or-l) that hides the full
 // "PINs transferred together" list. Without this the capture keeps only the
 // first 3 PINs of a package (see docs/property-contract.md §6).
+//
+// The clicks MUST run in the page's main world (via the background worker +
+// chrome.scripting): GW's Angular handlers ignore isolated-world clicks.
+let expandClicks = 0; // per-capture telemetry, written into the version stamp
+
 function expandDisclosures(done, round = 0) {
-  const candidates = [
-    ...document.querySelectorAll('a[id="vs-tbl-link-notes-m-or-l"]'),
-    ...document.querySelectorAll("a.anchor, button"),
-  ];
-  const links = candidates.filter(
-    (el) => el.textContent.trim() === "More" && el.offsetParent !== null
-  );
-  if (!links.length || round >= EXPAND_ROUNDS) { done(); return; }
-  for (const el of links) { try { el.click(); } catch (e) { /* keep going */ } }
-  setTimeout(() => expandDisclosures(done, round + 1), EXPAND_WAIT_MS);
+  if (round >= EXPAND_ROUNDS) { done(); return; }
+  chrome.runtime.sendMessage({ type: "cleo-gw-expand" }, (resp) => {
+    void chrome.runtime.lastError;
+    const clicked = resp && typeof resp.clicked === "number" ? resp.clicked : 0;
+    expandClicks += clicked;
+    if (clicked > 0) {
+      setTimeout(() => expandDisclosures(done, round + 1), EXPAND_WAIT_MS);
+    } else {
+      done();
+    }
+  });
 }
 
 const captured = new Set();
@@ -92,14 +98,15 @@ function tryCapture() {
       return;
     }
     captured.add(k);
+    expandClicks = 0;
 
     // Expand truncated disclosures first, then snapshot the settled DOM.
     expandDisclosures(() => {
       // Version stamp — makes every capture self-identify which extension
-      // build produced it (diagnosing stale/duplicate installs).
+      // build produced it and what the expansion pass did.
       const ver = chrome.runtime.getManifest().version;
       const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML +
-        "\n<!-- cleo-gw-capture v" + ver + " -->";
+        "\n<!-- cleo-gw-capture v" + ver + " expanded=" + expandClicks + " -->";
       // Encode here (content script has full window APIs) so the worker just saves.
       const b64 = btoa(unescape(encodeURIComponent(html)));
       chrome.runtime.sendMessage(
