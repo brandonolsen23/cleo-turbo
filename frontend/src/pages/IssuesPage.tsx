@@ -1,10 +1,12 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Heading, Text, Button, Badge } from "@radix-ui/themes";
+import { Heading, Text, Button, Badge, Tabs } from "@radix-ui/themes";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import { fetchApi } from "../api/client";
 import { formatDate } from "../lib/utils";
 import FilterPanel, { SelectFilter } from "../components/ui/FilterPanel";
+import TasksTab from "../components/build/TasksTab";
+import LibraryTab from "../components/build/LibraryTab";
 import type {
   Issue, IssueStatus, IssueSeverity, IssueCategory,
   IssueEntityType, BrowseResponse,
@@ -44,6 +46,57 @@ const SEVERITY_OPTIONS: IssueSeverity[] = ["critical", "high", "medium", "low"];
 const ENTITY_OPTIONS: IssueEntityType[] = ["property", "contact", "group", "transaction", "auto_group", "general"];
 
 export default function IssuesPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = searchParams.get("tab") || "tasks";
+
+  const setTab = (t: string) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("tab", t);
+      if (t !== "library") next.delete("doc");
+      return next;
+    });
+  };
+
+  const openDocRef = (docRef: string) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("tab", "library");
+      next.set("doc", docRef);
+      return next;
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Heading size="5" weight="medium">Build</Heading>
+      <Tabs.Root value={tab} onValueChange={setTab}>
+        <Tabs.List>
+          <Tabs.Trigger value="tasks">Tasks</Tabs.Trigger>
+          <Tabs.Trigger value="issues">Issues</Tabs.Trigger>
+          <Tabs.Trigger value="library">Library</Tabs.Trigger>
+        </Tabs.List>
+        <div className="pt-4">
+          {tab === "tasks" && <TasksTab onOpenDoc={openDocRef} />}
+          {tab === "issues" && <IssuesTab />}
+          {tab === "library" && (
+            <LibraryTab
+              openDoc={searchParams.get("doc")}
+              onOpenDoc={(name) => openDocRef(name)}
+              onCloseDoc={() => setSearchParams((prev) => {
+                const next = new URLSearchParams(prev);
+                next.delete("doc");
+                return next;
+              })}
+            />
+          )}
+        </div>
+      </Tabs.Root>
+    </div>
+  );
+}
+
+function IssuesTab() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -68,6 +121,7 @@ export default function IssuesPage() {
       per_page: "100",
       sort: "reported_at",
       order: "desc",
+      kind: "issue",
     };
     if (status) params.status = status;
     if (severity) params.severity = severity;
@@ -105,6 +159,8 @@ export default function IssuesPage() {
       const next = new URLSearchParams();
       const qv = prev.get("q");
       if (qv) next.set("q", qv);
+      const tabv = prev.get("tab");
+      if (tabv) next.set("tab", tabv);
       next.set("page", "1");
       return next;
     });
@@ -124,8 +180,7 @@ export default function IssuesPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <Heading size="5" weight="medium">Issues</Heading>
+      <div className="flex items-center justify-end">
         <Text size="2" style={{ color: "var(--gray-9)" }}>
           {data ? `${data.total.toLocaleString()} ${data.total === 1 ? "issue" : "issues"}` : "Loading..."}
         </Text>

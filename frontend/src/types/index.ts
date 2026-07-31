@@ -2730,6 +2730,11 @@ export type IssueStatus =
 
 export type IssueSeverity = "low" | "medium" | "high" | "critical";
 
+export type IssueKind = "issue" | "task";
+
+export type BuildPhase =
+  | "P0" | "P1" | "P2" | "P3" | "P4" | "P5" | "rulebook" | "stray";
+
 export interface Issue {
   id: number;
   entity_type: IssueEntityType;
@@ -2748,6 +2753,23 @@ export interface Issue {
   resolution_notes: string | null;
   fixed_in_commit: string | null;
   updated_at: string;
+  kind: IssueKind;
+  phase: BuildPhase | null;
+  doc_ref: string | null;
+  blocked_by: number | null;
+}
+
+export interface DocMeta {
+  name: string;
+  title: string;
+  status: "ratified" | "draft" | "historical" | null;
+  is_scratch: boolean;
+  size_bytes: number;
+  modified_at: number;
+}
+
+export interface DocContent extends DocMeta {
+  content: string;
 }
 
 export interface IssueStats {

@@ -35,7 +35,7 @@ const NAV_GROUPS = [
   {
     label: "System",
     items: [
-      { path: "/issues", label: "Issues", icon: Bug },
+      { path: "/issues", label: "Build", icon: Bug },
       { path: "/settings", label: "Settings", icon: Sliders },
       { path: "/audit", label: "Audit Log", icon: ClockCounterClockwise },
       { path: "/admin", label: "Admin", icon: GearSix },

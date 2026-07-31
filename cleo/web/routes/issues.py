@@ -58,6 +58,12 @@ ALLOWED_STATUSES = {"open", "in_progress", "resolved", "wontfix", "duplicate"}
 
 ALLOWED_SEVERITIES = {"low", "medium", "high", "critical"}
 
+ALLOWED_KINDS = {"issue", "task"}
+
+# Build-tracker phases (docs/property-rewire-plan.md). 'rulebook' = display-rulebook
+# fixes not owned by a plan phase; 'stray' = small items outside both docs.
+ALLOWED_PHASES = {"P0", "P1", "P2", "P3", "P4", "P5", "rulebook", "stray"}
+
 # Auto-derived severity per category — used when the reporter doesn't supply one.
 # Picked the highest severity across the categories list.
 CATEGORY_DEFAULT_SEVERITY = {
@@ -100,6 +106,10 @@ class CreateIssueRequest(BaseModel):
     title: str
     description: str
     severity: Optional[str] = None   # auto-derived if missing
+    kind: str = "issue"
+    phase: Optional[str] = None
+    doc_ref: Optional[str] = None
+    blocked_by: Optional[int] = None
 
 
 class UpdateIssueRequest(BaseModel):
@@ -110,6 +120,9 @@ class UpdateIssueRequest(BaseModel):
     description: Optional[str] = None
     resolution_notes: Optional[str] = None
     fixed_in_commit: Optional[str] = None
+    phase: Optional[str] = None
+    doc_ref: Optional[str] = None
+    blocked_by: Optional[int] = None
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────
@@ -155,6 +168,8 @@ def list_issues(
     severity: Optional[str] = Query(None),
     entity_type: Optional[str] = Query(None),
     entity_id: Optional[str] = Query(None),
+    kind: Optional[str] = Query(None),
+    phase: Optional[str] = Query(None),
     q: Optional[str] = Query(None),
     page: int = Query(1, ge=1),
     per_page: int = Query(50, ge=1, le=200),
@@ -190,6 +205,16 @@ def list_issues(
     if entity_id:
         conditions.append("entity_id = ?")
         params.append(entity_id)
+    if kind:
+        if kind not in ALLOWED_KINDS:
+            raise HTTPException(400, f"Invalid kind: {kind}")
+        conditions.append("kind = ?")
+        params.append(kind)
+    if phase:
+        if phase not in ALLOWED_PHASES:
+            raise HTTPException(400, f"Invalid phase: {phase}")
+        conditions.append("phase = ?")
+        params.append(phase)
     if q and q.strip():
         like = f"%{q.strip()}%"
         conditions.append("(title LIKE ? OR description LIKE ?)")
@@ -272,6 +297,11 @@ def create_issue(body: CreateIssueRequest, db=Depends(get_db), user=Depends(get_
     if not description:
         raise HTTPException(400, "description is required")
 
+    if body.kind not in ALLOWED_KINDS:
+        raise HTTPException(400, f"Invalid kind: {body.kind}")
+    if body.phase is not None and body.phase not in ALLOWED_PHASES:
+        raise HTTPException(400, f"Invalid phase: {body.phase}. Allowed: {sorted(ALLOWED_PHASES)}")
+
     reporter = user.get("display_name") or user.get("username") or "unknown"
     component_data_json = (
         json.dumps(body.component_data) if body.component_data is not None else None
@@ -281,10 +311,11 @@ def create_issue(body: CreateIssueRequest, db=Depends(get_db), user=Depends(get_
         """INSERT INTO issues
              (entity_type, entity_id, component, component_data_json,
               categories, severity, title, description,
-              status, reported_by)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)""",
+              status, reported_by, kind, phase, doc_ref, blocked_by)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?, ?, ?, ?)""",
         (body.entity_type, body.entity_id, body.component, component_data_json,
-         json.dumps(body.categories), severity, title, description, reporter),
+         json.dumps(body.categories), severity, title, description, reporter,
+         body.kind, body.phase, body.doc_ref, body.blocked_by),
     )
     issue_id = cur.lastrowid
     log_action(db, user, "issue.create", "issue", str(issue_id), {
@@ -335,6 +366,14 @@ def update_issue(issue_id: int, body: UpdateIssueRequest,
         updates["resolution_notes"] = body.resolution_notes.strip()
     if body.fixed_in_commit is not None:
         updates["fixed_in_commit"] = body.fixed_in_commit.strip()
+    if body.phase is not None:
+        if body.phase not in ALLOWED_PHASES:
+            raise HTTPException(400, f"Invalid phase: {body.phase}")
+        updates["phase"] = body.phase
+    if body.doc_ref is not None:
+        updates["doc_ref"] = body.doc_ref.strip() or None
+    if body.blocked_by is not None:
+        updates["blocked_by"] = body.blocked_by or None
 
     if not updates:
         return _row_to_issue(existing)

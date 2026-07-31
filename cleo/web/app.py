@@ -49,6 +49,7 @@ from .routes.contact_tenures import router as contact_tenures_router
 from .routes.ai import router as ai_router
 from .routes.auto_groups import router as auto_groups_router
 from .routes.issues import router as issues_router
+from .routes.docs import router as docs_router
 from .routes.test_lab import router as test_lab_router
 from .routes.portfolio import router as portfolio_router
 from .routes.rates import router as rates_router
@@ -104,6 +105,7 @@ def create_app():
     app.include_router(group_merges_router, prefix="/api/group-merges", tags=["group-merges"])
     app.include_router(auto_groups_router, prefix="/api/auto-groups", tags=["auto-groups"])
     app.include_router(issues_router, prefix="/api/issues", tags=["issues"])
+    app.include_router(docs_router, prefix="/api/docs", tags=["docs"])
     app.include_router(audit_router_api, prefix="/api/audit", tags=["audit"])
     app.include_router(brands_router, prefix="/api/brands", tags=["brands"])
     app.include_router(sell_opportunities_router, prefix="/api/sell-opportunities", tags=["sell-opportunities"])
