@@ -276,6 +276,9 @@ def normalize_record(record):
             'type': sale.get('type', ''),
             'party_to': sale.get('party_to', '').rstrip(';').strip(),
             'notes': sale.get('notes', ''),
+            'pins_transferred_together': [
+                p for p in sale.get('pins_transferred_together', []) if p
+            ],
         })
     normalized['sales_history'] = norm_sales
 

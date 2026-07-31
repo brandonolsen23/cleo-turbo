@@ -9,6 +9,25 @@
 const READY_ID = "pr-expansion-panel-registry"; // present only when the report has rendered
 const PIN_ID = "reg-pin";                        // used to de-dupe captures
 const SETTLE_MS = 1200;                          // let Angular finish painting
+const EXPAND_WAIT_MS = 500;                      // per expansion round
+const EXPAND_ROUNDS = 4;                         // safety cap on expand cycles
+
+// Expand every truncated disclosure before snapshotting — most importantly the
+// Sales History "More" toggle (id vs-tbl-link-notes-m-or-l) that hides the full
+// "PINs transferred together" list. Without this the capture keeps only the
+// first 3 PINs of a package (see docs/property-contract.md §6).
+function expandDisclosures(done, round = 0) {
+  const candidates = [
+    ...document.querySelectorAll('a[id="vs-tbl-link-notes-m-or-l"]'),
+    ...document.querySelectorAll("a.anchor, button"),
+  ];
+  const links = candidates.filter(
+    (el) => el.textContent.trim() === "More" && el.offsetParent !== null
+  );
+  if (!links.length || round >= EXPAND_ROUNDS) { done(); return; }
+  for (const el of links) { try { el.click(); } catch (e) { /* keep going */ } }
+  setTimeout(() => expandDisclosures(done, round + 1), EXPAND_WAIT_MS);
+}
 
 const captured = new Set();
 let timer = null;
@@ -37,13 +56,16 @@ function tryCapture() {
     if (captured.has(k)) return;
     captured.add(k);
 
-    const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-    // Encode here (content script has full window APIs) so the worker just saves.
-    const b64 = btoa(unescape(encodeURIComponent(html)));
-    chrome.runtime.sendMessage(
-      { type: "cleo-gw-capture", b64, pin, url: location.href },
-      () => void chrome.runtime.lastError // ignore "no receiver" noise
-    );
+    // Expand truncated disclosures first, then snapshot the settled DOM.
+    expandDisclosures(() => {
+      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      // Encode here (content script has full window APIs) so the worker just saves.
+      const b64 = btoa(unescape(encodeURIComponent(html)));
+      chrome.runtime.sendMessage(
+        { type: "cleo-gw-capture", b64, pin, url: location.href },
+        () => void chrome.runtime.lastError // ignore "no receiver" noise
+      );
+    });
   }, SETTLE_MS);
 }
 

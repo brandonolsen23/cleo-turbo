@@ -134,6 +134,21 @@ def _parse_sales_history(soup):
         if not notes:
             notes = _get_text_within(el, f"vs-tbl-data-notes-empty-{date_suffix}")
 
+        # PINs transferred together with the subject parcel — rendered as links
+        # in the notes cell (id vs-tbl-link-notes-<pin>). The '-m-or-l' id is the
+        # More/Less toggle, not a PIN. The FULL list is present only in captures
+        # made with extension v1.1.0+ (which expands the disclosure first);
+        # older captures carry at most the first 3. Package-membership evidence:
+        # docs/property-contract.md §2/§6.
+        pins_together = []
+        for a in el.find_all(id=re.compile(r"^vs-tbl-link-notes-")):
+            aid = a.get("id", "")
+            if aid.endswith("-m-or-l"):
+                continue
+            txt = a.get_text(strip=True)
+            if re.fullmatch(r"\d{9}", txt) and txt not in pins_together:
+                pins_together.append(txt)
+
         if not sale_date:
             sale_date = date_suffix
 
@@ -143,6 +158,7 @@ def _parse_sales_history(soup):
             "type": txn_type,
             "party_to": party_to,
             "notes": notes,
+            "pins_transferred_together": pins_together,
         })
 
     return rows
