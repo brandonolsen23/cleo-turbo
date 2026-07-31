@@ -32,7 +32,7 @@ export default function AttributionStrip({ entityType, entityId, hideWhenEmpty =
   if (data.total_activities === 0) {
     if (hideWhenEmpty) return null;
     return (
-      <Text size="2" style={{ color: "var(--gray-9)" }}>
+      <Text size="2" data-trace="never_contacted" style={{ color: "var(--gray-9)" }}>
         Never contacted
       </Text>
     );
