@@ -144,6 +144,12 @@ export default function TasksTab({ onOpenDoc }: { onOpenDoc: (docRef: string) =>
                         blocked by #{t.blocked_by}
                       </Badge>
                     )}
+                    {t.status === "resolved" && t.fixed_in_commit && (
+                      <Badge size="1" variant="soft" color="jade"
+                             title={`Fixed in commit ${t.fixed_in_commit}`}>
+                        <code style={{ fontSize: 11 }}>{t.fixed_in_commit}</code>
+                      </Badge>
+                    )}
                     {t.doc_ref && (
                       <button onClick={() => onOpenDoc(t.doc_ref!)}
                               className="shrink-0 cursor-pointer bg-transparent border-0 p-0 flex items-center gap-1 text-[12px]"
