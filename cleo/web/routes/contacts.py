@@ -864,10 +864,13 @@ def engage_contact(contact_id: str, db=Depends(get_db), user=Depends(get_current
         "updated_at=datetime('now') WHERE id=?",
         (contact_id,),
     )
+    # Mirror status AND the engagement date into overrides — contacts is a
+    # derived table; only overrides survive compiles (migration 045).
     db.execute(
-        "INSERT INTO contact_field_overrides (contact_id, status, updated_by) "
-        "VALUES (?, 'engaged', ?) "
-        "ON CONFLICT(contact_id) DO UPDATE SET status='engaged', updated_by=?, "
+        "INSERT INTO contact_field_overrides (contact_id, status, last_engaged_date, updated_by) "
+        "VALUES (?, 'engaged', datetime('now'), ?) "
+        "ON CONFLICT(contact_id) DO UPDATE SET status='engaged', "
+        "last_engaged_date=datetime('now'), updated_by=?, "
         "updated_at=datetime('now')",
         (contact_id, created_by, created_by),
     )

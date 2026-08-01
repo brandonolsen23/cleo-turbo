@@ -590,8 +590,11 @@ def run_compiler(conn):
     print(f'  Contacts: {len(contact_data):,}')
 
     # Apply contact field overrides (email, mobile, phone, job_title, etc.)
+    # last_engaged_date + hubspot_id added by migration 045 — engagement history
+    # must survive the derived-table rebuild (contacts is dropped every compile).
     cfo_rows = conn.execute(
-        "SELECT contact_id, email, mobile, phone, job_title, contact_type, status "
+        "SELECT contact_id, email, mobile, phone, job_title, contact_type, status, "
+        "       last_engaged_date, hubspot_id "
         "FROM contact_field_overrides"
     ).fetchall()
     if cfo_rows:
@@ -601,7 +604,8 @@ def run_compiler(conn):
             updates = []
             params = []
             fields = [('email', r[1]), ('mobile', r[2]), ('phone', r[3]),
-                      ('job_title', r[4]), ('contact_type', r[5]), ('status', r[6])]
+                      ('job_title', r[4]), ('contact_type', r[5]), ('status', r[6]),
+                      ('last_engaged_date', r[7]), ('hubspot_id', r[8])]
             for col, val in fields:
                 if val is not None:
                     updates.append(f"{col} = ?")

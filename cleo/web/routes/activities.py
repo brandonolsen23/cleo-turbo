@@ -157,11 +157,22 @@ def create_activity(body: ActivityCreate, db=Depends(get_db), user=Depends(get_c
 
     # Auto-engage rule
     if contact_id:
-        db.execute(
+        cur = db.execute(
             "UPDATE contacts SET status='engaged', last_engaged_date=COALESCE(?, datetime('now')) "
             "WHERE id=? AND status='pool'",
             (happened_at, contact_id),
         )
+        # Mirror into overrides so engagement survives compiles (migration 045).
+        # Only when the update actually engaged (same WHERE guard semantics).
+        if cur.rowcount:
+            db.execute(
+                "INSERT INTO contact_field_overrides (contact_id, status, last_engaged_date, updated_by) "
+                "VALUES (?, 'engaged', COALESCE(?, datetime('now')), ?) "
+                "ON CONFLICT(contact_id) DO UPDATE SET status='engaged', "
+                "last_engaged_date=COALESCE(?, datetime('now')), "
+                "updated_by=?, updated_at=datetime('now')",
+                (contact_id, happened_at, created_by, happened_at, created_by),
+            )
     if group_id:
         db.execute(
             "UPDATE groups SET status='engaged' WHERE id=? AND status='pool'",

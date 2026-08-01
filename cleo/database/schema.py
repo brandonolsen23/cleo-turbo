@@ -614,6 +614,8 @@ CREATE TABLE IF NOT EXISTS contact_field_overrides (
     linkedin_enriched_at TEXT,
     linkedin_photo_url TEXT,
     datanyze_raw TEXT,
+    last_engaged_date TEXT,  -- migration 045: engagement history must survive compiles
+    hubspot_id  TEXT,        -- migration 045
     updated_by  TEXT,
     updated_at  TEXT DEFAULT (datetime('now'))
 );
