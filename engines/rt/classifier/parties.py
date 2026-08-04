@@ -26,6 +26,25 @@ CONTINUATION_STARTS = re.compile(
     re.IGNORECASE
 )
 
+# R2 (ratified 2026-08-04): completeness test for "&"-led lines. A name ending
+# with a legal suffix is complete — an "& X" line after it is a SEPARATE
+# co-party ("Regional Shopping Centres Ltd" + "& OMERS Realty Corp").
+# A name without one is truncated — the "& X" line continues it
+# ("Pyramid Properties Management" + "& Construction Inc").
+COMPLETE_NAME_SUFFIX = re.compile(
+    r'\b(Ltd|Limited|Inc|Incorporated|Corp|Corporation|Co|Company|ULC|'
+    r'LP|LLP|REIT|Trust)\.?$'
+)
+
+# R3 (ratified 2026-08-04): lowercase-led continuation tokens. CASE-SENSITIVE
+# by design — lowercase "de l'Ontario" is a wrapped continuation (French school
+# boards, "of Technology...", Crown "by the Minister..."), while capitalized
+# "De Zen Investments" is a name. Lowercase person-name typos ("gaetano ...",
+# "natale ...") are excluded because their first token isn't whitelisted.
+LOWERCASE_CONTINUATION = re.compile(
+    r"^(?:(of|by|for|in|as|and|at|on|the|to|both|et|de|du|des|dba|cob|o/a|c/o)\b|l'|d')"
+)
+
 
 def _rejoin_continuation_lines(party_lines):
     """Rejoin party lines that are continuations of each other.
@@ -50,9 +69,24 @@ def _rejoin_continuation_lines(party_lines):
         if not next_line:
             continue
 
+        # R2: "&"-led line — separate co-party when the current name is
+        # complete (legal suffix), continuation of a truncated name otherwise.
+        if next_line.startswith('& '):
+            if COMPLETE_NAME_SUFFIX.search(current.rstrip('.,')):
+                joined.append(current)
+                current = next_line[2:].strip()
+            else:
+                current = current + ' ' + next_line
+            continue
+
         # Check if current line ends with a continuation word/comma
         # OR if the next line starts with a continuation phrase
-        if CONTINUATION_ENDINGS.search(current) or CONTINUATION_STARTS.match(next_line):
+        # OR R1: a parenthetical continuation ("(Winston Churchill One) Inc")
+        # OR R3: a whitelisted lowercase continuation ("of Technology...")
+        if (CONTINUATION_ENDINGS.search(current)
+                or CONTINUATION_STARTS.match(next_line)
+                or next_line.startswith('(')
+                or LOWERCASE_CONTINUATION.match(next_line)):
             current = current.rstrip(',').strip() + ', ' if current.endswith(',') else current + ' '
             current += next_line
         else:
