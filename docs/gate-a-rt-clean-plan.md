@@ -24,6 +24,31 @@ against the clean record field-by-field. Deliverable: gap list with per-gap reco
 **Gate:** every HTML section is either (a) parsed to a clean field, (b) explicitly declared
 out-of-scope with a reason, or (c) on the Part 2 fix list. No silent gaps.
 
+### Part 1 RESULTS (2026-08-04 — audit complete, gate MET)
+
+Method: residue detection — every visible HTML line not attributable to a clean field, over a
+stratified sample (81 records across 5 RT-id eras + shape-targeted: multi-address, multi-charge,
+care_of, trade_name, companies, unknown-address) plus 3 deep-dives (RT79077, RT186374, RT100047).
+
+**No new capture gaps found.** Every residue class traced to either matcher artifacts over
+already-captured data (spaced ARNs, comma-grouped charge figures, date-format variants,
+label-gloms) or page chrome. Verified captured along the way: `transaction_note` flags
+("Related Parties"), `care_of` **typed** ({type: company, text: "Choice Properties REIT"} on
+RT186374 — Choice's name is on file), `trade_name` (CREIT), address `modifiers`
+("Suite 500, North Tower"), and — better than the disposition doc feared — **charge details
+principal/rate/registered/due are fully parsed**, not just chargee.
+
+**One real parser bug found → Part 2 list:** chargee cross-contamination on multi-charge
+records — RT79077's two mortgages each carry BOTH lenders' names newline-joined, in opposite
+orders ("Great-West\nLondon Life" / "London Life\nGreat-West"). The multi-line chargee join
+absorbs the next charge's lender line. Single-charge multi-lender records may be legitimate
+joint chargees — fix must distinguish. Scope: subset of the 15,232 charge-bearing records
+with ≥2 charges.
+
+Caveat recorded: sample-based; a layout unique to an unsampled era could hide a gap, but no
+high-frequency residue pointed at one. The clean→DB losses (24% multi-address drop etc.)
+are Boundary 2 — the disposition ledger (Part 4), not this audit.
+
 ## Part 2 — Parser tightening (fix everything found, in one pass)
 
 Known list going in (audit may extend):
