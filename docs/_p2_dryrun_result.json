@@ -1,0 +1,259 @@
+{
+ "files_scanned": 126626,
+ "patterns": {
+  "paren_continuation": 373,
+  "amp_prefix": 43,
+  "bare_suffix_fragment": 1
+ },
+ "paren_join_events": 372,
+ "distinct_joined_names": 241,
+ "old_fragment_norms": 368,
+ "affected_existing_GRP_ids": 368,
+ "joined_norm_already_a_group": 23,
+ "joined_norm_would_create_new_group": 218,
+ "transactions_touching_affected_groups": 1556,
+ "crm_exposure": {
+  "group_notes.group_id": 0,
+  "group_contacts.group_id": 0,
+  "group_field_overrides.group_id": 0,
+  "group_merges.source_group_id": 2,
+  "group_merges.target_group_id": 38,
+  "deals.group_id": 0,
+  "buy_mandates.group_id": 0,
+  "activities.group_id": 0,
+  "legacy_to_auto_group_map.legacy_group_id": 364
+ },
+ "sample_joins": [
+  {
+   "source_id": "RT100463",
+   "side": "buyer",
+   "fragments": [
+    "Seasons Retirement Communities",
+    "(Clarington) GP Inc"
+   ],
+   "joined": "Seasons Retirement Communities (Clarington) GP Inc"
+  },
+  {
+   "source_id": "RT100647",
+   "side": "buyer",
+   "fragments": [
+    "Standard Life Investments",
+    "(General Partner CREF) Inc"
+   ],
+   "joined": "Standard Life Investments (General Partner CREF) Inc"
+  },
+  {
+   "source_id": "RT100826",
+   "side": "seller",
+   "fragments": [
+    "Ontario Superior Court of Justice",
+    "(Commercial List)"
+   ],
+   "joined": "Ontario Superior Court of Justice (Commercial List)"
+  },
+  {
+   "source_id": "RT101137",
+   "side": "seller",
+   "fragments": [
+    "Ontario Superior Court of Justic",
+    "(Commercial List)"
+   ],
+   "joined": "Ontario Superior Court of Justic (Commercial List)"
+  },
+  {
+   "source_id": "RT101501",
+   "side": "buyer",
+   "fragments": [
+    "Country Wide Homes",
+    "(Thornhill Estates) Inc"
+   ],
+   "joined": "Country Wide Homes (Thornhill Estates) Inc"
+  },
+  {
+   "source_id": "RT101746",
+   "side": "buyer",
+   "fragments": [
+    "Centurion Apartment Properties",
+    "(4 Antrim) Inc"
+   ],
+   "joined": "Centurion Apartment Properties (4 Antrim) Inc"
+  },
+  {
+   "source_id": "RT101901",
+   "side": "buyer",
+   "fragments": [
+    "Olympic Real Estate Development",
+    "(ON) I Corp"
+   ],
+   "joined": "Olympic Real Estate Development (ON) I Corp"
+  },
+  {
+   "source_id": "RT102340",
+   "side": "buyer",
+   "fragments": [
+    "Mizrahi Development Group",
+    "(The One) Inc"
+   ],
+   "joined": "Mizrahi Development Group (The One) Inc"
+  },
+  {
+   "source_id": "RT102883",
+   "side": "seller",
+   "fragments": [
+    "Ontario Superior Court of Justice",
+    "(Commercial List)"
+   ],
+   "joined": "Ontario Superior Court of Justice (Commercial List)"
+  },
+  {
+   "source_id": "RT102990",
+   "side": "buyer",
+   "fragments": [
+    "Valstart Homes",
+    "(Brampton Wanless) Inc"
+   ],
+   "joined": "Valstart Homes (Brampton Wanless) Inc"
+  },
+  {
+   "source_id": "RT103423",
+   "side": "buyer",
+   "fragments": [
+    "Centurion Apartment Properties",
+    "(168 King) Inc"
+   ],
+   "joined": "Centurion Apartment Properties (168 King) Inc"
+  },
+  {
+   "source_id": "RT103724",
+   "side": "buyer",
+   "fragments": [
+    "Mizrahi Development Group",
+    "(The One) Inc"
+   ],
+   "joined": "Mizrahi Development Group (The One) Inc"
+  },
+  {
+   "source_id": "RT104388",
+   "side": "buyer",
+   "fragments": [
+    "Mizrahi Development Group",
+    "(The One) Inc"
+   ],
+   "joined": "Mizrahi Development Group (The One) Inc"
+  },
+  {
+   "source_id": "RT104539",
+   "side": "buyer",
+   "fragments": [
+    "Greenrock Investments",
+    "(77 Davisville Avenue) Ltd"
+   ],
+   "joined": "Greenrock Investments (77 Davisville Avenue) Ltd"
+  },
+  {
+   "source_id": "RT104576",
+   "side": "buyer",
+   "fragments": [
+    "Stateview Homes",
+    "(Ivory Oak Estates) Inc"
+   ],
+   "joined": "Stateview Homes (Ivory Oak Estates) Inc"
+  }
+ ],
+ "sample_new_groups": [
+  "105 COMMERCE VALLEY DRIVE (CANADA 8) HOLDINGS",
+  "1138319 ONTARIO INC (COB AS DELTA-RAE HOMES)",
+  "164 BELMONT AVENUE WEST (KITCHENER)",
+  "5003427 ONTARIO INC (GLENCREST HOLDINGS INC)",
+  "55/165 COMMERCE VALLEY DRIVE (CANADA 8) HOLDINGS",
+  "5900 THOROLD STONE ROAD (NIAGARA FALLS)",
+  "6495 VAN DEEMTER COURT (MISSISSAUGA)",
+  "ACE DEVELOPMENTS (2057 MAJOR MACKENZIE DR)",
+  "ALKIN CORP & 969610 ONTARIO LTD (COB AS LIBERTY DEVELOPMENTS)",
+  "AMHERSTBURG CHEVROLET BUICK GMC (2016)",
+  "ANDIAMO PROPERTY HOLDINGS (CUMBERLAND)",
+  "ANDIAMO PROPERTY HOLDINGS (YORKVILLE 2)",
+  "ARAGON (WELLESLEY) DEVELOPMENT (ONTARIO)",
+  "ASPEN RIDGE HOMES (CHURCH & CHARLES)",
+  "B&B REAL ESTATE HOLDINGS (THUNDER BAY)"
+ ],
+ "amp_prefix_examples": [
+  [
+   "RT105947",
+   "seller",
+   "& Groundskeeping Ltd"
+  ],
+  [
+   "RT113264",
+   "buyer",
+   "& Grounds Inc"
+  ],
+  [
+   "RT117268",
+   "buyer",
+   "& Technology Co Ltd"
+  ],
+  [
+   "RT119241",
+   "buyer",
+   "& Construction Ltd"
+  ],
+  [
+   "RT123539",
+   "buyer",
+   "& Management Corporation"
+  ],
+  [
+   "RT123593",
+   "buyer",
+   "& Cross Docking Inc"
+  ],
+  [
+   "RT123647",
+   "buyer",
+   "& Construction Ltd"
+  ],
+  [
+   "RT12483",
+   "seller",
+   "& Fortunato Bordin"
+  ],
+  [
+   "RT12484",
+   "seller",
+   "& Richard H. Grant III"
+  ],
+  [
+   "RT12488",
+   "seller",
+   "& OMERS Realty Corp"
+  ],
+  [
+   "RT12502",
+   "seller",
+   "& Pauls Canada Co"
+  ],
+  [
+   "RT12526",
+   "buyer",
+   "& Endow (7) Inc"
+  ]
+ ],
+ "affected_gid_sample": [
+  "GRP_128435",
+  "GRP_125184",
+  "GRP_64799",
+  "GRP_71294",
+  "GRP_11842",
+  "GRP_79295",
+  "GRP_55622",
+  "GRP_42696",
+  "GRP_63260",
+  "GRP_131473",
+  "GRP_72580",
+  "GRP_58297",
+  "GRP_59371",
+  "GRP_13512",
+  "GRP_129767"
+ ]
+}
