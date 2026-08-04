@@ -120,6 +120,22 @@ The Properties Group, DH Property Management, Strongman Group, Trinity Group, De
 Known boundary questions to flag, not guess: Loblaw↔Choice, Sobeys↔Crombie, Manulife
 namesakes, Canadian Commercial collision (incl. Brandon's brokerage name).
 
+## 3c. JV and management rulings (Brandon, 2026-08-04, from RioCan run #2)
+
+**JV vehicles → dual membership.** A JV entity (RioKim, RioTrin, RK, RAD, …) is a member of
+EVERY parent org that possesses it. Membership is an **association, not a share**:
+- `org_memberships.membership_kind`: `sole | jv`; JV rows carry the partner org(s) in evidence.
+- Per-org rollups count the whole asset; **nothing ever sums across orgs** (org portfolios are
+  views, not a partition of the market); JV assets are badged in rollups and on property pages
+  so Brandon sees the JV before reaching out.
+- **Exclude-known: if ANY org on the asset is excluded, the asset hides** (a RioCan JV asset
+  means talking to RioCan — the thing exclude exists to avoid). [default — Brandon may flip]
+
+**Management companies → the parent org.** "Marked down for = owned": RioCan Management Inc
+attributes to RioCan. Known residual risk: a nominee managed-for-a-third-owner occasionally
+misattributes; the remedy is a strike ruling when GW or a call reveals the real owner —
+strikes are stored and never recomputed away.
+
 ## 4. Substrate (the ~200 dumb lines)
 
 - `entities(ent_id, canonical_name, fingerprint)` + `entity_aliases` + `entity_appearances`
