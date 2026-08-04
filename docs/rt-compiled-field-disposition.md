@@ -8,8 +8,8 @@ the audit proves every field renders and every compiled field has a wire
 *lands* somewhere in Compiled (field-reachability). They are different, and the
 second one is where data loss hides.
 
-Status: descriptive columns verified against `data/cleo.db` and the clean corpus
-(n = 126,498 RT records). **DECISION** column is unfilled, that's the work.
+Status: RATIFIED 2026-08-04 (Part 4 session with Brandon) — DECISION column complete. Descriptive columns verified against `data/cleo.db` and the clean corpus
+(n = 126,498 RT records).
 
 ---
 
@@ -89,34 +89,30 @@ core finding.
 
 ---
 
-## Recommended target per field (decisions for Brandon)
+## Dispositions — RATIFIED by Brandon 2026-08-04 (Part 4 session)
 
-| field | recommend | why | DECISION |
-|---|---|---|---|
-| property.addresses[1..N] | new `transaction_addresses` child table, 1 row/address, parsed + geocodable | stop the loss; enables per-parcel anchoring on assembly deals | |
-| multi-parcel resolution | resolve each address->ARN; set `pin_multiple` truthfully; consider 1 property per parcel | RT176319 should be >=4 parcels, not 1 | |
-| address.search_keys / variations | retain (on the address child row) | these are exactly the filter/search keys you lose otherwise | |
-| seller/buyer.companies | promote blob -> child rows | company names are match-keys; you join on these for owner ID | |
-| seller/buyer.law_firms | keep as blob (or child) | rarely a query key; low priority | |
-| consideration.charges | pick one home (child rows), retire the duplicate blob | mortgage/charge analysis wants rows | |
-| photos.* | blob is fine | never a query key | |
-| address.original_lines / building_names / modifiers | retain if cheap, else document as intentionally terminal | decide, don't drop by accident | |
+| field | DECISION |
+|---|---|
+| property.addresses[0..N] | **`transaction_parcels` child rows** — one row per address line: display, type label, group_index, group_role, search_keys, per-line resolution (arn/property_id/method/confidence/reason), **and per-line geocode (lat/lng/score/method — Brandon amendment: every civic line geocodes on its own so packages place as N points)**. Geocoding persists what resolve_v2 already computes per variant; gap-fill runs through the resolver queue under the throttle rule. Legal-typed lines skip geocoding. |
+| multi-parcel resolution | **Typed-address model ratified as written** (§ below): fragments recombine, civics geocode, PRO_ grain = distinct ARN, assemblies live upstairs (property-contract), `pin_multiple` truthful. |
+| address.search_keys / variations / original_lines / building_names / modifiers | **Carried on the parcels rows; nothing dropped.** search_keys feed FTS so app search finally matches clean. |
+| seller/buyer trade_name / care_of / companies / law_firms | **`transaction_entities` child rows** — one row per side-level entity mention, kind ∈ {trade_name, care_of, company, law_firm}. The identity-bucket model as a physical table. Law firms included as rows, declared non-identity evidence. Existing columns/blobs retire at P5. |
+| consideration.charges (+ chargees) | **`transaction_charges` child rows** — principal/rate/registered/due columns + chargees list (one entry per lender entity, per the approved chargee-list parser). charges_json blob retires at P5. |
+| photos.* | **Blob, declared.** Never a query key; rendering unified by the rulebook D17 shared helper. |
+| description.figures | **`transaction_figures` child rows** — scope (headline/named), name, unit_count/type, size_sf, price_at, acres, leased_pct. |
+| address_groups | **No separate table** — fully represented by group_index/group_role/name columns on the parcels rows. |
+| ALL future clean fields | **Build guard (ratified):** a checked-in disposition manifest generated from this ledger; any clean field without a declared disposition FAILS the compile. "Declared: not carried" is a legal disposition. The capture-every-field principle, enforced by machinery. |
 
----
+## Formerly-open questions — closed
 
-## Open questions the decisions turn on
+1. **Multi-address = what?** Answered by the 2026-07-24 deep-dive + Part 2/3 typing: 39% legal
+   fragments (recombine), 30% true civics, 17% mixed. Typed first, always.
+2. **Property grain on assemblies:** PRO_ = distinct ARN; assemblies above (property-contract v1.0).
+3. **Blob promotion criterion:** join/filter key → rows (entities, charges, figures, parcels);
+   display-only → blob (photos). Applied above.
 
-1. **Multi-address = what, exactly?** Portfolio sale, assembly, or one legal
-   parcel with multiple civic addresses? The answer changes whether N addresses
-   become N properties or 1 property with N addresses. Sample the 29,858 to see
-   the mix before deciding.
-2. **Grain of a "property" on an assembly deal.** One `properties` row per ARN is
-   right; the question is how a transaction fans out to multiple ARNs.
-3. **Which blobs earn promotion to child rows.** Criterion: is it ever a
-   join/filter key (company names, PINs = yes; photos, law firms = no)?
-
-Once these are settled per field, the same ledger becomes the spec for
-(a) fixing the compiler and (b) the demand-first Compiled -> App-Facing contract.
+This ledger is now the spec for the P3 schema build and the compiler changes that land with
+the Part 5 reprocess.
 
 ---
 
