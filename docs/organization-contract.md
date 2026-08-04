@@ -96,9 +96,18 @@ Each run writes `clean-data/organizations/ORG-<slug>.json`:
   }],
   "flags": [{"candidate": "...", "question": "...", "would_decide": "..."}],
   "exclusions": [{"candidate": "...", "reason": "..."}],
-  "run_at": "...", "amendments_triggered": []
+  "run_at": "...", "amendments_triggered": [],
+  "inputs_consulted": {"<field>": {"corpus_sides_nonempty": n, "dh_hits": n, "note": "..."}}
 }
 ```
+
+**Amendment (run #1, DH, 2026-08-04):** every run MUST include `inputs_consulted` — one entry
+per input field the method reads (parties, trade_name, care_of, companies, law_firms, contacts,
+phone, all address subfields, GW owners, chargees, n-grams), with corpus non-empty count, this
+run's hit count, and a note — **including zero-hit and deliberately-unconsulted fields.**
+Brandon's rule: it must be visible that care_of etc. were checked, not skipped, and that
+nothing kept-worthy was discarded. Fields excluded by guardrail (lenders) are still listed,
+marked as such.
 
 Brandon's chat rulings write verdict/ruled_by/ruled_at into the file. These files seed
 `organizations` + `org_memberships` verbatim when the substrate builds — calibration work
