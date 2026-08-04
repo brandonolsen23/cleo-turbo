@@ -1,7 +1,7 @@
-# Party Continuation Fix — Full Change Inventory (for Brandon's approval)
+# Party Continuation Fix — Full Change Inventory (APPROVED by Brandon 2026-08-04)
 
 Old parser vs new (R1/R2/R3, ratified 2026-08-04) over all 159,155 assembled records.
-**1,145 party-sides change. Nothing lands in clean-data until this inventory is approved;**
+**APPROVED 2026-08-04 (reviewed in chat: all 9 R2-separates, all 31 R2-joins, R1/R3 top-30s). The two flagged joins (RT30710 Dang/Lucky, RT133297 CSPAC/Wentworth) accepted as joined. 1,145 party-sides change at the Part 5 reprocess;**
 the reprocess itself remains gated by Gate A Part 5 + Gate B.
 
 Format: `old party list` → `new party list` (×N sides, first RT id). Semicolons separate parties.
