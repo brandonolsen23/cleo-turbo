@@ -1,0 +1,101 @@
+# Organization Contract (Gate B) — v0.1 DRAFT, calibrating
+
+**Status: DRAFT. Ratifies after the manual calibration run (Brandon feeds ~12 groups in chat;
+each run can amend this contract; freeze at v1.0 when a full dozen needed no amendments).
+First calibration org: DH Property Management.**
+
+**Fresh start, ruled by Brandon 2026-08-04: GRP_ and AGRP_ are BOTH retired.** No migration,
+no inheritance, no frankenstein. Old tables archive read-only at Part 5; the few attached CRM
+rows re-point. Organizations are built from zero, correctly, by the process below.
+
+---
+
+## 1. The model (three sentences)
+
+**Entities (ENT_) are facts:** one row per distinct registered name that appears in evidence
+(party names, trade names, care_of, companies, GW owners, lenders), with role-tagged
+appearances and aliases for typos. **Organizations (ORG_) are stored rulings:** a membership
+row = {entity → org, evidence, written explanation, ruled_by, ruled_at} — produced by the
+AI-assisted process, confirmed by Brandon, never recomputed. **The compiler only looks up:**
+entity fingerprint → membership → org; a rebuild can no more reshuffle organizations than it
+can reshuffle deals.
+
+## 2. What the app must deliver (Brandon's demand-side spec)
+
+- Property page: the ORG name ("Loblaw Properties") displayed prominently where the raw
+  entity ("LOBLAW PROPERTIES LIMITED") shows today; entity + provenance one disclosure below
+  (conglomerate principle). **"Add to group"** on the property: search orgs, select, confirm —
+  that click writes a membership ruling.
+- Groups browse: one list = ORGs (plus unclustered entities, clearly marked). Filter by
+  status: **confirmed / proposed / dark** (dark = no org, or org not yet reviewed).
+  **Exclude-known filter:** hide RioCan / First Capital / CT REIT / Effort Trust / any org
+  Brandon flags as known-engaged — so prospecting focuses on the dark ones.
+- Org page: accurate portfolio (open holdings), full transaction history, portfolio value,
+  best contacts, map view of just their assets.
+- Map: filter to one org's portfolio; exclude known orgs.
+- No new review page. Confirm/strike happens inline: group evidence panel, property
+  add-to-group, map quick-assign. All three write the same membership rows.
+
+## 3. The AI run — same inputs, same steps, same output, every time
+
+**Inputs given to the AI per run (the whole context, nothing hidden):**
+1. The seed (an entity, a trade name, a property, or Brandon's named target).
+2. Query access to: entities + appearances, transactions, parties, contacts,
+   mailing addresses, phones, n-gram candidate tables, existing ORG memberships.
+3. This contract.
+
+**Method (fixed steps):**
+1. **Fetch wide:** dumb searches on the seed (names, trade_name, care_of) — expect noise.
+2. **Find the spine:** open anchor records fully; extract shared mailing addresses, contacts,
+   phones, trade names.
+3. **Gate every edge with arithmetic:** before trusting a shared value, COUNT how many
+   distinct entities use it corpus-wide. Office (≤~5, mostly ours) = strong. Tower/lawyer
+   (10+ unrelated) = not evidence. The number goes in the memo.
+4. **Expand from the spine** (addresses → contacts → phones → entities), one hop at a time.
+   **No transitive closure:** every candidate is examined as a row-in-context.
+5. **Explain or flag:** each member gets a written reason that ACCOUNTS for the evidence
+   ("Nina Hagler-Wine = Hagler family + same office + same phone"), not a score. No
+   explanation → FLAG for Brandon, never silently include or exclude. Known name-collisions
+   (n-gram families) require the negative clause: "not the other X because…".
+6. **Verdicts never generalize:** a confirmed identity is evidence for the next row, never a
+   rule. Each new appearance of a name is re-examined in its own context.
+
+**Output (the memo — one per org, same shape every time):**
+- Members: entity, role, evidence rows, one-line explanation each.
+- Flags: candidates I could not explain, with what would decide them.
+- Exclusions worth recording: near-misses and why they're out (the Vipe/Isshak class).
+- Spine summary + discriminativeness numbers.
+
+**Hard guardrails:** nothing auto-confirms — every membership is Brandon-ruled (his click or
+his explicit "approve the memo"); no iteration-to-convergence exists; lender appearances are
+excluded from ownership evidence by default; entity-name-equality attaches new transactions
+to existing orgs (lookup, the only automation); genuinely new entities with spine evidence go
+to a small inbox, never auto-attach.
+
+## 4. Substrate (the ~200 dumb lines)
+
+- `entities(ent_id, canonical_name, fingerprint)` + `entity_aliases` + `entity_appearances`
+  (derived from clean each compile; ENT_ ids stable via app_meta, like PRO_/CON_).
+- `organizations(org_id, display_name, status: confirmed|proposed|dark, known_flag)` — CRM-class.
+- `org_memberships(org_id, ent_id_fingerprint, evidence_json, explanation, ruled_by, ruled_at)`
+  — CRM-class, keyed on entity FINGERPRINT (survives rebuilds; the specific fix for the
+  wrong-keyed evidence that killed discovery v1).
+- `org_inbox(ent_fingerprint, suggested_org, evidence, created_at)` — the daily drip (~29
+  txns/day; most attach by entity lookup; a handful of inbox rows per week).
+- Compile: rebuild entities → JOIN memberships by fingerprint → orgs materialize → per-org
+  analytics from the one membership population.
+
+## 5. Retirement (at Part 5)
+
+GRP_/AGRP_ tables archive read-only (`_retired_` prefix). Groups pages repoint to ORG/ENT.
+`group_notes/contacts/overrides/hubspot_id` re-point to orgs where the org exists, else park
+on the entity. `group_merges` archives (superseded by rulings). Omnisearch serves ORGs and
+entities, labeled.
+
+## 6. Calibration plan (before ratification)
+
+Brandon feeds ~12 known groups in chat, starting with **DH Property Management** (his manual
+list = the grading key). For each: AI runs the §3 method live → memo → Brandon rules →
+**any correction becomes a contract amendment** (same protocol as the parsers). Freeze v1.0
+when a run needs no amendments. Then: substrate build, the three inline surfaces, ranked
+bulk runs (top portfolios first, ~$300–700 one-time API), daily drip.
