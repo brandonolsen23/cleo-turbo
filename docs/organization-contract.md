@@ -72,6 +72,45 @@ excluded from ownership evidence by default; entity-name-equality attaches new t
 to existing orgs (lookup, the only automation); genuinely new entities with spine evidence go
 to a small inbox, never auto-attach.
 
+## 3b. Calibration output schema (declared before run #1; amendment 2026-08-04)
+
+Each run writes `clean-data/organizations/ORG-<slug>.json`:
+
+```json
+{
+  "org_slug": "dh-property-management",
+  "display_name": "DH Property Management",
+  "status": "proposed | confirmed",
+  "known_flag": false,
+  "seed": "what Brandon fed",
+  "spine": {"addresses": [...], "contacts": [...], "phones": [...],
+             "discriminativeness": {"value": count, ...}},
+  "members": [{
+    "entity_name": "verbatim registered name",
+    "fingerprint": "normalized (same fn the ENT registry uses)",
+    "role": "owner_side | trade_name | care_of | company",
+    "evidence": [{"source_id": "RTxxxxx", "kind": "address|contact|phone|trade|care_of",
+                   "value": "...", "corpus_count": n}],
+    "explanation": "one line that ACCOUNTS for the evidence",
+    "verdict": null, "ruled_by": null, "ruled_at": null
+  }],
+  "flags": [{"candidate": "...", "question": "...", "would_decide": "..."}],
+  "exclusions": [{"candidate": "...", "reason": "..."}],
+  "run_at": "...", "amendments_triggered": []
+}
+```
+
+Brandon's chat rulings write verdict/ruled_by/ruled_at into the file. These files seed
+`organizations` + `org_memberships` verbatim when the substrate builds — calibration work
+is production data, not rehearsal. The calibration list (2026-08-04, priority order):
+Primary — Skyline, First Capital, RioCan, Choice Properties, Crombie REIT, Canadian
+Commercial, Plaza REIT, Canada Net REIT, Goldmanco, Loblaw Properties, Cadillac Fairview,
+Manulife, Longos, Salthill Capital, Fiera Real Estate, Morguard. Secondary — Value Centres,
+Sobeys, Rock Developments, Southside Group, Rosart Properties, Biddington, Fieldgate,
+The Properties Group, DH Property Management, Strongman Group, Trinity Group, Dellray Group.
+Known boundary questions to flag, not guess: Loblaw↔Choice, Sobeys↔Crombie, Manulife
+namesakes, Canadian Commercial collision (incl. Brandon's brokerage name).
+
 ## 4. Substrate (the ~200 dumb lines)
 
 - `entities(ent_id, canonical_name, fingerprint)` + `entity_aliases` + `entity_appearances`
