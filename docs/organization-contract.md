@@ -129,7 +129,11 @@ EVERY parent org that possesses it. Membership is an **association, not a share*
   views, not a partition of the market); JV assets are badged in rollups and on property pages
   so Brandon sees the JV before reaching out.
 - **Exclude-known: if ANY org on the asset is excluded, the asset hides** (a RioCan JV asset
-  means talking to RioCan — the thing exclude exists to avoid). [default — Brandon may flip]
+  means talking to RioCan — the thing exclude exists to avoid). CONFIRMED by Brandon 2026-08-04.
+- **Rationale (Brandon): AUM.** Orgs are measured by Assets Under Management; a JV asset is
+  under management and belongs in the total. Dual counting is the point, not a defect.
+- **App requirement (#56):** the JV badge MUST surface anywhere the asset or org total shows —
+  property page, org rollup, map popup — so Brandon sees the JV before reaching out.
 
 **Management companies → the parent org.** "Marked down for = owned": RioCan Management Inc
 attributes to RioCan. Known residual risk: a nominee managed-for-a-third-owner occasionally
