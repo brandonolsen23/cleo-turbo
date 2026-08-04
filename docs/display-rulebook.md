@@ -1,6 +1,6 @@
 # Cleo Display Rulebook
 
-**Status: DRAFT — ALL FIVE primary views audited (Properties, Transactions, Contacts, Groups, Map). Canonical rules marked PROPOSED are Claude's drafts awaiting Brandon's ratification.**
+**Status: ALL FIVE primary views audited. Core canonical rules RATIFIED 2026-07-31** (session with Brandon): B6/B7 single last-sale writer with GW tie-break **+ K5 nominal-price suspicion** (GW < $500K and RT has a price → RT price wins; both nominal → show "$0 (nominal)"); D6/D12 GW authority for parcel facts with latest-valuation-date selection — **as display default, all source versions always accessible** ("conglomerate, not secret selection"); B4 asset class provisional-declared; D7 masking chain deleted post-ledger ("Owner unrecorded" + evidence); 'Named Individual(s)' = "Undisclosed individual(s)" badge app-wide; "Last engaged" = most recent activity. Entity names: GW = registered-name fact, grouping stays an identity determination. Remaining PROPOSED rows are page-level details that follow from these.
 
 Every value the app displays maps to exactly one rule in this document — even when the rule is "verbatim from source X." A field with no declared rule is a defect (`UNDECLARED`), regardless of whether the displayed value happens to look right. This is the NULL-vs-missing-column principle applied to rules: pass-through must be a decision, not an accident.
 

@@ -1,6 +1,6 @@
-# Property Contract (v0.2 — DRAFT for Brandon's review)
+# Property Contract (v1.0 — RATIFIED 2026-07-31)
 
-**Status: PROPOSAL. Nothing here is implemented. No schema or pipeline change happens until this is ratified.**
+**Status: RATIFIED by Brandon 2026-07-31 (interactive session). Phases 2-5 of docs/property-rewire-plan.md are unblocked; each phase still gets its own go-ahead before code.**
 Companion to `docs/attribution-contract.md` (people/entities) — this contract covers land: parcels, packages, and properties.
 Derived from the RT79077 walkthrough (2026-07-31): $171M / Jun 15 2011 / 16 PINs / 2 power centres / CREIT (now Choice).
 
@@ -53,10 +53,12 @@ RT is the **breadth layer**: every transaction since the late 90s, arriving dail
 - **K2 — Size/figures allocation precedence:** owner-published (future Choice-scrape → property_capture tables) > RT-stated per-property figures (RT79077 description states 233,581 sf / 25.33 ac and 320,002 sf / 29.49 ac) > unallocated. Allocated figures carry their basis.
 - **K3 — Membership precedence:** GW transferred-together list > RT address block. RT stands until a GW capture decides concretely.
 - **K4 — Aggregates use packages, not per-property price.** Group portfolio totals, browse sorting, and filters must not double-count a package across members.
+- **K5 — Nominal-price suspicion (RATIFIED 2026-07-31).** GW sometimes registers a transfer at a nominal price for tax reasons while RT carries the real consideration. Price selection for a sale event: GW price wins when ≥ $500,000; when GW price < $500,000 and RT reports a price, RT's price wins; when neither source has a real price, display the nominal verbatim as "$0/$2 (nominal)". Divergent prices always both visible in the evidence view (see §5).
 
 ## 5. Display commitments (evidence + synthesis)
 
 - **Two views on every property page.** *Evidence:* every record verbatim, by source — each GW PIN report, the RT transaction, POIs, with provenance and capture date. Nothing hides. *Synthesis:* the decided view — one name, one polygon union, one beneficial owner, package-aware pricing. Synthesis never deletes or overwrites evidence; conflicts flag, never clobber.
+- **Precedence selects a display default, never silently discards (Brandon, ratification session):** "a conglomerate of information as opposed to secretly selecting one option." Every field whose value was chosen by a precedence rule shows its winner by default with all other source versions one disclosure away — so rule behavior is auditable from the page itself. Data integrity over tidiness.
 - **Map.** Parcel lines always visible. All parcels of one property **light up together** on hover/select. Three data-states styled distinctly: full record (RT+GW) / partial (one source) / **POI-only = discovery target** (brands present, no ownership on file) — the map is the prospecting queue for "get the GW for this one."
 - **Severed pads** display as standalone properties (own opportunity, own owner) with their former-member history intact.
 
@@ -74,12 +76,16 @@ RT is the **breadth layer**: every transaction since the late 90s, arriving dail
 - **AC4 Severance (REAL, not simulated):** PIN 135130052 (2955 Hazelton Place, 1.18 ac) sold Aug 1 2024 for $8,150,000 to Summerlea 60 Inc — captured by BOTH sources: GW sales history and RT186374 → PRO_37349. Post-contract: pad displays as standalone property (owner Summerlea 60 Inc) with $171M package provenance in history; centre's membership timeline shows 135130052 member 2011-06-15 → 2024-08-01. Today PRO_37349 shows no owner at all (rulebook bug B3) and no relation to the centre — the before/after for this whole effort.
 - **AC5 Discovery:** a POI-only parcel (e.g., Costco, 3180 Laird) renders as discovery-state on the map; ingesting its GW upgrades its state and re-runs formation without touching CRM data.
 
-## 8. Open items (Brandon to decide, not blocking review of the above)
+## 8. Decisions (ratified 2026-07-31 unless noted)
 
-1. **Marketed-as-one across a public road** — assembly override flag, or two properties with a relation? (P1 says two; commercial reality sometimes says one mandate.)
-2. **UI naming** — does "Property" in the app come to mean the assembly, with today's 86k ARN records relabeled "parcels"? (Browse counts, map clicks, and search all change meaning.)
-3. **Formation workflow** — auto-propose with UI review queue vs. fully automatic for high-confidence evidence. (No CLI — whatever we choose needs a UI surface.)
-4. **Choice-scrape field contract** — deferred until this structure lands (Brandon, 2026-07-31).
-5. **Vega pads membership conflict (live K3 test):** RT's address block includes 3047-3055 Vega (the restaurant pads, PRO_76665), but the complete 17-PIN GW list sums to ~24.9 ac vs RT's stated 29.49 ac for Erin Mills PC — the pads' PINs may not be in the package. K3 says GW decides; confirm by pulling GW for the pads parcel.
-6. **Entity-name precedence:** GW registered-owner names are verbatim and intact ("Canadian Property Holdings (Winston Churchill One) Inc."); RT's party parser mangles the same names into fragments. Proposed: GW owner names authoritative for entity naming; RT party blocks provisional.
-7. **PIN churn:** the 2015 $2 road-dedication transfer on 135130019 (with new PIN 135130063 to the City) shows parcels mutate — another reason membership is a timeline, not a set. Each new GW capture also contains adjacent/predecessor PIN references (135130006/007/012/013/023/024/027/044/063/064) in unexplored report sections — capture-every-field applies; identify what section they come from before using them.
+1. **Marketed-as-one across a public road → TWO properties + a "related complex" link.** P1 stays absolute; the relation carries the commercial reality. No override machinery.
+2. **UI naming → Property = the assembly.** Today's 86k ARN records become "Parcels" (still fully browsable). Semantic shift lands with P5; browse/map/search meaning changes deliberately, not incrementally.
+3. **Formation workflow → auto-propose, Brandon confirms.** Pipeline proposes from declared evidence; a review queue (UI) confirms before display. Deed-level evidence still queues — Oakville-class near-misses get human eyes.
+4. **Choice-scrape field contract** — still deferred until this structure lands.
+5. **Vega pads membership (K3 live test)** — evidence-pending, not a decision: pull GW for PRO_76665's PINs; K3 resolves it.
+6. **Entity names (ratified with refinement):** the GW registered-owner name is the authoritative *registered-name fact* — exactly what's on title, what offers and lawyers use. It does NOT directly name the beneficial owner: common-ownership grouping remains an Identity determination consuming all name evidence (GW title names, RT party blocks, trade names, care_of). All name versions display with provenance so rule behavior is auditable. RT party blocks remain provisional facts until the P2 parser fix.
+7. **PIN churn** — accepted as a fact of the domain; membership is a timeline. Adjacent/predecessor PIN references in GW reports: capture-every-field applies; identify their section before use (open follow-up, non-blocking).
+8. **Owner display when unknown (D7):** delete the frontend masking chain after ledger repoint; blanks render as "Owner unrecorded" + evidence drawer + GW capture-queue link.
+9. **'Named Individual(s)' sentinel:** one policy app-wide — a distinct "Undisclosed individual(s)" badge. It is information (RT suppressed a person's name), never a group, never masked.
+10. **"Last engaged" semantics:** most recent activity (not stamp-once). First-contact date stays available from the activities log/attribution strip.
+11. **Nominal prices:** see K5.
