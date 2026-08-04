@@ -38,12 +38,14 @@ RT186374 — Choice's name is on file), `trade_name` (CREIT), address `modifiers
 ("Suite 500, North Tower"), and — better than the disposition doc feared — **charge details
 principal/rate/registered/due are fully parsed**, not just chargee.
 
-**One real parser bug found → Part 2 list:** chargee cross-contamination on multi-charge
-records — RT79077's two mortgages each carry BOTH lenders' names newline-joined, in opposite
-orders ("Great-West\nLondon Life" / "London Life\nGreat-West"). The multi-line chargee join
-absorbs the next charge's lender line. Single-charge multi-lender records may be legitimate
-joint chargees — fix must distinguish. Scope: subset of the 15,232 charge-bearing records
-with ≥2 charges.
+**RETRACTION + reframe (2026-08-04, after source-line verification):** the initially
+reported "chargee cross-contamination" was NOT a bug — RT itself prints joint chargees on
+each charge (RT79077's two mortgages genuinely list both lenders, lead first). The parser
+was source-faithful. Corpus: 4,162 multi-name chargees = joint lenders (majority) + wrapped
+long names (Crown, "in its capacity as..."). Approved fix (Brandon): chargee becomes a
+`chargees` LIST (one entry per lender entity — lenders are an identity bucket), wrapped
+names rejoined with the ratified continuation rules. Verified: 197 charges change names
+(docs/chargee-join-change-list.md), 158,178 identical; zero field-value changes.
 
 Caveat recorded: sample-based; a layout unique to an unsampled era could hide a gap, but no
 high-frequency residue pointed at one. The clean→DB losses (24% multi-address drop etc.)
