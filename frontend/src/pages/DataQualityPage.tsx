@@ -5,6 +5,7 @@ import { Database, MapPin, Storefront, Globe } from "@phosphor-icons/react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { fetchApi, mutateApi, postApi } from "../api/client";
 import { formatDate } from "../lib/utils";
+import AddressLabelsCard from "../components/pipeline/AddressLabelsCard";
 
 interface Summary {
   total_issues: number;
@@ -169,6 +170,9 @@ export default function DataQualityPage() {
           </Button>
         </div>
       </div>
+
+      {/* Address labels (Gate A Part 3) */}
+      <AddressLabelsCard />
 
       {/* Source freshness */}
       <div className="flex flex-col gap-3">
