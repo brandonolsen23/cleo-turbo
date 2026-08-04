@@ -33,6 +33,7 @@ PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..
 sys.path.insert(0, PROJECT_ROOT)
 from engines.shared.io import safe_write_json
 from engines.rt.building_size import parse_building_size
+from engines.rt.address_normalizer.group import group_addresses
 
 
 # Paths relative to this script (engines/rt/)
@@ -110,6 +111,11 @@ def build_clean_record(classified, addresses):
     bldg_value, bldg_unit = parse_building_size(bldg_raw)
     bldg_unparseable = bool(bldg_raw) and bldg_value is None
 
+    # Address grouping (approved 2026-08-04): stamps group_index/group_role
+    # per line, returns group summaries. Additive; see address_normalizer/group.py.
+    prop_addresses = addresses.get('property', {}).get('addresses', [])
+    address_groups = group_addresses(prop_addresses)
+
     return {
         'source_id': classified['rt_id'],
         'source': 'rt',
@@ -126,7 +132,8 @@ def build_clean_record(classified, addresses):
         },
 
         'property': {
-            'addresses': addresses.get('property', {}).get('addresses', []),
+            'addresses': prop_addresses,
+            'address_groups': address_groups,
             'city': addresses.get('property', {}).get('city', ''),
             'region': addresses.get('property', {}).get('region', ''),
             'postal': addresses.get('property', {}).get('postal_from_export', ''),
