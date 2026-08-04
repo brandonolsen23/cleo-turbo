@@ -22,6 +22,18 @@ Sequencing follows the attribution playbook that worked: spec → additive build
 
 ## Phase 2 — RT parser fixes (Clean; touches group identity — highest hidden risk)
 
+**⚠ TWO GATES ADDED (Brandon, 2026-08-04) — no reprocess until both pass:**
+- **Gate A — RT HTML coverage audit.** Verify the clean record captures every section the RT
+  detail HTML exposes (capture-every-field). All parser gaps found get fixed in THIS phase so
+  the 126k-record reprocess runs ONCE. Known gaps going in: continuation-line joins ("(" and
+  "&" patterns), description-block figures (per-property sf/acreage/tenants), charge detail
+  fields (principal/rate/registered/due), address-group rule.
+- **Gate B — Unified-group contract ratified.** The GRP-id migration lands directly into ONE
+  unified group process (legacy GRP_ + AGRP_ both deprecated), not into the current dual
+  system — id churn is paid once. Contract extends docs/attribution-contract.md: compiler
+  emits raw entity facts; the identity layer owns THE groups (single id space); ledgers
+  attribute against them; staleness (rulebook G1) resolved structurally.
+
 1. Party parser joins parenthetical/continuation lines: "Canadian Property Holdings (Winston Churchill One) Inc" survives as one name.
 2. Description-block parser: per-property name lines, sf, acreage, tenant count, leased % → structured allocation facts (basis: 'rt_description').
 3. Address-group rule: a name-line groups the street-address lines that follow it (RT79077's two centres) → grouping stored as fact.
