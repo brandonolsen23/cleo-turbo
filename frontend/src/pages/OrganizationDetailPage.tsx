@@ -8,8 +8,8 @@ import { formatCurrency, formatDate } from "../lib/utils";
 
 function VerdictBadge({ m }: { m: OrgMembership }) {
   if (m.verdict === "confirmed") return <Badge color="jade" variant="soft">confirmed</Badge>;
-  if (m.verdict === "struck") return <Badge color="red" variant="soft">struck</Badge>;
-  return <Badge color="blue" variant="soft">proposed</Badge>;
+  if (m.verdict === "struck") return <Badge color="red" variant="soft">detached</Badge>;
+  return <Badge color="blue" variant="soft">to review</Badge>;
 }
 
 function MemberRow({ m, onVerdict }: { m: OrgMembership; onVerdict: (m: OrgMembership, v: "confirmed" | "struck" | null) => void }) {
@@ -46,7 +46,7 @@ function MemberRow({ m, onVerdict }: { m: OrgMembership; onVerdict: (m: OrgMembe
           )}
           {m.verdict !== "struck" && (
             <Button size="1" variant="soft" color="red" onClick={() => onVerdict(m, "struck")}>
-              <X size={13} /> Strike
+              <X size={13} /> Detach
             </Button>
           )}
           {m.verdict && (
@@ -62,7 +62,7 @@ function MemberRow({ m, onVerdict }: { m: OrgMembership; onVerdict: (m: OrgMembe
             <Text as="p" size="2" className="mb-2">{m.explanation}</Text>
           )}
           {m.struck_reason && (
-            <Text as="p" size="2" color="red" className="mb-2">Struck: {m.struck_reason}</Text>
+            <Text as="p" size="2" color="red" className="mb-2">Detached: {m.struck_reason}</Text>
           )}
           <table className="w-full text-[12px]">
             <tbody>
@@ -102,7 +102,7 @@ export default function OrganizationDetailPage() {
   const onVerdict = async (m: OrgMembership, verdict: "confirmed" | "struck" | null) => {
     let reason: string | undefined;
     if (verdict === "struck") {
-      reason = window.prompt(`Strike "${m.entity_name}" — reason (stored as the negative ruling):`) || undefined;
+      reason = window.prompt(`Detach "${m.entity_name}" — why doesn't it belong? (kept on record so it never gets re-suggested)`) || undefined;
       if (reason === undefined) return; // cancelled
     }
     await postApi(`/organizations/${org!.org_id}/memberships/${m.id}/verdict`, { verdict, reason });
@@ -129,10 +129,10 @@ export default function OrganizationDetailPage() {
 
       <div className="mt-4 grid grid-cols-4 gap-4">
         {[
-          ["Members", `${org.member_count}`, `${org.confirmed_count} confirmed · ${org.struck_count} struck · ${openCount} open`],
-          ["Transactions", org.transaction_count.toLocaleString(), "via entity registry join"],
-          ["Gross Value", formatCurrency(org.gross_value), "AUM basis — JV counted whole"],
-          ["JV Members", `${org.jv_member_count}`, "dual-membership, badged"],
+          ["Entities", `${org.member_count}`, `${org.confirmed_count} confirmed · ${org.struck_count} detached · ${openCount} to review`],
+          ["Transactions", org.transaction_count.toLocaleString(), "every deal their entities appear on"],
+          ["Deal Volume", formatCurrency(org.gross_value), "all-time transaction total (not current AUM)"],
+          ["JV Entities", `${org.jv_member_count}`, "shared with a partner group — counted whole"],
         ].map(([label, value, sub]) => (
           <div key={label} className="rounded-[var(--card-radius)] border border-[var(--gray-6)] p-5">
             <Text size="1" style={{ color: "var(--gray-9)" }}>{label}</Text>
@@ -144,7 +144,7 @@ export default function OrganizationDetailPage() {
 
       <Tabs.Root defaultValue="members" className="mt-5">
         <Tabs.List>
-          <Tabs.Trigger value="members">Members ({org.member_count})</Tabs.Trigger>
+          <Tabs.Trigger value="members">Entities ({org.member_count})</Tabs.Trigger>
           <Tabs.Trigger value="transactions">Transactions ({org.transaction_count})</Tabs.Trigger>
           <Tabs.Trigger value="spine">Spine & Inputs</Tabs.Trigger>
           <Tabs.Trigger value="flags">Flags ({org.flags?.length ?? 0}) & Exclusions ({org.exclusions?.length ?? 0})</Tabs.Trigger>

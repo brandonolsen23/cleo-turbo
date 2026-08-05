@@ -24,8 +24,9 @@ export default function OrganizationsPage() {
         <Heading size="6">Organizations</Heading>
       </div>
       <Text size="2" style={{ color: "var(--gray-9)" }}>
-        Stored ownership rulings from Gate B calibration runs. Memberships are
-        Brandon-ruled; rollups are computed live from the entity registry.
+        Each organization is a group of entities (holding companies, trade
+        names, c/o names) you've confirmed belong together. Numbers are
+        computed live from those entities' transactions.
       </Text>
 
       {error && (
@@ -38,7 +39,7 @@ export default function OrganizationsPage() {
         <table className="w-full text-[13px]">
           <thead className="bg-[var(--gray-2)]">
             <tr>
-              {["Organization", "Status", "Members", "JV", "Transactions", "Gross Value", "Ruled"].map((h) => (
+              {["Organization", "Status", "Entities", "JV", "Transactions", "Deal Volume", "Reviewed"].map((h) => (
                 <th key={h} className="px-4 py-2 text-left text-[12px] font-medium" style={{ color: "var(--gray-9)" }}>
                   {h}
                 </th>
