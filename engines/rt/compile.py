@@ -34,6 +34,7 @@ sys.path.insert(0, PROJECT_ROOT)
 from engines.shared.io import safe_write_json
 from engines.rt.building_size import parse_building_size
 from engines.rt.address_normalizer.group import group_addresses
+from engines.rt.legal_parser import parse_legal_description, build_keys
 
 
 # Paths relative to this script (engines/rt/)
@@ -116,6 +117,34 @@ def build_clean_record(classified, addresses):
     prop_addresses = addresses.get('property', {}).get('addresses', [])
     address_groups = group_addresses(prop_addresses)
 
+    # Legal descriptions (2026-08-05). RT states them as free text; the land
+    # registry identifies a parcel by plan + part/lot/block, so parsing them
+    # yields a third join path alongside ARN and PIN — and the only one
+    # available when both are missing (RT79077: no ARN, one PIN, 43 parts).
+    #
+    # They arrive in TWO places and are parsed with the SAME parser so the two
+    # cannot drift:
+    #   1. site.legal_description  (from detail.site_lines)
+    #   2. header address lines typed legal_description / lot_continuation
+    legal = parse_legal_description(site.get('legal_description', ''))
+
+    legal_ids = list(legal['identifiers'])
+    legal_instruments = list(legal['instruments'])
+    for addr in prop_addresses:
+        if addr.get('type') not in ('legal_description', 'lot_continuation'):
+            continue
+        sub = parse_legal_description(addr.get('original', ''))
+        # Attach to the address line itself, so the entity survives per-address.
+        addr['legal_identifiers'] = sub['identifiers']
+        addr['legal_keys'] = sub['keys']
+        legal_ids.extend(sub['identifiers'])
+        legal_instruments.extend(sub['instruments'])
+
+    legal_keys = build_keys(legal_ids)
+    legal_status = legal['status']
+    if legal_status != 'parsed' and legal_keys:
+        legal_status = 'parsed'
+
     return {
         'source_id': classified['rt_id'],
         'source': 'rt',
@@ -170,6 +199,14 @@ def build_clean_record(classified, addresses):
             'building_size_unit': bldg_unit,
             'building_size_unparseable': bldg_unparseable,
             'legal_description': site.get('legal_description', ''),
+            'legal_identifiers': legal_ids,
+            'legal_keys': legal_keys,
+            'legal_instruments': sorted(set(legal_instruments)),
+            'legal_parse_status': legal_status,
+            'legal_part_count': sum(
+                len(e['parts']) + len(e['lots']) + len(e['blocks']) + len(e['units'])
+                for e in legal_ids if not e['is_exception']
+            ),
             'location': site.get('location', ''),
             'surface_rights_only': site.get('surface_rights_only', False),
         },

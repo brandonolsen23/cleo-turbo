@@ -245,6 +245,14 @@ def process_file(filepath):
     pin = normalize_pin(pin_raw)
     arn = normalize_arn(arn_raw)
 
+    # RT marks "more PINs exist" with a trailing '+' ("PIN: 13513-0019 +").
+    # classifier/site.py captures that as site.pin_multiple, but normalize_pin
+    # only sees the stripped value and reports multiple=False. Carry the
+    # classifier's finding through: has_more means the source told us this is a
+    # multi-parcel conveyance and we only have the first PIN. 12.4% of records.
+    pin['has_more'] = bool(site.get('pin_multiple')) or bool(
+        '+' in str(pin_raw or ''))
+
     output = {
         'rt_id': rt_id,
         'property': {
