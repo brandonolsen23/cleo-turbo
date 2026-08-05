@@ -361,5 +361,10 @@ def build_keys(entries):
         for n in e['units']:
             add(f'{base}:L{e["level"]}U{n}' if e['level'] else f'{base}:U{n}')
         if not (e['parts'] or e['lots'] or e['blocks'] or e['units']):
-            add(base)
+            # A bare plan number is globally unique in Ontario, so it stands
+            # alone as an identity. A bare concession is NOT — "Conc 1" exists
+            # in every township in the province and would join hundreds of
+            # unrelated records. Emit it only when qualified by a lot.
+            if e['plan']:
+                add(base)
     return keys

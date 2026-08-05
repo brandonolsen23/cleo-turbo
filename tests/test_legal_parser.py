@@ -240,3 +240,15 @@ def test_build_keys_skips_exceptions():
          "units": [], "level": None, "is_exception": True},
     ]
     assert build_keys(entries) == ["A-1:PT1"]
+
+
+def test_bare_concession_emits_no_key():
+    """'Conc 1' alone exists in every Ontario township — joining on it would
+    link hundreds of unrelated records. Only emit when qualified by a lot."""
+    r = parse_legal_description("Conc 1")
+    assert r["keys"] == []
+
+
+def test_concession_with_lot_still_emits():
+    r = parse_legal_description("Conc 1, Part Lot 101")
+    assert r["keys"] == ["CONC1:LOT101"]
