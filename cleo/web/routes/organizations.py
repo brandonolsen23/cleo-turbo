@@ -98,19 +98,76 @@ def organization_detail(org_id: str, db=Depends(get_db), user=Depends(get_curren
         members.append(m)
     org["members"] = members
 
+    # Transactions: ONE row per deal (RT184886 with two DH entities on it is
+    # still one transaction); entities collapsed into a list, side = the
+    # owner-side role the group played.
     org["transactions"] = [dict(r) for r in db.execute(
-        """SELECT DISTINCT t.source_id, t.sale_date, t.sale_price,
-                  t.display_address, t.city, t.property_id, ea.role,
-                  ea.raw_name AS via_entity, ea.side
+        """SELECT t.source_id, t.sale_date, t.sale_price,
+                  t.display_address, t.city, t.property_id,
+                  GROUP_CONCAT(DISTINCT ea.raw_name) AS via_entities,
+                  MIN(ea.side) AS side
            FROM org_memberships m
            JOIN entity_appearances ea ON ea.fingerprint = m.ent_fingerprint
            JOIN transactions t ON t.source_id = ea.source_id
            WHERE m.org_id = ? AND ea.role = 'owner_side'
              AND (m.verdict IS NULL OR m.verdict != 'struck')
+           GROUP BY t.source_id
            ORDER BY t.sale_date DESC""",
         (org_id,),
     )]
+
+    # Buy / sell split (distinct deals per side the group's entities were on)
+    org["activity"] = {
+        r["side"] + "s": {"count": r["n"], "volume": r["vol"] or 0}
+        for r in db.execute(
+            """SELECT ea.side, COUNT(DISTINCT t.source_id) AS n,
+                      SUM(t.sale_price) AS vol
+               FROM (SELECT DISTINCT ea.source_id, ea.side
+                     FROM org_memberships m
+                     JOIN entity_appearances ea ON ea.fingerprint = m.ent_fingerprint
+                     WHERE m.org_id = ? AND ea.role = 'owner_side'
+                       AND (m.verdict IS NULL OR m.verdict != 'struck')) ea
+               JOIN transactions t ON t.source_id = ea.source_id
+               GROUP BY ea.side""",
+            (org_id,),
+        )
+    }
+
+    # Current portfolio: properties whose MOST RECENT transaction has a
+    # (non-detached) group entity on the buy side — i.e. they bought it and
+    # nothing later shows it leaving. Value = what they paid (acquisition
+    # price), labeled as such; assessed/current value comes with GW joins.
+    holdings = [dict(r) for r in db.execute(
+        """SELECT p.id AS property_id, p.display_address, p.city,
+                  p.asset_class, p.most_recent_sale_date AS acquired_date,
+                  p.most_recent_sale_price AS acquired_price,
+                  p.building_size_value, p.building_size_unit,
+                  GROUP_CONCAT(DISTINCT ea.raw_name) AS held_via
+           FROM properties p
+           JOIN entity_appearances ea ON ea.source_id = p.most_recent_source_id
+                AND ea.side = 'buyer' AND ea.role = 'owner_side'
+           JOIN org_memberships m ON m.ent_fingerprint = ea.fingerprint
+           WHERE m.org_id = ?
+             AND (m.verdict IS NULL OR m.verdict != 'struck')
+           GROUP BY p.id
+           ORDER BY p.most_recent_sale_price DESC""",
+        (org_id,),
+    )]
+    org["portfolio"] = {
+        "properties": holdings,
+        "count": len(holdings),
+        "acquisition_value": sum(h["acquired_price"] or 0 for h in holdings),
+        "asset_mix": _asset_mix(holdings),
+    }
     return org
+
+
+def _asset_mix(holdings):
+    mix = {}
+    for h in holdings:
+        k = h["asset_class"] or "unclassified"
+        mix[k] = mix.get(k, 0) + 1
+    return dict(sorted(mix.items(), key=lambda kv: -kv[1]))
 
 
 @router.post("/{org_id}/memberships/{membership_id}/verdict")

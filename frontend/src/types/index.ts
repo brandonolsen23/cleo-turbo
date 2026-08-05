@@ -2944,9 +2944,32 @@ export interface OrgTransaction {
   display_address: string | null;
   city: string | null;
   property_id: string | null;
-  role: string;
-  via_entity: string;
+  via_entities: string;
   side: string;
+}
+
+export interface OrgHolding {
+  property_id: string;
+  display_address: string | null;
+  city: string | null;
+  asset_class: string | null;
+  acquired_date: string | null;
+  acquired_price: number | null;
+  building_size_value: number | null;
+  building_size_unit: string | null;
+  held_via: string;
+}
+
+export interface OrgActivity {
+  buyers?: { count: number; volume: number };
+  sellers?: { count: number; volume: number };
+}
+
+export interface OrgPortfolio {
+  properties: OrgHolding[];
+  count: number;
+  acquisition_value: number;
+  asset_mix: Record<string, number>;
 }
 
 export interface OrgDetail extends OrgSummary {
@@ -2962,4 +2985,6 @@ export interface OrgDetail extends OrgSummary {
   inputs: Record<string, { corpus_sides_nonempty: number | null; dh_hits?: number | null; hits?: number | null; note: string }> | null;
   members: OrgMembership[];
   transactions: OrgTransaction[];
+  activity: OrgActivity;
+  portfolio: OrgPortfolio;
 }

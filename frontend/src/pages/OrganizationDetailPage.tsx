@@ -127,12 +127,13 @@ export default function OrganizationDetailPage() {
         <Text size="2" style={{ color: "var(--gray-9)" }}>Seed: {org.seed}</Text>
       )}
 
-      <div className="mt-4 grid grid-cols-4 gap-4">
+      <div className="mt-4 grid grid-cols-5 gap-4">
         {[
-          ["Entities", `${org.member_count}`, `${org.confirmed_count} confirmed · ${org.struck_count} detached · ${openCount} to review`],
-          ["Transactions", org.transaction_count.toLocaleString(), "every deal their entities appear on"],
-          ["Deal Volume", formatCurrency(org.gross_value), "all-time transaction total (not current AUM)"],
-          ["JV Entities", `${org.jv_member_count}`, "shared with a partner group — counted whole"],
+          ["Portfolio", `${org.portfolio.count}`, `properties held · ${Object.entries(org.portfolio.asset_mix).map(([k, v]) => `${v} ${k}`).join(" · ") || "—"}`],
+          ["Portfolio Value", formatCurrency(org.portfolio.acquisition_value), "at acquisition (GW/current value later)"],
+          ["Buys", `${org.activity.buyers?.count ?? 0}`, formatCurrency(org.activity.buyers?.volume ?? 0) + " total buy volume"],
+          ["Sells", `${org.activity.sellers?.count ?? 0}`, formatCurrency(org.activity.sellers?.volume ?? 0) + " total sell volume"],
+          ["Transactions", org.transaction_count.toLocaleString(), `${formatCurrency(org.gross_value)} all-time deal volume`],
         ].map(([label, value, sub]) => (
           <div key={label} className="rounded-[var(--card-radius)] border border-[var(--gray-6)] p-5">
             <Text size="1" style={{ color: "var(--gray-9)" }}>{label}</Text>
@@ -142,13 +143,53 @@ export default function OrganizationDetailPage() {
         ))}
       </div>
 
-      <Tabs.Root defaultValue="members" className="mt-5">
+      <Tabs.Root defaultValue="portfolio" className="mt-5">
         <Tabs.List>
-          <Tabs.Trigger value="members">Entities ({org.member_count})</Tabs.Trigger>
+          <Tabs.Trigger value="portfolio">Portfolio ({org.portfolio.count})</Tabs.Trigger>
           <Tabs.Trigger value="transactions">Transactions ({org.transaction_count})</Tabs.Trigger>
+          <Tabs.Trigger value="members">
+            Entities ({org.member_count}){openCount > 0 ? ` · ${openCount} to review` : ""}
+          </Tabs.Trigger>
           <Tabs.Trigger value="spine">Spine & Inputs</Tabs.Trigger>
           <Tabs.Trigger value="flags">Flags ({org.flags?.length ?? 0}) & Exclusions ({org.exclusions?.length ?? 0})</Tabs.Trigger>
         </Tabs.List>
+
+        <Tabs.Content value="portfolio">
+          <div className="mt-4 rounded-[var(--card-radius)] border border-[var(--gray-6)] overflow-hidden">
+            <table className="w-full text-[13px]">
+              <thead className="bg-[var(--gray-2)]">
+                <tr>
+                  {["Property", "City", "Asset Class", "Size", "Acquired", "Price Paid", "Held Via"].map((h) => (
+                    <th key={h} className="px-4 py-2 text-left text-[12px] font-medium" style={{ color: "var(--gray-9)" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {org.portfolio.properties.map((h) => (
+                  <tr
+                    key={h.property_id}
+                    className="cursor-pointer border-t border-[var(--gray-4)] hover:bg-[var(--gray-2)]"
+                    onClick={() => navigate(`/properties/${h.property_id}`)}
+                  >
+                    <td className="px-4 py-2">{h.display_address || "—"}</td>
+                    <td className="px-4 py-2">{h.city || "—"}</td>
+                    <td className="px-4 py-2">
+                      {h.asset_class ? <Badge variant="soft" color="gray">{h.asset_class}</Badge> : "—"}
+                    </td>
+                    <td className="px-4 py-2">
+                      {h.building_size_value
+                        ? `${h.building_size_value.toLocaleString()} ${h.building_size_unit || ""}`
+                        : "—"}
+                    </td>
+                    <td className="px-4 py-2">{h.acquired_date ? formatDate(h.acquired_date) : "—"}</td>
+                    <td className="px-4 py-2">{h.acquired_price ? formatCurrency(h.acquired_price) : "—"}</td>
+                    <td className="px-4 py-2" style={{ color: "var(--gray-11)" }}>{h.held_via}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Tabs.Content>
 
         <Tabs.Content value="members">
           <div className="mt-4 rounded-[var(--card-radius)] border border-[var(--gray-6)] overflow-hidden">
@@ -163,15 +204,15 @@ export default function OrganizationDetailPage() {
             <table className="w-full text-[13px]">
               <thead className="bg-[var(--gray-2)]">
                 <tr>
-                  {["RT ID", "Date", "Price", "Property", "City", "Via Entity", "Side"].map((h) => (
+                  {["RT ID", "Date", "Price", "Property", "City", "Entities On Deal", "Side"].map((h) => (
                     <th key={h} className="px-4 py-2 text-left text-[12px] font-medium" style={{ color: "var(--gray-9)" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {org.transactions.map((t, i) => (
+                {org.transactions.map((t) => (
                   <tr
-                    key={`${t.source_id}-${i}`}
+                    key={t.source_id}
                     className="cursor-pointer border-t border-[var(--gray-4)] hover:bg-[var(--gray-2)]"
                     onClick={() => t.property_id && navigate(`/properties/${t.property_id}`)}
                   >
@@ -180,9 +221,11 @@ export default function OrganizationDetailPage() {
                     <td className="px-4 py-2">{t.sale_price ? formatCurrency(t.sale_price) : "—"}</td>
                     <td className="px-4 py-2">{t.display_address || "—"}</td>
                     <td className="px-4 py-2">{t.city || "—"}</td>
-                    <td className="px-4 py-2" style={{ color: "var(--gray-11)" }}>{t.via_entity}</td>
+                    <td className="px-4 py-2" style={{ color: "var(--gray-11)" }}>{t.via_entities.split(",").join(", ")}</td>
                     <td className="px-4 py-2">
-                      <Badge variant="soft" color={t.side === "buyer" ? "jade" : "orange"}>{t.side}</Badge>
+                      <Badge variant="soft" color={t.side === "buyer" ? "jade" : "orange"}>
+                        {t.side === "buyer" ? "bought" : "sold"}
+                      </Badge>
                     </td>
                   </tr>
                 ))}
