@@ -140,6 +140,15 @@ attributes to RioCan. Known residual risk: a nominee managed-for-a-third-owner o
 misattributes; the remedy is a strike ruling when GW or a call reveals the real owner —
 strikes are stored and never recomputed away.
 
+## 3d. Review model — innocent until proven guilty (Brandon, 2026-08-04)
+
+No bulk entity review. `verdict: null` = TRUSTED-proposed; the AI run's memo is the
+standing evidence. Verdicts get written where prospecting happens: the property page
+(detach this property's entity from the org / attach to the right one), the org page
+for spot checks. Confirm is optional and opportunistic; detach is the working gesture.
+The entities tab is an audit trail, not a to-do list. Bulk-confirm queues must never
+be built.
+
 ## 4. Substrate (the ~200 dumb lines)
 
 - `entities(ent_id, canonical_name, fingerprint)` + `entity_aliases` + `entity_appearances`
