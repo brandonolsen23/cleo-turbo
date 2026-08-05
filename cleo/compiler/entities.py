@@ -1,0 +1,186 @@
+"""Entity registry pass (Gate B).
+
+Builds the DERIVED entity registry — `entities` + `entity_appearances` —
+from the compiled DB. One entity row per distinct registered name seen in
+any identity bucket; one appearance row per sighting.
+
+Sources (per the organization contract §1):
+  transaction_parties.party_name  (contact_id IS NULL → org-side rows) role=owner_side
+  transactions.{seller,buyer}_trade_name                               role=trade_name
+  transactions.{seller,buyer}_care_of                                  role=care_of
+  transactions.{seller,buyer}_companies_json                           role=company
+  transactions.{seller,buyer}_law_firms_json   (NON-identity, tagged)  role=law_firm
+  gw_assessments.owner_name                                            role=gw_owner
+
+ENT_ ids are stable across compiles via the id_mappings SYSTEM table
+(entity_type='entity', anchor_key=fingerprint), the same pattern PRO_/CON_/
+GRP_ use. Counter lives in app_meta ('next_ent_id').
+
+The fingerprint function here MUST stay in sync with the calibration run
+files in clean-data/organizations/ (organization-contract §3b): UPPERCASE,
+strip punctuation except & ( ) - and whitespace, collapse spaces. Legal
+suffixes are KEPT — "X Holdings Inc" and "X Holdings (II) Inc" are distinct
+registered entities.
+
+Callable standalone (no full compile needed):
+    .venv/bin/python -m cleo.compiler.entities
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+from collections import Counter, defaultdict
+
+_FP_STRIP = re.compile(r"[^\w\s&()-]")
+
+
+def entity_fingerprint(name: str) -> str:
+    """Canonical entity fingerprint. Keep in sync with calibration files."""
+    if not name:
+        return ""
+    return " ".join(_FP_STRIP.sub("", name.upper()).split()).strip()
+
+
+def _parse_json_array(raw):
+    if not raw:
+        return []
+    try:
+        val = json.loads(raw)
+        return [str(x) for x in val if x] if isinstance(val, list) else []
+    except (json.JSONDecodeError, TypeError):
+        return []
+
+
+def run_entities_pass(conn: sqlite3.Connection) -> dict:
+    """Rebuild entities + entity_appearances. Idempotent."""
+    print("Entities pass: building the entity registry...")
+    conn.executescript(
+        "DELETE FROM entity_appearances; DELETE FROM entities;"
+    )
+
+    appearances = []  # (fingerprint, source_id, side, role, raw_name, sale_date)
+
+    # sale_date lookup for first/last_seen
+    dates = dict(conn.execute("SELECT source_id, sale_date FROM transactions"))
+
+    # 1. Owner-side party names (org rows: contact_id IS NULL)
+    for sid, side, name in conn.execute(
+        """SELECT source_id, side, party_name FROM transaction_parties
+           WHERE party_name IS NOT NULL AND party_name != ''
+             AND contact_id IS NULL"""
+    ):
+        fp = entity_fingerprint(name)
+        if fp:
+            appearances.append((fp, sid, side, "owner_side", name, dates.get(sid)))
+
+    # 2-5. Side-level buckets on transactions
+    for row in conn.execute(
+        """SELECT source_id, sale_date,
+                  seller_trade_name, buyer_trade_name,
+                  seller_care_of, buyer_care_of,
+                  seller_companies_json, buyer_companies_json,
+                  seller_law_firms_json, buyer_law_firms_json
+           FROM transactions"""
+    ):
+        (sid, sdate, s_tr, b_tr, s_co, b_co, s_cos, b_cos, s_lf, b_lf) = row
+        for side, tr, co, cos, lf in (
+            ("seller", s_tr, s_co, s_cos, s_lf),
+            ("buyer", b_tr, b_co, b_cos, b_lf),
+        ):
+            if tr:
+                fp = entity_fingerprint(tr)
+                if fp:
+                    appearances.append((fp, sid, side, "trade_name", tr, sdate))
+            if co:
+                fp = entity_fingerprint(co)
+                if fp:
+                    appearances.append((fp, sid, side, "care_of", co, sdate))
+            for c in _parse_json_array(cos):
+                fp = entity_fingerprint(c)
+                if fp:
+                    appearances.append((fp, sid, side, "company", c, sdate))
+            for f_ in _parse_json_array(lf):
+                fp = entity_fingerprint(f_)
+                if fp:
+                    appearances.append((fp, sid, side, "law_firm", f_, sdate))
+
+    # 6. GW owners
+    for gw_id, owner in conn.execute(
+        "SELECT gw_id, owner_name FROM gw_assessments WHERE owner_name IS NOT NULL AND owner_name != ''"
+    ):
+        fp = entity_fingerprint(owner)
+        if fp:
+            appearances.append((fp, gw_id, None, "gw_owner", owner, None))
+
+    conn.executemany(
+        """INSERT INTO entity_appearances
+           (fingerprint, source_id, side, role, raw_name, sale_date)
+           VALUES (?,?,?,?,?,?)""",
+        appearances,
+    )
+
+    # Aggregate into entities, with stable ENT_ ids via id_mappings
+    agg = defaultdict(lambda: {"names": Counter(), "roles": set(),
+                                "n": 0, "dates": []})
+    for fp, sid, side, role, raw, sdate in appearances:
+        a = agg[fp]
+        a["names"][raw] += 1
+        a["roles"].add(role)
+        a["n"] += 1
+        if sdate:
+            a["dates"].append(sdate)
+
+    existing = dict(conn.execute(
+        "SELECT anchor_key, entity_id FROM id_mappings WHERE entity_type='entity'"
+    ))
+    row = conn.execute(
+        "SELECT value FROM app_meta WHERE key='next_ent_id'").fetchone()
+    counter = int(row[0]) if row else 1
+
+    ent_rows, new_maps = [], []
+    for fp, a in agg.items():
+        ent_id = existing.get(fp)
+        if not ent_id:
+            ent_id = f"ENT_{counter:05d}"
+            counter += 1
+            new_maps.append(("entity", fp, ent_id))
+        ent_rows.append((
+            ent_id, fp, a["names"].most_common(1)[0][0], a["n"],
+            ",".join(sorted(a["roles"])),
+            min(a["dates"]) if a["dates"] else None,
+            max(a["dates"]) if a["dates"] else None,
+        ))
+
+    conn.executemany(
+        """INSERT INTO entities
+           (ent_id, fingerprint, canonical_name, n_appearances, roles,
+            first_seen, last_seen) VALUES (?,?,?,?,?,?,?)""",
+        ent_rows,
+    )
+    if new_maps:
+        conn.executemany(
+            "INSERT OR IGNORE INTO id_mappings (entity_type, anchor_key, entity_id) VALUES (?,?,?)",
+            new_maps,
+        )
+    conn.execute(
+        "INSERT OR REPLACE INTO app_meta (key, value, updated_at) VALUES ('next_ent_id', ?, datetime('now'))",
+        (str(counter),),
+    )
+    conn.commit()
+    stats = {"entities": len(ent_rows), "appearances": len(appearances),
+             "new_ids": len(new_maps)}
+    print(f"  entities: {stats['entities']:,} | appearances: "
+          f"{stats['appearances']:,} | new ENT_ ids: {stats['new_ids']:,}")
+    return stats
+
+
+if __name__ == "__main__":
+    import os
+    db = os.path.join(os.path.dirname(__file__), "..", "..", "data", "cleo.db")
+    conn = sqlite3.connect(db)
+    try:
+        run_entities_pass(conn)
+    finally:
+        conn.close()

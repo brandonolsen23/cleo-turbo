@@ -10,6 +10,7 @@ const NAV_GROUPS = [
       { path: "/transactions", label: "Transactions", icon: Table },
       { path: "/contacts", label: "Contacts", icon: Users },
       { path: "/groups", label: "Groups", icon: UsersThree },
+      { path: "/organizations", label: "Organizations", icon: TreeStructure },
       { path: "/map", label: "Map", icon: MapTrifold },
     ],
   },

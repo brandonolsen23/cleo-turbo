@@ -1508,6 +1508,14 @@ def run_compiler(conn):
     from cleo.atoms.fingerprint import run_fingerprint_pass
     run_fingerprint_pass(conn)
 
+    # ================================================================
+    # Entity registry (Gate B) — entities + entity_appearances.
+    # org_memberships (CRM) join onto entities.fingerprint; the compiler
+    # only ever LOOKS UP org rulings, never computes them.
+    # ================================================================
+    from cleo.compiler.entities import run_entities_pass
+    run_entities_pass(conn)
+
     elapsed = time.time() - start
     print()
     print(f'Compiler done in {elapsed:.1f}s')

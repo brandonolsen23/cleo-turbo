@@ -28,6 +28,8 @@ import TransactionDetailPage from "./pages/TransactionDetailPage";
 import ContactsPage from "./pages/ContactsPage";
 import ContactDetailPage from "./pages/ContactDetailPage";
 import GroupsPage from "./pages/GroupsPage";
+import OrganizationsPage from "./pages/OrganizationsPage";
+import OrganizationDetailPage from "./pages/OrganizationDetailPage";
 import GroupDetailPage from "./pages/GroupDetailPage";
 import DealsPage from "./pages/DealsPage";
 import DealDetailPage from "./pages/DealDetailPage";
@@ -140,6 +142,8 @@ export default function App() {
                   <Route path="/transactions/:sourceId" element={<TransactionDetailPage />} />
                   <Route path="/contacts" element={<ContactsPage />} />
                   <Route path="/contacts/:id" element={<ContactDetailPage />} />
+                  <Route path="/organizations" element={<OrganizationsPage />} />
+                  <Route path="/organizations/:id" element={<OrganizationDetailPage />} />
                   <Route path="/groups" element={<GroupsPage />} />
                   <Route path="/groups/compare" element={<GroupComparePage />} />
                   <Route path="/groups/:id" element={<GroupDetailPage />} />

@@ -55,6 +55,7 @@ from .routes.address_labels import router as address_labels_router
 from .routes.test_lab import router as test_lab_router
 from .routes.portfolio import router as portfolio_router
 from .routes.rates import router as rates_router
+from .routes.organizations import router as organizations_router
 
 
 def create_app():
@@ -124,6 +125,7 @@ def create_app():
     app.include_router(test_lab_router, prefix="/api/test-lab", tags=["test-lab"])
     app.include_router(portfolio_router, prefix="/api/portfolio", tags=["portfolio"])
     app.include_router(rates_router, prefix="/api/rates", tags=["rates"])
+    app.include_router(organizations_router, prefix="/api/organizations", tags=["organizations"])
 
     # Serve React SPA if built
     static_dir = os.path.join(os.path.dirname(__file__), '..', '..', 'frontend', 'dist')

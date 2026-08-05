@@ -2882,3 +2882,84 @@ export interface GocRates {
   last_boc: string | null;
   next_boc: string | null;
 }
+
+
+// --- Organizations (Gate B substrate) ---
+export interface OrgEvidence {
+  source_id: string;
+  kind: string;
+  value: string;
+  corpus_count: number | null;
+}
+
+export interface OrgMembership {
+  id: number;
+  org_id: string;
+  ent_fingerprint: string;
+  entity_name: string;
+  role: string | null;
+  class: string | null;
+  membership_kind: "sole" | "jv";
+  jv_partner: string | null;
+  evidence: OrgEvidence[];
+  explanation: string | null;
+  verdict: "confirmed" | "struck" | null;
+  ruled_by: string | null;
+  ruled_at: string | null;
+  struck_reason: string | null;
+  ent_id: string | null;
+  canonical_name: string | null;
+  n_appearances: number | null;
+  first_seen: string | null;
+  last_seen: string | null;
+  registry_linked: boolean;
+}
+
+export interface OrgFlag {
+  candidate: string;
+  question: string;
+  would_decide: string;
+  resolution?: string;
+}
+
+export interface OrgSummary {
+  org_id: string;
+  org_slug: string;
+  display_name: string;
+  status: "proposed" | "confirmed" | "dark";
+  known_flag: number;
+  run_at: string | null;
+  member_count: number;
+  confirmed_count: number;
+  struck_count: number;
+  jv_member_count: number;
+  transaction_count: number;
+  gross_value: number;
+}
+
+export interface OrgTransaction {
+  source_id: string;
+  sale_date: string | null;
+  sale_price: number | null;
+  display_address: string | null;
+  city: string | null;
+  property_id: string | null;
+  role: string;
+  via_entity: string;
+  side: string;
+}
+
+export interface OrgDetail extends OrgSummary {
+  seed: string | null;
+  spine: {
+    addresses: string[];
+    contacts: string[];
+    phones: string[];
+    discriminativeness: Record<string, number | string>;
+  } | null;
+  flags: OrgFlag[] | null;
+  exclusions: { candidate: string; reason: string }[] | null;
+  inputs: Record<string, { corpus_sides_nonempty: number | null; dh_hits?: number | null; hits?: number | null; note: string }> | null;
+  members: OrgMembership[];
+  transactions: OrgTransaction[];
+}

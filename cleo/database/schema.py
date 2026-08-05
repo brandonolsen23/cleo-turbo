@@ -337,9 +337,36 @@ CREATE TABLE IF NOT EXISTS gw_assessments (
                                       -- source_file (geowarehouse-<ISO>.html)
     created_at      TEXT DEFAULT (datetime('now'))
 );
+
+-- ENTITY REGISTRY (Gate B, derived — rebuilt by the compiler entities pass).
+-- One row per distinct registered name seen in ANY identity bucket:
+-- party names, trade_names, care_of, companies, law_firms (non-identity,
+-- role-tagged), GW owners. ENT_ ids stable via id_mappings.
+CREATE TABLE IF NOT EXISTS entities (
+    ent_id          TEXT NOT NULL,          -- ENT_NNNNN, stable via id_mappings
+    fingerprint     TEXT PRIMARY KEY,       -- entity_fingerprint(canonical_name)
+    canonical_name  TEXT NOT NULL,          -- most frequent verbatim spelling
+    n_appearances   INTEGER NOT NULL DEFAULT 0,
+    roles           TEXT,                   -- comma list of roles seen
+    first_seen      TEXT,                   -- min sale_date
+    last_seen       TEXT                    -- max sale_date
+);
+
+CREATE TABLE IF NOT EXISTS entity_appearances (
+    fingerprint     TEXT NOT NULL,
+    source_id       TEXT NOT NULL,          -- RTxxxxx or GWxxxxx
+    side            TEXT,                   -- buyer | seller | NULL (gw_owner)
+    role            TEXT NOT NULL,          -- owner_side | trade_name | care_of
+                                            -- | company | law_firm | gw_owner
+    raw_name        TEXT NOT NULL,          -- verbatim as it appeared
+    sale_date       TEXT
+);
 """
 
 DERIVED_INDEXES = """
+CREATE INDEX IF NOT EXISTS idx_entities_ent_id ON entities(ent_id);
+CREATE INDEX IF NOT EXISTS idx_entity_appearances_fp ON entity_appearances(fingerprint);
+CREATE INDEX IF NOT EXISTS idx_entity_appearances_src ON entity_appearances(source_id);
 CREATE INDEX IF NOT EXISTS idx_properties_city ON properties(city);
 CREATE INDEX IF NOT EXISTS idx_properties_region ON properties(region);
 CREATE INDEX IF NOT EXISTS idx_properties_owner ON properties(current_owner_group_id);
@@ -1252,12 +1279,25 @@ CREATE INDEX IF NOT EXISTS idx_bond_yields_term_date
 """
 
 
+# ORG SUBSTRATE (Gate B) — CRM-class stored rulings. DDL lives in migration
+# 046; imported here so fresh databases get the tables too. NEVER in
+# drop_derived_tables().
+def _org_tables_ddl():
+    import importlib
+    return importlib.import_module(
+        "cleo.database.migrations.046_org_substrate").DDL
+
+
 def create_all_tables(conn):
     """Create all tables (safe to call repeatedly — uses IF NOT EXISTS)."""
     conn.executescript(DERIVED_TABLES)
     conn.executescript(DERIVED_INDEXES)
     conn.executescript(FTS_TABLES)
     conn.executescript(CRM_TABLES)
+    try:
+        conn.executescript(_org_tables_ddl())
+    except Exception:
+        pass  # migration module unavailable in some contexts; 046 covers live DBs
     conn.executescript(OWNERSHIP_INTEL_TABLES)
     conn.executescript(SYSTEM_TABLES)
     conn.executescript(MARKET_DATA_TABLES)
@@ -1267,6 +1307,8 @@ def create_all_tables(conn):
 def drop_derived_tables(conn):
     """Drop derived tables only. CRM and system tables are preserved."""
     conn.executescript("""
+        DROP TABLE IF EXISTS entity_appearances;
+        DROP TABLE IF EXISTS entities;
         DROP TABLE IF EXISTS party_atoms;
         DROP TABLE IF EXISTS party_fingerprints;
         DROP TABLE IF EXISTS brand_registry;
