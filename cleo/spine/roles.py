@@ -1,0 +1,122 @@
+"""
+Link roles and evidence tiers.
+
+`role` answers "what did the source assert about this identity". It is the
+column that keeps "sold this" and "mails from here" from collapsing into each
+other, which is the single most important correctness rule in the spine.
+
+Why it matters, measured on the RT corpus:
+
+    20,733 addresses are BOTH a mailing address on one transaction
+    AND the property that sold on another.
+
+The address string cannot tell you which is which. Only role can. And the
+consequence of getting it wrong is not subtle — mailing addresses cluster on
+office towers:
+
+    330 University Avenue   525 transactions
+    161 Bay Street          489
+    1700 Langstaff Road     474
+    40 King Street West     429
+
+278 addresses are shared by 50+ transactions. If mailing links were traversable
+as property links, 161 Bay Street would become a hub joining 489 unrelated
+deals, and everything reachable from one would look connected to all of them.
+"""
+
+# ------------------------------------------------------------------ roles
+
+# The land the transaction is about.
+PROPERTY_ADDRESS = "property_address"
+ADDRESS_VARIANT = "address_variant"
+
+# Identifiers stated on the source record.
+SITE_PIN = "site_pin"
+SITE_ARN = "site_arn"
+LEGAL_PART = "legal_part"
+
+# Parcel resolution outcomes.
+RESOLVED_PARCEL = "resolved_parcel"
+CANDIDATE_PARCEL = "candidate_parcel"
+
+# Where a party's mail goes. NOT the land.
+MAILING_ADDRESS_BUYER = "mailing_address_buyer"
+MAILING_ADDRESS_SELLER = "mailing_address_seller"
+
+# OSM point of interest position.
+POI_LOCATED_AT = "poi_located_at"
+
+# GW assertions.
+GW_PIN = "gw_pin"
+GW_PARCEL = "gw_parcel"
+GW_ADDRESS = "gw_address"
+
+
+ALL_ROLES = {
+    PROPERTY_ADDRESS, ADDRESS_VARIANT,
+    SITE_PIN, SITE_ARN, LEGAL_PART,
+    RESOLVED_PARCEL, CANDIDATE_PARCEL,
+    MAILING_ADDRESS_BUYER, MAILING_ADDRESS_SELLER,
+    POI_LOCATED_AT,
+    GW_PIN, GW_PARCEL, GW_ADDRESS,
+}
+
+# Roles that assert something about the LAND in the transaction.
+# Everything not in here is excluded from parcel traversal.
+LOCATION_ROLES = {
+    PROPERTY_ADDRESS, ADDRESS_VARIANT,
+    SITE_PIN, SITE_ARN, LEGAL_PART,
+    RESOLVED_PARCEL, CANDIDATE_PARCEL,
+    POI_LOCATED_AT,
+    GW_PIN, GW_PARCEL, GW_ADDRESS,
+}
+
+# Roles that assert where a PARTY receives mail. Never a path to a parcel.
+MAILING_ROLES = {MAILING_ADDRESS_BUYER, MAILING_ADDRESS_SELLER}
+
+assert not (LOCATION_ROLES & MAILING_ROLES), "a role cannot be both"
+assert LOCATION_ROLES | MAILING_ROLES == ALL_ROLES, "every role must be classified"
+
+
+# ---------------------------------------------------------------- methods
+
+M_RT_RAW = "rt_raw"                  # stated verbatim on the RT record
+M_GW_RAW = "gw_raw"                  # stated verbatim on the GW record
+M_OSM = "osm"                        # from OpenStreetMap
+M_VARIANT = "variant"                # range expansion of a stated address
+M_LEGAL_PLAN = "legal_plan"          # plan + part, survey-precise
+M_LEGAL_CONC = "legal_conc"          # concession + lot, rough historical grid
+M_GEOCODE_CACHED = "geocode_cached"  # from clean-data/geocodes/
+M_RESOLVER = "resolver"              # resolver's chosen parcel
+M_RESOLVER_CANDIDATE = "resolver_candidate"  # resolver saw it, did not choose it
+
+# Confidence per method. Legal tiering is the point here: a plan key is
+# survey-precise, a concession key is a rough historical grid that even when
+# city-scoped still averages 1.70 records per key against 1.34 for plan keys.
+CONFIDENCE = {
+    M_RT_RAW: 1.0,
+    M_GW_RAW: 1.0,
+    M_OSM: 0.9,
+    M_VARIANT: 0.8,
+    M_LEGAL_PLAN: 0.9,
+    M_LEGAL_CONC: 0.4,
+    M_GEOCODE_CACHED: 0.7,
+    M_RESOLVER: 0.95,
+    M_RESOLVER_CANDIDATE: 0.5,
+}
+
+# Methods too weak to establish parcel membership on their own. A concession
+# key is a lead; it needs corroboration from a plan key, PIN, ARN or geometry.
+WEAK_METHODS = {M_LEGAL_CONC, M_RESOLVER_CANDIDATE}
+
+
+def confidence_for(method):
+    return CONFIDENCE.get(method, 0.5)
+
+
+def is_weak(method):
+    return method in WEAK_METHODS
+
+
+def method_for_legal(key_class):
+    return M_LEGAL_CONC if key_class == "concession" else M_LEGAL_PLAN
