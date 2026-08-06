@@ -479,16 +479,32 @@ def build_gw(acc, limit=None):
         # parcel traversal.
         # Keyed on the entity fingerprint, so the location spine and the party
         # graph meet: this link joins straight to `entities.fingerprint`.
+        #
+        # EVERY rendering emits links, not just the canonical one. GW names the
+        # owners three times and they disagree — registry says "THE CORPORATION
+        # OF THE CITY OF KINGSTON", MPAC says "KINGSTON CITY". Both are things
+        # a source asserted. Linking only the canonical list buried 600 named
+        # parties and baked "which rendering do I believe" into the link layer,
+        # which is deliberation. The spine records assertions; deciding those
+        # two names are one company happens downstream, with all the evidence
+        # visible.
         owners = d.get("owners") or {}
-        for party in owners.get("parties") or []:
-            name = (party.get("name") or "").strip()
-            fp = entity_fingerprint(name)
-            if not fp:
-                continue
-            acc.link("gw", sid, "party", fp, R.GW_OWNER, R.M_GW_RAW,
-                     {"name": name, "kind": party.get("kind"),
-                      "source_field": owners.get("source"),
-                      "registry_mpac_agree": owners.get("registry_mpac_agree")})
+        canonical_source = owners.get("source")
+        seen_party = set()
+        for rendering in owners.get("renderings") or []:
+            field = rendering.get("source_field")
+            for party in rendering.get("parties") or []:
+                name = (party.get("name") or "").strip()
+                fp = entity_fingerprint(name)
+                if not fp or (fp, field) in seen_party:
+                    continue
+                seen_party.add((fp, field))
+                acc.link("gw", sid, "party", fp, R.GW_OWNER, R.M_GW_RAW,
+                         {"name": name, "kind": party.get("kind"),
+                          "source_field": field,
+                          "is_canonical": field == canonical_source,
+                          "truncated": rendering.get("truncated", False),
+                          "registry_mpac_agree": owners.get("registry_mpac_agree")})
 
         # Legal descriptions, parsed with the GW dialect.
         site = d.get("site") or {}

@@ -261,3 +261,30 @@ def test_mailing_address_table_not_shrunk(conn):
 def test_properties_table_not_shrunk(conn):
     n = conn.execute("SELECT COUNT(*) FROM properties").fetchone()[0]
     assert n >= _BASELINE["properties"]
+
+
+def test_owner_links_record_every_rendering_not_a_winner(conn):
+    """Sources assert; the spine does not adjudicate.
+
+    GW names the owners three times and they disagree — registry says
+    "THE CORPORATION OF THE CITY OF KINGSTON", MPAC says "KINGSTON CITY".
+    Linking only the canonical list buried 600 named parties and baked
+    "which rendering do I believe" into the link layer. Every rendering
+    gets a link; deciding they are one company happens downstream.
+    """
+    fields = {
+        r[0] for r in conn.execute(
+            "SELECT DISTINCT json_extract(evidence_json,'$.source_field') "
+            "FROM links WHERE role='gw_owner'")
+    }
+    assert {"gw_registry", "gw_mpac"} <= fields, f"only {fields} assert ownership"
+
+
+def test_owner_links_mark_which_rendering_is_canonical(conn):
+    """The canonical choice is recorded as evidence, not enforced by omission."""
+    n = conn.execute(
+        "SELECT COUNT(*) FROM links WHERE role='gw_owner' "
+        "AND json_extract(evidence_json,'$.is_canonical') = 1").fetchone()[0]
+    total = conn.execute(
+        "SELECT COUNT(*) FROM links WHERE role='gw_owner'").fetchone()[0]
+    assert 0 < n < total, "canonical flag should mark some links, not all or none"
