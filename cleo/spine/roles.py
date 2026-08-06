@@ -54,6 +54,9 @@ POI_LOCATED_AT = "poi_located_at"
 GW_PIN = "gw_pin"
 GW_PARCEL = "gw_parcel"
 GW_ADDRESS = "gw_address"
+# Who is on title. A party assertion, not a location one — it says nothing
+# about where the land is, so it must not be a path between parcels.
+GW_OWNER = "gw_owner"
 
 
 ALL_ROLES = {
@@ -62,8 +65,13 @@ ALL_ROLES = {
     RESOLVED_PARCEL, CANDIDATE_PARCEL,
     MAILING_ADDRESS_BUYER, MAILING_ADDRESS_SELLER, MAILING_ADDRESS_OWNER,
     POI_LOCATED_AT,
-    GW_PIN, GW_PARCEL, GW_ADDRESS,
+    GW_PIN, GW_PARCEL, GW_ADDRESS, GW_OWNER,
 }
+
+# Roles asserting WHO, not WHERE. Excluded from parcel traversal for the same
+# reason mailing addresses are: two properties sharing an owner are related,
+# but not by being the same land.
+PARTY_ROLES = {GW_OWNER}
 
 # Roles that assert something about the LAND in the transaction.
 # Everything not in here is excluded from parcel traversal.
@@ -80,7 +88,9 @@ MAILING_ROLES = {MAILING_ADDRESS_BUYER, MAILING_ADDRESS_SELLER,
                  MAILING_ADDRESS_OWNER}
 
 assert not (LOCATION_ROLES & MAILING_ROLES), "a role cannot be both"
-assert LOCATION_ROLES | MAILING_ROLES == ALL_ROLES, "every role must be classified"
+assert not (LOCATION_ROLES & PARTY_ROLES), "a role cannot be both"
+assert LOCATION_ROLES | MAILING_ROLES | PARTY_ROLES == ALL_ROLES, \
+    "every role must be classified"
 
 
 # ---------------------------------------------------------------- methods

@@ -45,6 +45,31 @@ def _parse_measure(raw):
         return None
 
 
+def _region_from_lro(lro):
+    """'Elgin (11)' -> 'Elgin'. Strips the office number, nothing more."""
+    if not lro:
+        return ''
+    return re.sub(r'\s*\(\d+\)\s*$', '', str(lro)).strip()
+
+
+def _identifier(api_format, raw_display=''):
+    """Wrap a PIN or ARN in the same object shape RT uses.
+
+    RT emits {original, display, api_format, multiple, has_more}; GW emitted a
+    bare string. One shape means no consumer has to branch on the source.
+    GW states one identifier per field, so `multiple` and `has_more` are False.
+    """
+    value = (api_format or '').strip()
+    display = (raw_display or '').strip() or value
+    return {
+        'original': display,
+        'display': display,
+        'api_format': value,
+        'multiple': False,
+        'has_more': False,
+    }
+
+
 def load_json(directory, fname):
     """Load a JSON file, return None if missing."""
     path = os.path.join(directory, fname)
@@ -194,6 +219,16 @@ def compile_record(parsed, normalized, parcel_link):
             'province': addr.get('province', 'ON'),
             'postal': addr.get('postal_code', ''),
             'municipality': (norm_assessments[0].get('municipality', '') if norm_assessments else ''),
+            # RT carries property.region; GW had none. Derived from the land
+            # registry office, with the source labelled — GW's LRO vocabulary
+            # ("Elgin (11)", "Toronto (80)") is NOT RT's region vocabulary
+            # ("Elgin County", "Metro Toronto"), and translating between them
+            # would be inventing a fact the source never stated.
+            'region': _region_from_lro(
+                (parsed.get('registry') or {}).get('land_registry_office', '')),
+            'region_source': ('gw_lro'
+                              if (parsed.get('registry') or {}).get('land_registry_office')
+                              else None),
             'geocode_string': addr.get('geocode_string'),
             'components': addr.get('components'),
             # Unified with RT (2026-08-06): same search_keys and range
@@ -237,8 +272,25 @@ def compile_record(parsed, normalized, parcel_link):
         # clauses and instrument references the assessment version drops.
         # Both are kept, parsed by their own dialect, and their keys merged.
         'site': {
-            'pin': normalized.get('pin_api', '') or parsed.get('pin', ''),
-            'arn': primary_arn or '',
+            # Same shape as RT (2026-08-06). These were bare strings in GW and
+            # objects in RT, so any consumer reading site.pin.api_format broke
+            # on GW and any consumer treating site.pin as a string broke on RT.
+            'pin': _identifier(normalized.get('pin_api', '') or parsed.get('pin', ''),
+                               raw_display=parsed.get('pin', '')),
+            'arn': _identifier(primary_arn or ''),
+            # Kept as plain strings for anything already reading them.
+            'pin_api_format': normalized.get('pin_api', '') or parsed.get('pin', ''),
+            'arn_api_format': primary_arn or '',
+
+            # Land area, unified with RT (2026-08-06). One field both sources
+            # populate; building size stays separate in building_size_*.
+            'land_area_sqft': lot_area_sqft,
+            'land_area_acres': (round(lot_area_sqft / 43560.0, 4)
+                                if lot_area_sqft else None),
+            'land_area_source': 'gw_lot_size' if lot_area_sqft else None,
+            'building_size_raw': None,
+            'building_size_value': None,
+            'building_size_unit': None,
             'legal_description': '\n'.join(
                 a['legal_description'] for a in assessments if a.get('legal_description')),
             'legal_description_registry': registry_legal_raw,

@@ -22,7 +22,8 @@ def normalize_pin(raw):
     Output: {'original': '14024-0032', 'display': '14024-0032', 'api_format': '140240032', 'multiple': False}
     """
     if not raw or not raw.strip():
-        return {'original': '', 'display': '', 'api_format': '', 'multiple': False}
+        return {'original': '', 'display': '', 'api_format': '',
+                'multiple': False, 'has_more': False}
 
     original = raw.strip()
 
@@ -35,6 +36,7 @@ def normalize_pin(raw):
             'display': original,
             'api_format': [p for p in pins if p],
             'multiple': True,
+            'has_more': False,
         }
 
     api_format = _format_single_pin(original)
@@ -43,6 +45,7 @@ def normalize_pin(raw):
         'display': original,
         'api_format': api_format,
         'multiple': False,
+        'has_more': False,
     }
 
 
@@ -89,6 +92,22 @@ def _validate_arn_input(raw):
     return True
 
 
+def _arn_result(display, api_format):
+    """Same five keys as normalize_pin, so site.pin and site.arn are one shape.
+
+    ARNs have no "+ more" marker the way PINs do, so `multiple` and `has_more`
+    are always False — but the keys are present, which is what lets a consumer
+    read either identifier without branching.
+    """
+    return {
+        'original': display,
+        'display': display,
+        'api_format': api_format,
+        'multiple': False,
+        'has_more': False,
+    }
+
+
 def normalize_arn(raw):
     """Normalize an ARN to 20-digit zero-padded format for API queries.
 
@@ -100,24 +119,20 @@ def normalize_arn(raw):
     Output: {'original': '21 10 100 025 27110', 'display': '21 10 100 025 27110', 'api_format': '21101000252711000000'}
     """
     if not raw or not raw.strip():
-        return {'original': '', 'display': '', 'api_format': ''}
+        return _arn_result('', '')
 
     original = raw.strip()
 
     # Validate before normalizing
     if not _validate_arn_input(original):
-        return {'original': original, 'display': original, 'api_format': ''}
+        return _arn_result(original, '')
 
     digits = re.sub(r'\D', '', original)
 
     if not digits:
-        return {'original': original, 'display': original, 'api_format': ''}
+        return _arn_result(original, '')
 
     # Right-pad with zeros to exactly 20 digits
     api_format = digits.ljust(20, '0')[:20]
 
-    return {
-        'original': original,
-        'display': original,
-        'api_format': api_format,
-    }
+    return _arn_result(original, api_format)

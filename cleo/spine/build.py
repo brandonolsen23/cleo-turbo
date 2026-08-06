@@ -43,6 +43,7 @@ from cleo.spine.keys import (
     pin_key,
 )
 from cleo.spine.schema import rebuild_spine_tables, spine_counts
+from cleo.compiler.entities import entity_fingerprint
 
 CLEAN = os.path.join(PROJECT_ROOT, "clean-data")
 RT_DIR = os.path.join(CLEAN, "rt")
@@ -469,6 +470,25 @@ def build_gw(acc, limit=None):
                          R.M_GW_RAW,
                          {"owner": (d.get("owner") or {}).get("name"),
                           "raw": om.get("original", "")})
+
+        # Who is on title. Each party gets its own link — the owners block
+        # already split them, so "THE TDL GROUP CORP.; MIKE HUTCHINSON
+        # PROPERTIES INCORPORATED" becomes two assertions, not one fused
+        # entity. Recorded as an identity_address-free party role: it says who
+        # owns the land, never where the land is, so it is excluded from
+        # parcel traversal.
+        # Keyed on the entity fingerprint, so the location spine and the party
+        # graph meet: this link joins straight to `entities.fingerprint`.
+        owners = d.get("owners") or {}
+        for party in owners.get("parties") or []:
+            name = (party.get("name") or "").strip()
+            fp = entity_fingerprint(name)
+            if not fp:
+                continue
+            acc.link("gw", sid, "party", fp, R.GW_OWNER, R.M_GW_RAW,
+                     {"name": name, "kind": party.get("kind"),
+                      "source_field": owners.get("source"),
+                      "registry_mpac_agree": owners.get("registry_mpac_agree")})
 
         # Legal descriptions, parsed with the GW dialect.
         site = d.get("site") or {}

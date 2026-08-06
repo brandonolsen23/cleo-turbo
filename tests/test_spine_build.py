@@ -194,9 +194,31 @@ def test_rejects_are_recorded_not_dropped(conn):
 
 
 def test_all_roles_are_known(conn):
-    known = LOCATION_ROLES | MAILING_ROLES
+    from cleo.spine.roles import PARTY_ROLES
+    known = LOCATION_ROLES | MAILING_ROLES | PARTY_ROLES
     seen = {r[0] for r in conn.execute("SELECT DISTINCT role FROM links")}
     assert seen <= known, f"unknown roles: {seen - known}"
+
+
+def test_owner_links_join_to_the_party_graph(conn):
+    """gw_owner is keyed on the entity fingerprint, so the location spine and
+    the party graph meet. A link that joins nothing is a link that lies."""
+    total = conn.execute(
+        "SELECT COUNT(*) FROM links WHERE role='gw_owner'").fetchone()[0]
+    if not total:
+        pytest.skip("no owner links")
+    joined = conn.execute(
+        "SELECT COUNT(*) FROM links l JOIN entities e ON e.fingerprint = l.identity_key "
+        "WHERE l.role='gw_owner'").fetchone()[0]
+    assert joined / total > 0.9, f"only {joined}/{total} owner links reach an entity"
+
+
+def test_owner_role_is_never_a_path_to_a_parcel(conn):
+    """Two properties sharing an owner are related — but not by being the same
+    land. Same discipline as mailing addresses."""
+    from cleo.spine.roles import LOCATION_ROLES as LOC
+    from cleo.spine.roles import GW_OWNER
+    assert GW_OWNER not in LOC
 
 
 def test_geometry_only_comes_from_the_parcel_cache(conn):

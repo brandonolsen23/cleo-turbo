@@ -194,6 +194,14 @@ def build_clean_record(classified, addresses):
             'pin': addresses.get('pin', {}),
             'arn': addresses.get('arn', {}),
             'acreage': site.get('acreage'),
+            # Land area, unified with GW (2026-08-06). RT states acres, GW
+            # states square feet; both now populate the same canonical field
+            # so "how big is the land" is one question with one answer.
+            # Building size stays separate below — it is a different fact.
+            'land_area_sqft': (round(site['acreage'] * 43560.0, 1)
+                               if site.get('acreage') else None),
+            'land_area_acres': site.get('acreage'),
+            'land_area_source': 'rt_export_acreage' if site.get('acreage') else None,
             'building_size_raw': bldg_raw,
             'building_size_value': bldg_value,
             'building_size_unit': bldg_unit,
