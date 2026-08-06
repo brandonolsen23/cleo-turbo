@@ -100,21 +100,73 @@ No CRM table is touched. See CLAUDE.md → "Derived vs CRM Tables".
 
 ```sql
 CREATE TABLE identity_address (
-  address_key   TEXT PRIMARY KEY,   -- normalized search_key, NOT the display string
+  address_key   TEXT PRIMARY KEY,   -- "MISSISSAUGA|2825 eglinton avenue west"
+  city          TEXT NOT NULL,
+  normalized    TEXT NOT NULL,      -- the search_key half, without the city
   display       TEXT,
   street_number TEXT, street_name TEXT, street_suffix TEXT, street_direction TEXT,
   suite_type    TEXT, suite_number TEXT,
-  city          TEXT, region TEXT, postal TEXT,
+  region        TEXT, postal TEXT,
   postal_source TEXT,               -- rt_export_transaction | gw_parcel | geocoder | NULL
-  address_type  TEXT,               -- street_address | street_name_only | legal_description | ...
+  address_type  TEXT,               -- street_address | street_name_only | rural_route
   geocodable    INTEGER,
   is_variation_of TEXT REFERENCES identity_address(address_key),
   n_links       INTEGER
 );
 ```
 
-Reuses the existing `search_keys` logic. Do **not** invent a parallel hash —
-`2825 Eglinton Avenue West` and `2825 Eglinton Ave W` must collide.
+Reuses the existing `search_keys` normalization. Do **not** invent a parallel hash —
+`2825 Eglinton Avenue West` and `2825 Eglinton Ave W` must still collide.
+
+#### 2.1.1 The key is city-scoped and junk is rejected (Option C)
+
+Until now the address string has never been used to match anything. Properties are
+keyed by ARN; `display_address` is presentation text; `search_keys` were computed at
+normalize and dropped at compile. There are zero uses of `search_key` in the DB
+compiler. **Phase A is the first time an address becomes a key**, which is why this
+surfaces now — the flaw is old, but nothing depended on it.
+
+Measured over 113,090 address folders built from `search_keys[0]` as it stands, using
+resolved ARN as ground truth for "is this the same land":
+
+| option | folders | folders mixing 2+ parcels | worst folder | transactions affected |
+|---|---|---|---|---|
+| A. address only (today) | 113,090 | 2,757 (2.44%) | 194 parcels | 22,845 |
+| B. city + address | 124,319 | 2,453 (1.97%) | 26 parcels | 9,831 |
+| **C. city + address, junk rejected** | **110,267** | **1,857 (1.68%)** | **24 parcels** | **5,864** |
+
+Worst offenders under A are not addresses at all:
+
+```
+"1"               194 different parcels across 38 cities
+"2"               163 parcels, 33 cities
+"0"               149 parcels, 29 cities
+"various suites"  116 parcels, 45 cities
+"conc 1"          114 parcels, 175 cities
+```
+
+**Decision: Option C.**
+
+1. **City is baked into the key**, not stored beside it — same rule as concession keys
+   (§2.4.1). A key that is only safe when the caller remembers a `WHERE` clause will
+   eventually be joined without it. Format: `CITY|normalized`, city uppercased.
+   Cross-city mixing goes from 3,716 folders to 0.
+
+2. **Junk lines do not mint an identity.** A line qualifies only if:
+   - `address_type` is not `legal_description` or `lot_continuation`, and
+   - the parsed `street_name` is non-empty and contains at least one letter.
+
+   This drops 22,905 of 169,294 address lines from identity creation. They are **not
+   deleted** — they still produce a `links` row against the transaction with
+   `evidence_json` carrying the raw line. They simply cannot become a folder other
+   records get filed into. Legal-typed lines already become `identity_legal` entries,
+   so nothing is lost.
+
+**Residual: 1,857 folders still mix parcels, and this is mostly correct.** Same address,
+same city, genuinely spanning more than one parcel — 2825 Eglinton Ave W really does
+cover several parcels at Winston Churchill. Do not chase this number to zero; a single
+address covering multiple parcels is the normal case for a power centre, and
+`transaction_parcels` (Phase C) is where that gets represented properly.
 
 ### 2.2 `identity_pin`
 
@@ -148,7 +200,7 @@ CREATE TABLE identity_parcel (
 
 ```sql
 CREATE TABLE identity_legal (
-  legal_key   TEXT PRIMARY KEY,   -- 43R-23352:PT18  |  MISSISSAUGA:CONC1:LOT101
+  legal_key   TEXT PRIMARY KEY,   -- 43R-23352:PT18  |  MISSISSAUGA|CONC1:LOT101
   key_class   TEXT NOT NULL,      -- plan | concession   (drives confidence, see 2.4.2)
   plan        TEXT, plan_type TEXT,
   concession  TEXT,
@@ -172,7 +224,7 @@ Measured effect of scoping by municipality:
 | unscoped | 16,317 | 4.14 | 214 |
 | **city-scoped** | 39,865 | **1.70** | **51** |
 
-**Decision: bake the municipality into the key string** — `MISSISSAUGA:CONC1:LOT101` —
+**Decision: bake the municipality into the key string** — `MISSISSAUGA|CONC1:LOT101` —
 rather than keeping it in a column that every join has to remember to filter on. A key
 that is only safe when the caller adds a `WHERE` clause will eventually be joined
 without it. Self-contained keys cannot be misused.
