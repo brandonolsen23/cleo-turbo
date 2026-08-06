@@ -36,6 +36,9 @@ from collections import Counter, defaultdict
 _FP_STRIP = re.compile(r"[^\w\s&()-]")
 
 
+from cleo.parties import split_parties
+
+
 def entity_fingerprint(name: str) -> str:
     """Canonical entity fingerprint. Keep in sync with calibration files."""
     if not name:
@@ -106,13 +109,20 @@ def run_entities_pass(conn: sqlite3.Connection) -> dict:
                 if fp:
                     appearances.append((fp, sid, side, "law_firm", f_, sdate))
 
-    # 6. GW owners — the CURRENT owner of each assessed parcel
+    # 6. GW owners — the CURRENT owners of each assessed parcel.
+    #
+    # Several parties are commonly on title together and GW states them as one
+    # string: "THE TDL GROUP CORP, WENDYS RESTAURANTS OF CANADA". Fingerprinted
+    # whole that becomes a single entity which owns nothing and matches nobody.
+    # Split first. The splitter is deliberately conservative — "DO, TAM MINH"
+    # is one person, not two.
     for gw_id, owner in conn.execute(
         "SELECT gw_id, owner_name FROM gw_assessments WHERE owner_name IS NOT NULL AND owner_name != ''"
     ):
-        fp = entity_fingerprint(owner)
-        if fp:
-            appearances.append((fp, gw_id, None, "gw_owner", owner, None))
+        for party in split_parties(owner) or [{"name": owner}]:
+            fp = entity_fingerprint(party["name"])
+            if fp:
+                appearances.append((fp, gw_id, None, "gw_owner", party["name"], None))
 
     # 7. GW sales history — PREVIOUS owners, with the date they bought.
     #
@@ -131,10 +141,14 @@ def run_entities_pass(conn: sqlite3.Connection) -> dict:
         ).fetchall()
     except sqlite3.OperationalError:
         rows = []
+    # 20.7% of sales rows name more than one buyer
+    # ("SCOTT, MORLEY - ESTATE; COLES, JANICE MARIE"), so split here too.
     for gw_id, party, sale_date in rows:
-        fp = entity_fingerprint(party)
-        if fp:
-            appearances.append((fp, gw_id, "buyer", "gw_sale_party", party, sale_date))
+        for p in split_parties(party) or [{"name": party}]:
+            fp = entity_fingerprint(p["name"])
+            if fp:
+                appearances.append(
+                    (fp, gw_id, "buyer", "gw_sale_party", p["name"], sale_date))
 
     conn.executemany(
         """INSERT INTO entity_appearances

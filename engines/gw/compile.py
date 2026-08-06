@@ -21,6 +21,7 @@ sys.path.insert(0, PROJECT_ROOT)
 from engines.shared.io import safe_write_json
 from cleo.legal import parse as legal_parse
 from engines.gw.normalize import parse_date, parse_price
+from cleo.parties import split_parties, is_truncated
 
 PARSED_DIR = os.path.join(PROJECT_ROOT, 'engines', 'gw', 'pipeline', 'parsed')
 NORMALIZED_DIR = os.path.join(PROJECT_ROOT, 'engines', 'gw', 'pipeline', 'normalized')
@@ -140,6 +141,47 @@ def compile_record(parsed, normalized, parcel_link):
     lot_area_sqft = _parse_measure(summary.get('lot_size_area', ''))
     lot_perimeter_ft = _parse_measure(summary.get('lot_size_perimeter', ''))
 
+    # --- Owners: every rendering, split into individual parties ---
+    registry_owners = ((parsed.get('registry') or {}).get('owner_names') or '').strip()
+    mpac_owners = (norm_assessments[0].get('owner_names_mpac', '')
+                   if norm_assessments else '').strip()
+    summary_owners = (summary.get('owner_names') or '').strip()
+
+    renderings = []
+    for raw_value, field in ((registry_owners, 'gw_registry'),
+                             (mpac_owners, 'gw_mpac'),
+                             (summary_owners, 'gw_summary')):
+        if not raw_value or raw_value.upper() in ('N/A', 'NA'):
+            continue
+        renderings.append({
+            'source_field': field,
+            'raw': raw_value,
+            'truncated': is_truncated(raw_value),
+            'parties': split_parties(raw_value),
+        })
+
+    # Registry is land titles and is populated far more often than MPAC, so it
+    # is canonical. Fall back only when it is absent.
+    canonical = next((r for r in renderings if r['source_field'] == 'gw_registry'), None)
+    if canonical is None:
+        canonical = next((r for r in renderings
+                          if not r['truncated']), renderings[0] if renderings else None)
+
+    reg_names = {p['name'].upper() for r in renderings
+                 if r['source_field'] == 'gw_registry' for p in r['parties']}
+    mpac_names = {p['name'].upper() for r in renderings
+                  if r['source_field'] == 'gw_mpac' for p in r['parties']}
+
+    owners_block = {
+        'parties': canonical['parties'] if canonical else [],
+        'source': canonical['source_field'] if canonical else None,
+        'party_count': len(canonical['parties']) if canonical else 0,
+        'renderings': renderings,
+        'registry_mpac_agree': (bool(reg_names and mpac_names)
+                                and reg_names == mpac_names),
+        'has_mpac_names': bool(mpac_names),
+    }
+
     record = {
         'source_id': gw_id,
         'source': 'gw',
@@ -230,6 +272,23 @@ def compile_record(parsed, normalized, parcel_link):
             'amount': parse_price((parsed.get('summary') or {}).get('last_sale_price', '')),
             'party_to': ((parsed.get('summary') or {}).get('party_to', '') or '').rstrip(';').strip(),
         },
+        # Everyone on title, split into individual parties (2026-08-06).
+        #
+        # GW states the owners three times and they disagree:
+        #   registry  land titles, semicolon-separated, most complete
+        #   MPAC      assessment roll, comma-separated, often "N/A"
+        #   summary   the header card, clipped with "..." on 6% of records
+        #
+        # 33% of records have registry and MPAC names that differ
+        # (THE CORPORATION OF THE CITY OF KINGSTON vs KINGSTON CITY), and 25%
+        # carry two or more parties. Fingerprinting the whole string fused
+        # them into one company that does not exist. Registry is canonical;
+        # every rendering is kept and the disagreement is flagged rather than
+        # silently resolved.
+        'owners': owners_block,
+
+        # Legacy shape, kept so nothing downstream breaks. `owners` is the
+        # one to read.
         'owner': {
             'name': (norm_assessments[0].get('owner_names_mpac', '') if norm_assessments
                      else parsed.get('summary', {}).get('owner_names', '')),
