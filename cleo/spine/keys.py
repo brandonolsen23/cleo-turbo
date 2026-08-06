@@ -119,22 +119,53 @@ def address_key_for(address, city):
 
 # ------------------------------------------------------------------ pin
 
+def _identifier_digits(value):
+    """Digits from a PIN/ARN that may be a bare string or the unified
+    identifier object {original, display, api_format, multiple, has_more}.
+
+    Both shapes exist in clean-data — RT and GW carry the object, some older
+    fields carry the string. Stringifying the object and digit-stripping it
+    silently concatenates original + display + api_format, which produced 827
+    sixty-digit "ARNs" and 1,000 links pointing at parcels that do not exist.
+    A key builder that accepts anything and returns something is worse than
+    one that returns None, so unwrap explicitly.
+    """
+    if not value:
+        return None
+    if isinstance(value, dict):
+        value = value.get("api_format") or value.get("display") \
+            or value.get("original")
+        if isinstance(value, (list, tuple)):
+            # normalize_pin returns a list when the source stated several
+            value = value[0] if value else None
+        if not value:
+            return None
+    if isinstance(value, (list, tuple)):
+        value = value[0] if value else None
+        if not value:
+            return None
+    digits = re.sub(r"\D", "", str(value))
+    return digits or None
+
+
 def pin_key(pin):
     """9-digit PIN, dashes stripped. Province-unique, so never scoped."""
-    if not pin:
-        return None
-    digits = re.sub(r"\D", "", str(pin))
-    return digits or None
+    return _identifier_digits(pin)
 
 
 # --------------------------------------------------------------- parcel
 
 def parcel_key(arn):
-    """20-digit ARN, spaces stripped. Province-unique, so never scoped."""
-    if not arn:
+    """20-digit ARN, spaces stripped. Province-unique, so never scoped.
+
+    Returns None for anything that is not 20 digits. An ARN is a fixed-width
+    identifier, so a 60-digit result is not a long ARN — it is a parsing
+    accident, and minting it creates a parcel nothing can ever join to.
+    """
+    digits = _identifier_digits(arn)
+    if not digits or len(digits) != 20:
         return None
-    digits = re.sub(r"\D", "", str(arn))
-    return digits or None
+    return digits
 
 
 # ---------------------------------------------------------------- legal

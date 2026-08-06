@@ -362,7 +362,9 @@ def build_gw(acc, limit=None):
         # Capture both — an assessment ARN that differs from the resolved one
         # is a real signal, not noise.
         arns = []
-        resolved = parcel_key((d.get("site") or {}).get("arn"))
+        # site.arn is the unified identifier object, not a bare string —
+        # unwrap it the same way the RT path does.
+        resolved = parcel_key(((d.get("site") or {}).get("arn") or {}))
         if resolved:
             arns.append((resolved, "gw_resolved"))
         for a in d.get("assessments") or []:

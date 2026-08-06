@@ -265,6 +265,26 @@ def test_a_company_reaches_land_in_two_hops(conn):
     assert len(parcels_for_party(conn, fp)) > 0
 
 
+def test_every_parcel_key_is_exactly_20_digits(conn):
+    """An ARN is fixed-width. Anything else is a parsing accident.
+
+    site.arn became the unified identifier object {original, display,
+    api_format, ...} and the GW path kept passing the whole dict to
+    parcel_key(), which stringified it and digit-stripped it -- concatenating
+    the same ARN three times. 827 sixty-digit parcels, 1,000 links pointing at
+    land that does not exist. Nothing failed; the rows just sat there looking
+    plausible.
+    """
+    bad = conn.execute(
+        "SELECT COUNT(*) FROM identity_parcel "
+        "WHERE LENGTH(arn) != 20 OR arn GLOB '*[^0-9]*'").fetchone()[0]
+    assert bad == 0, f"{bad} parcel identities are not 20-digit ARNs"
+    bad_links = conn.execute(
+        "SELECT COUNT(*) FROM links WHERE identity_type='parcel' "
+        "AND LENGTH(identity_key) != 20").fetchone()[0]
+    assert bad_links == 0, f"{bad_links} links point at a malformed ARN"
+
+
 def test_geometry_only_comes_from_the_parcel_cache(conn):
     """A geocode gives coordinates, never a parcel. Only PIP-confirmed
     geometry mints identity_parcel with has_geometry."""
