@@ -55,6 +55,8 @@ class LegalIdentifier:
     raw: str = ""
 
     def has_content(self):
+        if self.instruments and self.qualifiers:
+            return True
         return bool(self.parts or self.lots or self.blocks or self.units
                     or self.designator)
 

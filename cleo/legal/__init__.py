@@ -36,7 +36,7 @@ from .types import (
     UNKNOWN,
 )
 
-DIALECTS = ("rt", "gw")
+DIALECTS = ("rt", "gw", "gw_registry")
 
 
 def parse(text, dialect="rt", municipality=None):
@@ -52,6 +52,9 @@ def parse(text, dialect="rt", municipality=None):
 
     if dialect == "gw":
         from . import gw as _impl
+        identifiers, instruments, status = _impl.parse(text)
+    elif dialect == "gw_registry":
+        from . import gw_registry as _impl
         identifiers, instruments, status = _impl.parse(text)
     else:
         from . import rt as _impl

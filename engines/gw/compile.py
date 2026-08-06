@@ -10,6 +10,7 @@ Usage:
 """
 
 import json
+import re
 import os
 import sys
 import argparse
@@ -19,6 +20,7 @@ PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..
 sys.path.insert(0, PROJECT_ROOT)
 from engines.shared.io import safe_write_json
 from cleo.legal import parse as legal_parse
+from engines.gw.normalize import parse_date, parse_price
 
 PARSED_DIR = os.path.join(PROJECT_ROOT, 'engines', 'gw', 'pipeline', 'parsed')
 NORMALIZED_DIR = os.path.join(PROJECT_ROOT, 'engines', 'gw', 'pipeline', 'normalized')
@@ -27,6 +29,19 @@ CLEAN_DIR = os.path.join(PROJECT_ROOT, 'clean-data', 'gw')
 # Determination sidecar — parcel resolution lives here, not in the clean
 # record. Mirrors engines/rt/pipeline/parcel_links/.
 DETERMINATION_DIR = os.path.join(PROJECT_ROOT, 'clean-data', 'gw-parcel-links')
+
+
+def _parse_measure(raw):
+    """'130,598  ft²' -> 130598.0 ; '1,581 ft' -> 1581.0. None when absent."""
+    if not raw:
+        return None
+    m = re.search(r'([\d,]+(?:\.\d+)?)', str(raw))
+    if not m:
+        return None
+    try:
+        return float(m.group(1).replace(',', ''))
+    except ValueError:
+        return None
 
 
 def load_json(directory, fname):
@@ -103,6 +118,28 @@ def compile_record(parsed, normalized, parcel_link):
     # Find primary resolution
     primary_res = resolution_map.get(primary_arn, {})
 
+    # The land-registry legal description — a different text from the
+    # assessment one, with its own grammar, so its own dialect.
+    summary = parsed.get('summary') or {}
+    registry_legal_raw = (summary.get('legal_description') or '').strip()
+    registry_muni = (norm_assessments[0].get('municipality', '')
+                     if norm_assessments else '') or addr.get('display_city', '')
+    if registry_legal_raw:
+        _r = legal_parse(registry_legal_raw, dialect='gw_registry',
+                         municipality=registry_muni)
+        registry_legal = {
+            'identifiers': [i.to_dict() for i in _r.identifiers],
+            'keys': _r.keys,
+            'instruments': _r.instruments,
+            'status': _r.status,
+        }
+    else:
+        registry_legal = {'identifiers': [], 'keys': [], 'instruments': [],
+                          'status': 'unparsed'}
+
+    lot_area_sqft = _parse_measure(summary.get('lot_size_area', ''))
+    lot_perimeter_ft = _parse_measure(summary.get('lot_size_perimeter', ''))
+
     record = {
         'source_id': gw_id,
         'source': 'gw',
@@ -152,19 +189,46 @@ def compile_record(parsed, normalized, parcel_link):
         # Site block, named to match RT's `site`. Legal descriptions live per
         # assessment in GW (an ARN can carry its own), and are also rolled up
         # here so a consumer can read one place regardless of source.
+        #
+        # GW states the legal description TWICE and they are different texts.
+        # The registry version is authoritative and carries easements, S/T
+        # clauses and instrument references the assessment version drops.
+        # Both are kept, parsed by their own dialect, and their keys merged.
         'site': {
             'pin': normalized.get('pin_api', '') or parsed.get('pin', ''),
             'arn': primary_arn or '',
             'legal_description': '\n'.join(
                 a['legal_description'] for a in assessments if a.get('legal_description')),
-            'legal_identifiers': all_legal_identifiers,
-            'legal_keys': sorted(set(all_legal_keys)),
-            'legal_instruments': sorted(set(all_legal_instruments)),
+            'legal_description_registry': registry_legal_raw,
+            'legal_identifiers': all_legal_identifiers + registry_legal['identifiers'],
+            'legal_keys': sorted(set(all_legal_keys) | set(registry_legal['keys'])),
+            'legal_keys_assessment': sorted(set(all_legal_keys)),
+            'legal_keys_registry': sorted(set(registry_legal['keys'])),
+            'legal_instruments': sorted(
+                set(all_legal_instruments) | set(registry_legal['instruments'])),
             'legal_parse_status': (
-                'parsed' if all_legal_keys else
+                'parsed' if (all_legal_keys or registry_legal['keys']) else
                 ('partial' if all_legal_identifiers else 'unparsed')),
+            'legal_parse_status_registry': registry_legal['status'],
             'legal_part_count': sum(
                 a.get('legal_part_count', 0) for a in assessments),
+        },
+
+        # Parcel dimensions as GW states them. Land size is fundamental and
+        # was parsed then dropped at compile until 2026-08-06.
+        'lot': {
+            'area_raw': (parsed.get('summary') or {}).get('lot_size_area', ''),
+            'area_sqft': lot_area_sqft,
+            'perimeter_raw': (parsed.get('summary') or {}).get('lot_size_perimeter', ''),
+            'perimeter_ft': lot_perimeter_ft,
+        },
+
+        # The headline sale GW shows at the top of the record. Distinct from
+        # sales_history, which is the full list.
+        'last_sale': {
+            'date': parse_date((parsed.get('summary') or {}).get('last_sale_date', '')),
+            'amount': parse_price((parsed.get('summary') or {}).get('last_sale_price', '')),
+            'party_to': ((parsed.get('summary') or {}).get('party_to', '') or '').rstrip(';').strip(),
         },
         'owner': {
             'name': (norm_assessments[0].get('owner_names_mpac', '') if norm_assessments
