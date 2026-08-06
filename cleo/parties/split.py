@@ -67,6 +67,73 @@ def classify(name):
     return "org"
 
 
+# Trailers that describe a party's CAPACITY or profession rather than naming
+# another party. RT's care_of / law_firm / owner_side fields are full of them;
+# GW's owner field is not. Splitting on these invents entities like
+# "Barristers & Solicitors", "in Trust" and "Receiver".
+_DESCRIPTORS = {
+    "IN TRUST", "TRUST", "TRUSTEE", "TRUSTEES", "RECEIVER", "RECEIVER MANAGER",
+    "BARRISTERS", "SOLICITORS", "BARRISTERS SOLICITORS",
+    "BARRISTERS & SOLICITORS", "BARRISTERS AND SOLICITORS",
+    "ESTATE", "ESTATE TRUSTEE", "EXECUTOR", "EXECUTRIX", "ADMINISTRATOR",
+    "LLC", "LLP", "LP", "INC", "LTD", "LIMITED", "CORP", "CORPORATION",
+    "GP", "ULC", "NA", "N/A", "ATTN", "C/O", "IN RECEIVERSHIP",
+    "AS TRUSTEE", "AS RECEIVER", "GENERAL PARTNER", "NOMINEE",
+}
+_RE_UNIT_ONLY = re.compile(
+    r"^(?:STE|SUITE|UNIT|APT|FLOOR|FL|PO BOX|BOX|RR)\b", re.I)
+
+
+# A piece that OPENS with one of these is describing the party before it —
+# a capacity, a trade name, a place — not naming a new one.
+#   "Price Waterhouse Ltd, as Receiver of Bramalea Inc"
+#   "CIBC Mortgages Inc, Trading as Firstline Mortgages"
+#   "Laurentian Trust of Canada Inc, in Trust for RRSP B-0387"
+_RE_CONTINUATION = re.compile(
+    r"^(?:AS|IN|OF|FOR|TRADING|CARRYING|OPERATING|DBA|D/B/A|C\.?O\.?B\.?|BY|AND|&|"
+    r"ITS|THEIR|AN?\b|TRUSTEE|RECEIVER|EXECUTOR|ADMINISTRATOR|"
+    r"THE\s+(?:SUCCESSOR|ASSIGNEE|TRUSTEE|RECEIVER))\b",
+    re.I)
+# A piece that is only a corporate suffix, optionally with a parenthetical
+# gloss: "ULC (An Alberta ULC)". That is the tail of one name, not a party.
+_RE_SUFFIX_ONLY = re.compile(
+    rf"^{_CORP_SUFFIX}\.?(?:\s*\(.*\))?$", re.I)
+
+
+def _looks_like_a_party(text):
+    """Could this stand alone as a registered name?
+
+    Deliberately strict. Requires an explicit corporate marker — a suffix or a
+    numbered company — or an unambiguous "LAST, FIRST" personal form. Anything
+    softer than that produced roughly 45% wrong splits on RT's owner_side
+    field, where names carry capacity clauses, trade names and place names
+    that read like second parties but are not.
+    """
+    t = _clean(text)
+    if not t or len(t) < 3:
+        return False
+    up = re.sub(r"[.,]", "", t.upper()).strip()
+    if up in _DESCRIPTORS:
+        return False
+    if _RE_UNIT_ONLY.match(t) or _RE_CONTINUATION.match(t):
+        return False
+    if _RE_SUFFIX_ONLY.match(t):
+        return False
+    if _RE_NUMBERED_CO.search(up):
+        return True
+    if _RE_HAS_CORP.search(up):
+        # "ING Realty Management" + "LLC" — the suffix alone is not a party.
+        stripped = re.sub(rf"\b{_CORP_SUFFIX}\b\.?", "", up).strip()
+        # "Canada, Ltd" — a country plus a suffix is the tail of one name.
+        if stripped in ("CANADA", "ONTARIO", "AMERICA", "USA", "US"):
+            return False
+        return bool(stripped)
+    # "LAST, FIRST" personal form, and nothing looser. Tested against the
+    # original text — `up` has had its commas stripped.
+    return bool(re.fullmatch(r"[A-Za-z][A-Za-z'\-\. ]+,\s*[A-Za-z][A-Za-z'\-\. ]+",
+                             t.strip()))
+
+
 def _split_commas(segment):
     """Decide what the commas in one segment mean."""
     if "," not in segment:
@@ -110,7 +177,14 @@ def split_parties(raw):
         segment = _clean(segment)
         if not segment:
             continue
-        for piece in _split_commas(segment):
+        pieces = _split_commas(segment)
+        # A comma split is only accepted when EVERY piece could stand alone as
+        # a party. Otherwise the comma was punctuation inside one name and the
+        # segment is kept whole. This is what stops
+        # "Aird & Berlis LLP, Barristers & Solicitors" becoming two entities.
+        if len(pieces) > 1 and not all(_looks_like_a_party(p) for p in pieces):
+            pieces = [segment]
+        for piece in pieces:
             name = _clean(piece)
             if not name or name.upper() in ("N/A", "NA"):
                 continue

@@ -69,14 +69,34 @@ def run_entities_pass(conn: sqlite3.Connection) -> dict:
     dates = dict(conn.execute("SELECT source_id, sale_date FROM transactions"))
 
     # 1. Owner-side party names (org rows: contact_id IS NULL)
+    #
+    # Split here — and ONLY here among the RT buckets. owner_side answers "who
+    # owns this", the same question as GW's owner field the splitter was
+    # calibrated on. The other RT buckets (care_of, law_firm, trade_name,
+    # company) are free text carrying capacities, departments, professional
+    # descriptors and addresses:
+    #
+    #   Aird & Berlis LLP, Barristers & Solicitors
+    #   Price Waterhouse Ltd, as Receiver of Bramalea Inc
+    #   Ontario Realty Corp, RE Branch
+    #
+    # Splitting those mints entities that were never registered. Measured on
+    # the corpus: splitting all buckets touched 1,015 appearance rows and was
+    # wrong roughly half the time; owner_side alone touches 74 and is right
+    # about 90% of the time. The residual misses are place names
+    # ("Christian Science Society, Ottawa, Ontario") and long lists of
+    # individuals, both of which read as a second company and cannot be told
+    # apart from one without a name gazetteer.
     for sid, side, name in conn.execute(
         """SELECT source_id, side, party_name FROM transaction_parties
            WHERE party_name IS NOT NULL AND party_name != ''
              AND contact_id IS NULL"""
     ):
-        fp = entity_fingerprint(name)
-        if fp:
-            appearances.append((fp, sid, side, "owner_side", name, dates.get(sid)))
+        for party in split_parties(name) or [{"name": name}]:
+            fp = entity_fingerprint(party["name"])
+            if fp:
+                appearances.append(
+                    (fp, sid, side, "owner_side", party["name"], dates.get(sid)))
 
     # 2-5. Side-level buckets on transactions
     for row in conn.execute(
