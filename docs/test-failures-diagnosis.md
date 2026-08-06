@@ -130,3 +130,37 @@ exist nowhere else.
 - No schema was changed.
 
 All of the above need a decision from you first.
+
+---
+
+## 5. Backups — done 2026-08-05
+
+`scripts/backup_db.py`, scheduled via launchd. Two tiers, both using SQLite's
+online `.backup` API (safe on a live database; a plain file copy is not).
+
+| tier | contents | size | runtime | schedule | keeps |
+|---|---|---|---|---|---|
+| critical | 37 irreplaceable tables, 508,665 rows | 50 MB | 1.5 s | daily 02:00 | 14 |
+| full | whole database, gzipped | 5 GB → 1000 MB | 58 s | Sunday 03:00 | 2 |
+
+Destination: `~/Backups/cleo-turbo/`. Logs in `logs/`.
+
+The critical tier is the one that matters. It holds `id_mappings` (466,317
+stable PRO_/CON_/GRP_ ids), `app_meta` (the id counters), every CRM table, and
+the hand-curated labeling verdicts. Everything else in the 5 GB file is derived
+and can be rebuilt from `clean-data/` in a couple of minutes.
+
+Restore verified, not assumed: `PRAGMA integrity_check` returns ok, 38 tables
+present, and `id_mappings` matches the live database at 466,317 rows.
+
+    python scripts/backup_db.py            # critical, manual
+    python scripts/backup_db.py --full     # full snapshot, manual
+    python scripts/backup_db.py --list     # what exists
+    launchctl list | grep cleoturbo        # confirm both jobs are loaded
+
+### Still local-only
+
+Both tiers write to the same physical disk as the database. That covers
+corruption, a bad migration, and accidental deletion — not drive failure or
+loss of the machine. The 50 MB critical file is small enough to sync
+off-machine; where it should go is your call, so it has not been wired up.
