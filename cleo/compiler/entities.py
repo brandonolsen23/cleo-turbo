@@ -106,13 +106,35 @@ def run_entities_pass(conn: sqlite3.Connection) -> dict:
                 if fp:
                     appearances.append((fp, sid, side, "law_firm", f_, sdate))
 
-    # 6. GW owners
+    # 6. GW owners — the CURRENT owner of each assessed parcel
     for gw_id, owner in conn.execute(
         "SELECT gw_id, owner_name FROM gw_assessments WHERE owner_name IS NOT NULL AND owner_name != ''"
     ):
         fp = entity_fingerprint(owner)
         if fp:
             appearances.append((fp, gw_id, None, "gw_owner", owner, None))
+
+    # 7. GW sales history — PREVIOUS owners, with the date they bought.
+    #
+    # This is the only place prior ownership exists anywhere in the system.
+    # Until 2026-08-06 it was stored in gw_sales_history and never read here,
+    # so ~89% of the 1,543 distinct previous owners had no entity at all —
+    # they existed as text and joined to nothing.
+    #
+    # party_to is the party the land went TO, so from that transaction's point
+    # of view they are the buyer. Carrying sale_date matters: it is what makes
+    # the (date, price, buyer) sale-match join work on the GW side.
+    try:
+        rows = conn.execute(
+            "SELECT gw_id, party_to, sale_date FROM gw_sales_history "
+            "WHERE party_to IS NOT NULL AND party_to != ''"
+        ).fetchall()
+    except sqlite3.OperationalError:
+        rows = []
+    for gw_id, party, sale_date in rows:
+        fp = entity_fingerprint(party)
+        if fp:
+            appearances.append((fp, gw_id, "buyer", "gw_sale_party", party, sale_date))
 
     conn.executemany(
         """INSERT INTO entity_appearances

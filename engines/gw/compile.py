@@ -123,7 +123,31 @@ def compile_record(parsed, normalized, parcel_link):
             'search_keys': addr.get('search_keys') or [],
             'variations': addr.get('variations') or [],
             'geocodable': bool(addr.get('geocodable')),
+            # Every address GW stated, labelled by where it came from.
+            # 28.6% of records disagree between the top-of-record address and
+            # the MPAC municipal line — sometimes a different street entirely.
+            'addresses': [
+                {
+                    'original': a.get('original', ''),
+                    'source_field': a.get('source_field', ''),
+                    'display': a.get('display_street', ''),
+                    'city': a.get('display_city', ''),
+                    'postal': a.get('postal_code', ''),
+                    'components': a.get('components') or {},
+                    'search_keys': a.get('search_keys') or [],
+                    'variations': a.get('variations') or [],
+                    'geocodable': bool(a.get('geocodable')),
+                    'geocode_string': a.get('geocode_string'),
+                    'type': 'street_address',
+                }
+                for a in (normalized.get('addresses') or [])
+            ],
         },
+
+        # Where the current owner receives mail — the corporate/HQ address.
+        # Never the land: it carries its own role so it can never become a
+        # path to a parcel, same discipline as RT's mailing addresses.
+        'owner_mailing': normalized.get('owner_mailing'),
 
         # Site block, named to match RT's `site`. Legal descriptions live per
         # assessment in GW (an ARN can carry its own), and are also rolled up

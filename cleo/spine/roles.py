@@ -42,6 +42,10 @@ CANDIDATE_PARCEL = "candidate_parcel"
 # Where a party's mail goes. NOT the land.
 MAILING_ADDRESS_BUYER = "mailing_address_buyer"
 MAILING_ADDRESS_SELLER = "mailing_address_seller"
+# GW's current-owner mailing address — the corporate/HQ address. Same rule:
+# useful for finding companies that share a head office, never a way to a
+# parcel.
+MAILING_ADDRESS_OWNER = "mailing_address_owner"
 
 # OSM point of interest position.
 POI_LOCATED_AT = "poi_located_at"
@@ -56,7 +60,7 @@ ALL_ROLES = {
     PROPERTY_ADDRESS, ADDRESS_VARIANT,
     SITE_PIN, SITE_ARN, LEGAL_PART,
     RESOLVED_PARCEL, CANDIDATE_PARCEL,
-    MAILING_ADDRESS_BUYER, MAILING_ADDRESS_SELLER,
+    MAILING_ADDRESS_BUYER, MAILING_ADDRESS_SELLER, MAILING_ADDRESS_OWNER,
     POI_LOCATED_AT,
     GW_PIN, GW_PARCEL, GW_ADDRESS,
 }
@@ -72,7 +76,8 @@ LOCATION_ROLES = {
 }
 
 # Roles that assert where a PARTY receives mail. Never a path to a parcel.
-MAILING_ROLES = {MAILING_ADDRESS_BUYER, MAILING_ADDRESS_SELLER}
+MAILING_ROLES = {MAILING_ADDRESS_BUYER, MAILING_ADDRESS_SELLER,
+                 MAILING_ADDRESS_OWNER}
 
 assert not (LOCATION_ROLES & MAILING_ROLES), "a role cannot be both"
 assert LOCATION_ROLES | MAILING_ROLES == ALL_ROLES, "every role must be classified"

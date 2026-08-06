@@ -106,6 +106,94 @@ def parse_mpac_address(property_address, municipality=''):
     }
 
 
+def parse_owner_mailing_address(raw):
+    """Decompose an owner mailing address.
+
+    GW writes it as one flat run: '4 ABACUS RD UNIT 3 BRAMPTON ON L6T 5J6'.
+    No commas, city and province embedded. Peel the postal and province off
+    the end, treat the token before them as the city, and decompose the rest
+    with the shared decomposer so it keys like every other address.
+    """
+    if not raw or not str(raw).strip():
+        return None
+
+    s = ' '.join(str(raw).upper().split())
+    postal = ''
+    m = re.search(r'([A-Z]\d[A-Z])\s?(\d[A-Z]\d)\s*$', s)
+    if m:
+        postal = f'{m.group(1)} {m.group(2)}'
+        s = s[:m.start()].strip()
+
+    province = ''
+    m = re.search(r'\b(ON|ONTARIO|AB|BC|MB|NB|NL|NS|NT|NU|PE|QC|SK|YT)\s*$', s)
+    if m:
+        province = 'ON' if m.group(1).startswith('ON') else m.group(1)
+        s = s[:m.start()].strip()
+
+    # Anchor on the street-type token rather than scanning backwards from the
+    # end. Scanning back breaks two-word municipalities: "700 LAWRENCE AVE W
+    # NORTH YORK" stops at NORTH and yields city "York".
+    #
+    # Everything up to and including the last street type (plus a trailing
+    # direction and any unit block) is the street; whatever follows is the city.
+    STREET_TYPES = {
+        'RD', 'ROAD', 'ST', 'STREET', 'AVE', 'AV', 'AVENUE', 'DR', 'DRIVE',
+        'BLVD', 'BOULEVARD', 'CRT', 'CT', 'COURT', 'CRES', 'CRESCENT', 'PL',
+        'PLACE', 'WAY', 'LANE', 'LN', 'HWY', 'HIGHWAY', 'PKWY', 'PARKWAY',
+        'TERR', 'TERRACE', 'CIR', 'CIRCLE', 'TRAIL', 'TRL', 'GATE', 'GDNS',
+        'GARDENS', 'SQ', 'SQUARE', 'LINE', 'CONC', 'SIDEROAD', 'SDRD',
+    }
+    DIRECTIONS = {'N', 'S', 'E', 'W', 'NE', 'NW', 'SE', 'SW'}
+    UNIT_MARKERS = {'UNIT', 'SUITE', 'STE', 'APT', 'APARTMENT', 'FLOOR', 'FL',
+                    'PH', 'BOX', 'PO', 'RR', 'BSMT', '#'}
+
+    tokens = s.split()
+    last_type = -1
+    for i, t in enumerate(tokens):
+        if t.strip('.,') in STREET_TYPES:
+            last_type = i
+
+    if last_type >= 0:
+        cut = last_type + 1
+        # A single trailing direction belongs to the street.
+        if cut < len(tokens) and tokens[cut].strip('.,') in DIRECTIONS:
+            cut += 1
+        # A unit block belongs to the street.
+        if cut < len(tokens) and tokens[cut].strip('.,#') in UNIT_MARKERS:
+            cut += 1
+            while cut < len(tokens) and not re.fullmatch(r"[A-Z]{2,}", tokens[cut]):
+                cut += 1
+        street = ' '.join(tokens[:cut])
+        city = ' '.join(tokens[cut:])
+    else:
+        # No recognisable street type — treat the last token as the city.
+        street = ' '.join(tokens[:-1]) if len(tokens) > 1 else ' '.join(tokens)
+        city = tokens[-1] if len(tokens) > 1 else ''
+
+    components = decompose(street) if street else {}
+    display_street = components.get('display', to_title_case(street))
+    display_city = to_title_case(city) if city else ''
+
+    from engines.rt.address_normalizer.expand import (
+        generate_search_keys, is_geocodable)
+
+    return {
+        'original': str(raw).strip(),
+        'street': street,
+        'city': city,
+        'province': province or 'ON',
+        'postal_code': postal,
+        'display_street': display_street,
+        'display_city': display_city,
+        'components': components,
+        'search_keys': generate_search_keys(components) if components else [],
+        'geocodable': is_geocodable(components) if components else False,
+        'geocode_string': build_geocode_string(
+            display_street, display_city, province or 'ON', postal
+        ) if display_street else None,
+    }
+
+
 # ================================================================
 # Price/date/area normalization
 # ================================================================
@@ -205,7 +293,50 @@ def normalize_record(record):
     normalized = dict(record)  # shallow copy base fields
     issues = []
 
-    # --- Address ---
+    # --- Addresses ---
+    # GW states the address in three places and they genuinely disagree:
+    # 296 of 1,036 records (28.6%) have a different street number at the top
+    # of the record than in the MPAC municipal line, and some are a different
+    # street entirely (421 Bryne Dr vs 37 Caplan Ave). Keeping only one loses
+    # a real address, so capture every one, labelled by where it came from.
+    # `address` below stays the primary for backward compatibility.
+    all_addresses = []
+    seen_addr = set()
+
+    def _collect(raw, municipality, source_field):
+        if not raw or not str(raw).strip():
+            return
+        if str(raw).strip().upper() in ('ADDRESS NOT AVAILABLE', 'N/A'):
+            return
+        a = parse_mpac_address(str(raw), municipality or '')
+        if not a or not a.get('street'):
+            return
+        fingerprint = (a.get('display_street', ''), a.get('display_city', ''))
+        if fingerprint in seen_addr:
+            return
+        seen_addr.add(fingerprint)
+        a['source_field'] = source_field
+        a['original'] = str(raw).strip()
+        if not a.get('search_keys') and a.get('components'):
+            from engines.rt.address_normalizer.expand import (
+                expand_range, generate_search_keys, is_geocodable)
+            comp = a['components']
+            a['search_keys'] = generate_search_keys(comp)
+            a['variations'] = expand_range(comp)
+            for v in a['variations']:
+                if v.get('search_key') and v['search_key'] not in a['search_keys']:
+                    a['search_keys'].append(v['search_key'])
+            a['geocodable'] = is_geocodable(comp)
+        all_addresses.append(a)
+
+    for assessment in record.get('assessments', []):
+        _collect(assessment.get('property_address', ''),
+                 assessment.get('municipality', ''), 'gw_mpac')
+    _collect((record.get('summary') or {}).get('address', ''), '', 'gw_summary')
+    _collect((record.get('registry') or {}).get('gw_address', ''), '', 'gw_registry')
+
+    normalized['addresses'] = all_addresses
+
     # Try MPAC address first (most structured), fall back to summary
     best_address = None
     for assessment in record.get('assessments', []):
@@ -303,6 +434,20 @@ def normalize_record(record):
             ],
         })
     normalized['sales_history'] = norm_sales
+
+    # --- Owner mailing address ---
+    # Where the current owner receives mail. This is the corporate/HQ address,
+    # NOT the land — it gets its own role so it can never become a path to a
+    # parcel, the same discipline RT's mailing addresses follow.
+    owner_mail_raw = ''
+    for a in norm_assessments:
+        if a.get('owner_mailing_address'):
+            owner_mail_raw = a['owner_mailing_address']
+            break
+    owner_mail = None
+    if owner_mail_raw:
+        owner_mail = parse_owner_mailing_address(owner_mail_raw)
+    normalized['owner_mailing'] = owner_mail
 
     # --- Quality tracking ---
     if not normalized.get('pin'):

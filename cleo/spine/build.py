@@ -380,25 +380,95 @@ def build_gw(acc, limit=None):
         # Previously this lowercased the display string, which agreed only
         # when GW happened to spell words out.
         city = prop.get("city") or prop.get("municipality") or ""
-        comp = prop.get("components") or {}
-        ks = prop.get("search_keys") or []
-        if ks and city:
-            akey = address_key(city, ks[0])
-            if akey:
-                acc.address(akey, city=normalize_city(city), normalized=ks[0],
-                            display=prop.get("display_address", ""),
+
+        # Every address GW stated, not just the MPAC one. 28.6% of records
+        # disagree between the top of the record and the municipal line.
+        entries = prop.get("addresses") or []
+        if not entries and (prop.get("search_keys") or []):
+            entries = [{
+                "display": prop.get("display_address", ""),
+                "city": city,
+                "postal": prop.get("postal", ""),
+                "components": prop.get("components") or {},
+                "search_keys": prop.get("search_keys") or [],
+                "variations": prop.get("variations") or [],
+                "geocodable": prop.get("geocodable"),
+                "geocode_string": prop.get("geocode_string"),
+                "source_field": "gw_mpac",
+            }]
+
+        for entry in entries:
+            ks = entry.get("search_keys") or []
+            acity = entry.get("city") or city
+            if not ks or not acity:
+                continue
+            akey = address_key(acity, ks[0])
+            if not akey:
+                continue
+            comp = entry.get("components") or {}
+            acc.address(akey, city=normalize_city(acity), normalized=ks[0],
+                        display=entry.get("display", ""),
+                        street_number=comp.get("street_number", ""),
+                        street_name=comp.get("street_name", ""),
+                        street_suffix=comp.get("street_suffix", ""),
+                        street_direction=comp.get("street_direction", ""),
+                        suite_type=comp.get("suite_type", ""),
+                        suite_number=comp.get("suite_number", ""),
+                        region="", postal=entry.get("postal", ""),
+                        postal_source="gw_parcel", address_type="street_address",
+                        geocodable=int(bool(entry.get("geocodable"))),
+                        is_variation_of=None,
+                        geocode_string=entry.get("geocode_string"))
+            acc.link("gw", sid, "address", akey, R.GW_ADDRESS, R.M_GW_RAW,
+                     {"source_field": entry.get("source_field"),
+                      "raw": entry.get("original", "")})
+            for v in entry.get("variations") or []:
+                vkey = address_key(acity, v.get("search_key"))
+                if not vkey or vkey == akey:
+                    continue
+                acc.address(vkey, city=normalize_city(acity),
+                            normalized=v.get("search_key"),
+                            display=v.get("display", ""),
                             street_number=comp.get("street_number", ""),
                             street_name=comp.get("street_name", ""),
                             street_suffix=comp.get("street_suffix", ""),
                             street_direction=comp.get("street_direction", ""),
-                            suite_type=comp.get("suite_type", ""),
-                            suite_number=comp.get("suite_number", ""),
-                            region="", postal=prop.get("postal", ""),
-                            postal_source="gw_parcel", address_type="street_address",
-                            geocodable=int(bool(prop.get("geocodable"))),
+                            suite_type="", suite_number="",
+                            region="", postal=entry.get("postal", ""),
+                            postal_source="gw_parcel",
+                            address_type="street_address", geocodable=1,
+                            is_variation_of=akey,
+                            geocode_string=v.get("geocode_string"))
+                acc.link("gw", sid, "address", vkey, R.ADDRESS_VARIANT,
+                         R.M_VARIANT, {"parent": akey})
+
+        # Owner mailing address — the corporate HQ. Stored and queryable, but
+        # excluded from parcel traversal by its role.
+        om = d.get("owner_mailing") or {}
+        oks = om.get("search_keys") or []
+        if oks and om.get("display_city"):
+            okey = address_key(om["display_city"], oks[0])
+            if okey:
+                ocomp = om.get("components") or {}
+                acc.address(okey, city=normalize_city(om["display_city"]),
+                            normalized=oks[0],
+                            display=om.get("display_street", ""),
+                            street_number=ocomp.get("street_number", ""),
+                            street_name=ocomp.get("street_name", ""),
+                            street_suffix=ocomp.get("street_suffix", ""),
+                            street_direction=ocomp.get("street_direction", ""),
+                            suite_type=ocomp.get("suite_type", ""),
+                            suite_number=ocomp.get("suite_number", ""),
+                            region="", postal=om.get("postal_code", ""),
+                            postal_source="gw_owner_mailing",
+                            address_type="street_address",
+                            geocodable=int(bool(om.get("geocodable"))),
                             is_variation_of=None,
-                            geocode_string=prop.get("geocode_string"))
-                acc.link("gw", sid, "address", akey, R.GW_ADDRESS, R.M_GW_RAW, None)
+                            geocode_string=om.get("geocode_string"))
+                acc.link("gw", sid, "address", okey, R.MAILING_ADDRESS_OWNER,
+                         R.M_GW_RAW,
+                         {"owner": (d.get("owner") or {}).get("name"),
+                          "raw": om.get("original", "")})
 
         # Legal descriptions, parsed with the GW dialect.
         site = d.get("site") or {}
