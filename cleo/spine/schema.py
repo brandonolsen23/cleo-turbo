@@ -116,7 +116,12 @@ CREATE TABLE IF NOT EXISTS links (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     source_type   TEXT NOT NULL,      -- rt | gw | osm
     source_id     TEXT NOT NULL,
-    identity_type TEXT NOT NULL,      -- address | pin | parcel | legal
+    -- address | pin | parcel | legal | entity
+    -- `entity` has no identity_* table of its own: `entities.fingerprint` IS
+    -- the identity table for parties, already deduped by Gate B. A party link
+    -- joins straight to it, which is how a question crosses from the party
+    -- half of the graph to the location half in one hop.
+    identity_type TEXT NOT NULL,
     identity_key  TEXT NOT NULL,
     role          TEXT NOT NULL,
     method        TEXT NOT NULL,
@@ -125,6 +130,10 @@ CREATE TABLE IF NOT EXISTS links (
     created_at    TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_links_source   ON links(source_type, source_id);
+-- source_id alone. SQLite cannot use the composite index above when the
+-- leading column is absent, and every traversal starts "WHERE source_id = ?"
+-- — without this each hop is a full scan of 1.5M rows.
+CREATE INDEX IF NOT EXISTS idx_links_sid      ON links(source_id);
 CREATE INDEX IF NOT EXISTS idx_links_identity ON links(identity_type, identity_key);
 CREATE INDEX IF NOT EXISTS idx_links_role     ON links(role);
 CREATE INDEX IF NOT EXISTS idx_links_method   ON links(method);

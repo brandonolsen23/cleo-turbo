@@ -54,9 +54,27 @@ POI_LOCATED_AT = "poi_located_at"
 GW_PIN = "gw_pin"
 GW_PARCEL = "gw_parcel"
 GW_ADDRESS = "gw_address"
-# Who is on title. A party assertion, not a location one — it says nothing
-# about where the land is, so it must not be a path between parcels.
-GW_OWNER = "gw_owner"
+
+# ------------------------------------------------------------ party roles
+#
+# Every bucket in entity_appearances becomes a party_* role on the spine, so
+# the party half and the location half share one table and one vocabulary.
+# They say WHO, never WHERE — two properties with the same owner are related,
+# but not by being the same land — so none of them is a path between parcels.
+PARTY_PREFIX = "party_"
+PARTY_BUCKETS = (
+    "owner_side",           # RT: the registered parties on each side
+    "trade_name",           # RT: the brand a side trades as
+    "care_of",              # RT: routing
+    "company",              # RT: management companies named in contact blocks
+    "law_firm",             # RT: NOT an identity, tagged and kept apart
+    "gw_owner",             # GW: MPAC rendering of who is on title
+    "gw_owner_registry",    # GW: land-titles rendering, authoritative
+    "gw_owner_summary",     # GW: header card rendering, sometimes truncated
+    "gw_sale_party",        # GW: buyer on each historical transfer
+    "gw_last_sale_party",   # GW: buyer of the last recorded sale
+)
+PARTY_ROLES = {PARTY_PREFIX + b for b in PARTY_BUCKETS}
 
 
 ALL_ROLES = {
@@ -65,13 +83,8 @@ ALL_ROLES = {
     RESOLVED_PARCEL, CANDIDATE_PARCEL,
     MAILING_ADDRESS_BUYER, MAILING_ADDRESS_SELLER, MAILING_ADDRESS_OWNER,
     POI_LOCATED_AT,
-    GW_PIN, GW_PARCEL, GW_ADDRESS, GW_OWNER,
-}
-
-# Roles asserting WHO, not WHERE. Excluded from parcel traversal for the same
-# reason mailing addresses are: two properties sharing an owner are related,
-# but not by being the same land.
-PARTY_ROLES = {GW_OWNER}
+    GW_PIN, GW_PARCEL, GW_ADDRESS,
+} | PARTY_ROLES
 
 # Roles that assert something about the LAND in the transaction.
 # Everything not in here is excluded from parcel traversal.
@@ -104,6 +117,7 @@ M_LEGAL_CONC = "legal_conc"          # concession + lot, rough historical grid
 M_GEOCODE_CACHED = "geocode_cached"  # from clean-data/geocodes/
 M_RESOLVER = "resolver"              # resolver's chosen parcel
 M_RESOLVER_CANDIDATE = "resolver_candidate"  # resolver saw it, did not choose it
+M_PARTY = "party_appearance"           # a source named this entity in a role
 
 # Confidence per method. Legal tiering is the point here: a plan key is
 # survey-precise, a concession key is a rough historical grid that even when
@@ -118,6 +132,7 @@ CONFIDENCE = {
     M_GEOCODE_CACHED: 0.7,
     M_RESOLVER: 0.95,
     M_RESOLVER_CANDIDATE: 0.5,
+    M_PARTY: 1.0,
 }
 
 # Methods too weak to establish parcel membership on their own. A concession

@@ -29,6 +29,7 @@ Callable standalone (no full compile needed):
 from __future__ import annotations
 
 import json
+import os
 import re
 import sqlite3
 from collections import Counter, defaultdict
@@ -44,6 +45,41 @@ def entity_fingerprint(name: str) -> str:
     if not name:
         return ""
     return " ".join(_FP_STRIP.sub("", name.upper()).split()).strip()
+
+
+_CLEAN_GW = os.path.join(
+    os.path.dirname(__file__), "..", "..", "clean-data", "gw")
+
+
+def _iter_gw_clean():
+    """Yield (gw_id, clean record) for GW. Silent when clean-data is absent."""
+    if not os.path.isdir(_CLEAN_GW):
+        return
+    for fname in sorted(os.listdir(_CLEAN_GW)):
+        if not fname.endswith(".json") or fname.startswith("_"):
+            continue
+        try:
+            with open(os.path.join(_CLEAN_GW, fname)) as f:
+                rec = json.load(f)
+        except (json.JSONDecodeError, OSError):
+            continue
+        if rec.get("source_id"):
+            yield rec["source_id"], rec
+
+
+def _iter_gw_owner_blocks():
+    for gw_id, rec in _iter_gw_clean():
+        block = rec.get("owners")
+        if block:
+            yield gw_id, block
+
+
+def _iter_gw_last_sale_parties():
+    for gw_id, rec in _iter_gw_clean():
+        ls = rec.get("last_sale") or {}
+        name = (ls.get("party_to") or "").strip()
+        if name:
+            yield gw_id, name, ls.get("date")
 
 
 def _parse_json_array(raw):
@@ -143,6 +179,40 @@ def run_entities_pass(conn: sqlite3.Connection) -> dict:
             fp = entity_fingerprint(party["name"])
             if fp:
                 appearances.append((fp, gw_id, None, "gw_owner", party["name"], None))
+
+    # 6b. GW registry owner names — the AUTHORITATIVE rendering.
+    #
+    # gw_assessments.owner_name above is the MPAC rendering. GW also states the
+    # owners in the land registry block, and 33% of the time the two disagree:
+    # registry says "THE CORPORATION OF THE CITY OF KINGSTON", MPAC says
+    # "KINGSTON CITY", and MPAC is "N/A" on 267 records where registry has real
+    # names. Reading only MPAC meant the authoritative names never became
+    # entities at all.
+    #
+    # These live in clean-data rather than a DB table, so they are read from
+    # there. Every rendering is recorded — deciding which to believe is
+    # downstream work, not this pass's job.
+    for gw_id, block in _iter_gw_owner_blocks():
+        for rendering in block.get("renderings") or []:
+            field = rendering.get("source_field")
+            if field == "gw_mpac":
+                continue  # already covered above, from the DB table
+            for party in rendering.get("parties") or []:
+                fp = entity_fingerprint(party.get("name"))
+                if fp:
+                    appearances.append(
+                        (fp, gw_id, None, f"gw_owner_{field.replace('gw_', '')}",
+                         party["name"], None))
+
+    # 6c. GW "Party To" on the summary card — the buyer of the last recorded
+    # sale, which is a different fact from who holds title now. They differ on
+    # 88% of the records where both exist.
+    for gw_id, name, sale_date in _iter_gw_last_sale_parties():
+        for p in split_parties(name) or [{"name": name}]:
+            fp = entity_fingerprint(p["name"])
+            if fp:
+                appearances.append(
+                    (fp, gw_id, "buyer", "gw_last_sale_party", p["name"], sale_date))
 
     # 7. GW sales history — PREVIOUS owners, with the date they bought.
     #

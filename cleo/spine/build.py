@@ -477,34 +477,10 @@ def build_gw(acc, limit=None):
         # entity. Recorded as an identity_address-free party role: it says who
         # owns the land, never where the land is, so it is excluded from
         # parcel traversal.
-        # Keyed on the entity fingerprint, so the location spine and the party
-        # graph meet: this link joins straight to `entities.fingerprint`.
-        #
-        # EVERY rendering emits links, not just the canonical one. GW names the
-        # owners three times and they disagree — registry says "THE CORPORATION
-        # OF THE CITY OF KINGSTON", MPAC says "KINGSTON CITY". Both are things
-        # a source asserted. Linking only the canonical list buried 600 named
-        # parties and baked "which rendering do I believe" into the link layer,
-        # which is deliberation. The spine records assertions; deciding those
-        # two names are one company happens downstream, with all the evidence
-        # visible.
-        owners = d.get("owners") or {}
-        canonical_source = owners.get("source")
-        seen_party = set()
-        for rendering in owners.get("renderings") or []:
-            field = rendering.get("source_field")
-            for party in rendering.get("parties") or []:
-                name = (party.get("name") or "").strip()
-                fp = entity_fingerprint(name)
-                if not fp or (fp, field) in seen_party:
-                    continue
-                seen_party.add((fp, field))
-                acc.link("gw", sid, "party", fp, R.GW_OWNER, R.M_GW_RAW,
-                         {"name": name, "kind": party.get("kind"),
-                          "source_field": field,
-                          "is_canonical": field == canonical_source,
-                          "truncated": rendering.get("truncated", False),
-                          "registry_mpac_agree": owners.get("registry_mpac_agree")})
+        # Owners are NOT emitted here. They come from entity_appearances via
+        # load_party_links() below — one writer, one place. Emitting them here
+        # too duplicated the same assertion in two tables, which is exactly the
+        # drift this whole exercise exists to prevent.
 
         # Legal descriptions, parsed with the GW dialect.
         site = d.get("site") or {}
@@ -561,6 +537,40 @@ def load_parcels(acc, limit=None, verbose=True):
         if verbose and n % 40000 == 0:
             print(f"    parcels {n:,} ({time.time()-t0:.0f}s)", flush=True)
     return n
+
+
+# ------------------------------------------------------------ party links
+
+def load_party_links(acc, conn):
+    """Bring every party assertion onto the spine from entity_appearances.
+
+    THE MERGE. `links` is the single spine. It is built from clean-data for
+    location assertions and from entity_appearances for party assertions —
+    the same pattern, one table, one role vocabulary, one traversal.
+
+    entity_appearances stays as the party source-of-record so Gate B and
+    discovery_v2 keep working unchanged; the flow is strictly one-directional
+    (entity_appearances -> links), so there is a single writer and the two
+    cannot disagree. When Gate B retires entity_appearances, this reads from
+    wherever it goes instead and nothing else moves.
+
+    Keyed on the entity fingerprint, so a party link joins straight to
+    `entities.fingerprint` — which is what lets a question like "which parcels
+    does this company touch" cross from the party half to the location half in
+    one hop.
+    """
+    rows = conn.execute(
+        "SELECT fingerprint, source_id, side, role, raw_name, sale_date "
+        "FROM entity_appearances"
+    ).fetchall()
+    for fp, sid, side, role, raw, sale_date in rows:
+        if not fp:
+            continue
+        source_type = "gw" if str(sid).startswith("GW") else "rt"
+        acc.link(source_type, sid, "entity", fp, f"party_{role}", R.M_PARTY,
+                 {"name": raw, "side": side, "bucket": role,
+                  "sale_date": sale_date})
+    return len(rows)
 
 
 # ------------------------------------------------------ resolver candidates
@@ -695,6 +705,11 @@ def build(limit=None, verbose=True):
     acc.flush_all()
 
     if verbose:
+        print("  party links from entity_appearances...")
+    n_party = load_party_links(acc, conn)
+    acc.flush_all()
+
+    if verbose:
         print("  attaching cached geocodes...")
     hits, misses = attach_geocodes(conn, verbose)
 
@@ -709,6 +724,7 @@ def build(limit=None, verbose=True):
         print(f"Done in {elapsed:.0f}s")
         print(f"  rt={n_rt:,} gw={n_gw:,} osm={n_osm:,} parcels={n_parcels:,}")
         print(f"  resolver: {kept:,} resolved, {cands:,} candidates recovered")
+        print(f"  party links: {n_party:,}")
         print(f"  geocodes attached: {hits:,} hit, {misses:,} miss")
         print(f"  rejects: {acc.n_rejects:,}")
         for t, c in counts.items():

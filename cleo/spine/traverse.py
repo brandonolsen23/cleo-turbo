@@ -19,7 +19,7 @@ on what evidence.
 
 import json
 
-from .roles import LOCATION_ROLES, MAILING_ROLES, WEAK_METHODS
+from .roles import LOCATION_ROLES, MAILING_ROLES, PARTY_ROLES, WEAK_METHODS
 
 
 def _placeholders(n):
@@ -115,6 +115,60 @@ def parcels_for_source(conn, source_id, include_weak=False):
 def mailing_addresses_for_source(conn, source_id):
     """The HQ side. Queryable on purpose — just never a path to a parcel."""
     return links_for_source(conn, source_id, roles=tuple(sorted(MAILING_ROLES)))
+
+
+# ------------------------------------------------------------ party side
+
+def parties_for_source(conn, source_id):
+    """Every entity a source named, in every bucket it named them in.
+
+    Deliberately not deduped to a winner. GW names the owners three times and
+    the renderings disagree; RT names a side as a registered party, a trade
+    name and a c/o. All of it is returned; deciding they are one company is
+    downstream work.
+    """
+    return links_for_source(conn, source_id, roles=tuple(sorted(PARTY_ROLES)))
+
+
+def sources_for_party(conn, fingerprint, roles=None):
+    """Every record that named this entity. Fingerprint, not ENT_ id —
+    `links.identity_key` joins straight to `entities.fingerprint`."""
+    return sources_for_identity(
+        conn, "entity", fingerprint,
+        roles=tuple(sorted(roles or PARTY_ROLES)))
+
+
+def parcels_for_party(conn, fingerprint, include_weak=False, limit=None):
+    """The whole reason parties are on the spine: company -> land, two hops.
+
+    party link -> source record -> location link -> parcel. Crosses from the
+    party half of the graph to the location half without leaving the table.
+
+    One SQL statement on purpose. The naive version — fetch the party's
+    records, then call parcels_for_source() on each — is one round trip per
+    record, and the largest entities appear on tens of thousands of records.
+    """
+    roles = tuple(sorted(LOCATION_ROLES))
+    sql = f"""
+        SELECT p.identity_key AS arn,
+               MAX(p.confidence) AS confidence,
+               COUNT(DISTINCT p.source_id) AS n_sources
+        FROM links party
+        JOIN links p ON p.source_id = party.source_id
+        WHERE party.identity_type = 'entity'
+          AND party.identity_key = ?
+          AND p.identity_type = 'parcel'
+          AND p.role IN ({_placeholders(len(roles))})
+    """
+    args = [fingerprint, *roles]
+    if not include_weak:
+        sql += f" AND p.method NOT IN ({_placeholders(len(WEAK_METHODS))})"
+        args += sorted(WEAK_METHODS)
+    sql += " GROUP BY p.identity_key ORDER BY confidence DESC, n_sources DESC"
+    if limit:
+        sql += " LIMIT ?"
+        args.append(limit)
+    return {r["arn"]: dict(r) for r in conn.execute(sql, args).fetchall()}
 
 
 def assert_no_mailing_path(conn, source_id):

@@ -200,25 +200,69 @@ def test_all_roles_are_known(conn):
     assert seen <= known, f"unknown roles: {seen - known}"
 
 
-def test_owner_links_join_to_the_party_graph(conn):
-    """gw_owner is keyed on the entity fingerprint, so the location spine and
-    the party graph meet. A link that joins nothing is a link that lies."""
+def test_party_links_join_to_the_party_graph(conn):
+    """Party links are keyed on the entity fingerprint, so the location spine
+    and the party graph meet. A link that joins nothing is a link that lies."""
     total = conn.execute(
-        "SELECT COUNT(*) FROM links WHERE role='gw_owner'").fetchone()[0]
+        "SELECT COUNT(*) FROM links WHERE identity_type='entity'").fetchone()[0]
     if not total:
-        pytest.skip("no owner links")
+        pytest.skip("no party links")
     joined = conn.execute(
         "SELECT COUNT(*) FROM links l JOIN entities e ON e.fingerprint = l.identity_key "
-        "WHERE l.role='gw_owner'").fetchone()[0]
-    assert joined / total > 0.9, f"only {joined}/{total} owner links reach an entity"
+        "WHERE l.identity_type='entity'").fetchone()[0]
+    assert joined == total, f"only {joined}/{total} party links reach an entity"
 
 
-def test_owner_role_is_never_a_path_to_a_parcel(conn):
+def test_party_links_mirror_entity_appearances_exactly(conn):
+    """One writer, one direction: entity_appearances -> links.
+
+    The merge is only safe if the two cannot disagree. They cannot drift
+    apart on their own — the builder derives one from the other in a single
+    pass — so any inequality here means something wrote to `links` directly,
+    which is the failure mode this gate exists to catch.
+    """
+    a = conn.execute(
+        "SELECT COUNT(*) FROM entity_appearances WHERE fingerprint != ''"
+    ).fetchone()[0]
+    b = conn.execute(
+        "SELECT COUNT(*) FROM links WHERE identity_type='entity'").fetchone()[0]
+    assert a == b, f"entity_appearances {a:,} != party links {b:,}"
+
+
+def test_party_roles_are_never_a_path_to_a_parcel(conn):
     """Two properties sharing an owner are related — but not by being the same
     land. Same discipline as mailing addresses."""
     from cleo.spine.roles import LOCATION_ROLES as LOC
-    from cleo.spine.roles import GW_OWNER
-    assert GW_OWNER not in LOC
+    from cleo.spine.roles import PARTY_ROLES as PARTY
+    assert not (PARTY & LOC)
+    rel = related_sources(conn, "RT79077")
+    for sid, info in rel.items():
+        for identity_type, _key, _m, _c in info["via"]:
+            assert identity_type != "entity", (
+                f"{sid} reached through a party, not through land")
+
+
+def test_the_old_gw_owner_role_is_gone(conn):
+    """Owners were emitted twice — once by build_gw(), once by the party pass.
+
+    The same assertion in two shapes is the drift this exercise exists to
+    prevent, so the duplicate emission was removed rather than reconciled.
+    """
+    n = conn.execute(
+        "SELECT COUNT(*) FROM links WHERE role='gw_owner'").fetchone()[0]
+    assert n == 0, f"{n} links still use the pre-merge gw_owner role"
+
+
+def test_a_company_reaches_land_in_two_hops(conn):
+    """The point of putting parties on the spine: party -> record -> parcel,
+    without leaving the table."""
+    from cleo.spine.traverse import parcels_for_party
+    fp = conn.execute(
+        "SELECT identity_key FROM links WHERE identity_type='entity' "
+        "AND role='party_gw_owner_registry' "
+        "GROUP BY identity_key ORDER BY COUNT(DISTINCT source_id) DESC LIMIT 1"
+    ).fetchone()[0]
+    assert len(parcels_for_party(conn, fp)) > 0
 
 
 def test_geometry_only_comes_from_the_parcel_cache(conn):
@@ -268,23 +312,39 @@ def test_owner_links_record_every_rendering_not_a_winner(conn):
 
     GW names the owners three times and they disagree — registry says
     "THE CORPORATION OF THE CITY OF KINGSTON", MPAC says "KINGSTON CITY".
-    Linking only the canonical list buried 600 named parties and baked
-    "which rendering do I believe" into the link layer. Every rendering
-    gets a link; deciding they are one company happens downstream.
+    Linking only one rendering buried 600 named parties and baked "which
+    rendering do I believe" into the link layer. Each rendering now gets its
+    own role, so all three survive; deciding they are one company happens
+    downstream.
     """
-    fields = {
+    roles = {
         r[0] for r in conn.execute(
-            "SELECT DISTINCT json_extract(evidence_json,'$.source_field') "
-            "FROM links WHERE role='gw_owner'")
+            "SELECT DISTINCT role FROM links WHERE role LIKE 'party_gw_owner%'")
     }
-    assert {"gw_registry", "gw_mpac"} <= fields, f"only {fields} assert ownership"
+    assert {"party_gw_owner", "party_gw_owner_registry",
+            "party_gw_owner_summary"} <= roles, f"only {roles} assert ownership"
 
 
-def test_owner_links_mark_which_rendering_is_canonical(conn):
-    """The canonical choice is recorded as evidence, not enforced by omission."""
+def test_disagreeing_renderings_both_survive(conn):
+    """The Kingston case, asserted directly. Both names must be linked to the
+    same GW record — one entity each, neither dropped for the other."""
+    names = {
+        r[0] for r in conn.execute(
+            "SELECT identity_key FROM links WHERE identity_type='entity' "
+            "AND source_id = (SELECT source_id FROM links "
+            "  WHERE identity_key='KINGSTON CITY' LIMIT 1)"
+            "AND role LIKE 'party_gw_owner%'")
+    }
+    if not names:
+        pytest.skip("Kingston record not in this build")
+    assert "KINGSTON CITY" in names
+    assert "THE CORPORATION OF THE CITY OF KINGSTON" in names
+
+
+def test_party_links_carry_the_raw_name_as_evidence(conn):
+    """The fingerprint is lossy by design (uppercased, punctuation stripped).
+    The name the source actually printed has to survive somewhere."""
     n = conn.execute(
-        "SELECT COUNT(*) FROM links WHERE role='gw_owner' "
-        "AND json_extract(evidence_json,'$.is_canonical') = 1").fetchone()[0]
-    total = conn.execute(
-        "SELECT COUNT(*) FROM links WHERE role='gw_owner'").fetchone()[0]
-    assert 0 < n < total, "canonical flag should mark some links, not all or none"
+        "SELECT COUNT(*) FROM links WHERE identity_type='entity' "
+        "AND json_extract(evidence_json,'$.name') IS NULL").fetchone()[0]
+    assert n == 0, f"{n} party links lost the raw name"
