@@ -1,0 +1,7011 @@
+{
+ "rt": {
+  "records": 126700,
+  "total_files": 126700,
+  "fields": [
+   {
+    "field": "",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "broker",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "broker.brokers[]",
+    "present_in": 153256,
+    "nonempty_in": 48247,
+    "present_pct": 120.96,
+    "fill_pct": 38.08,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "broker.brokers[].agents[]",
+    "present_in": 64871,
+    "nonempty_in": 63600,
+    "present_pct": 51.2,
+    "fill_pct": 50.2,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "Paul Miceli"
+   },
+   {
+    "field": "broker.brokers[].brokerage",
+    "present_in": 26556,
+    "nonempty_in": 25732,
+    "present_pct": 20.96,
+    "fill_pct": 20.31,
+    "types": [
+     "str"
+    ],
+    "sample": "Vanguard Realty"
+   },
+   {
+    "field": "broker.brokers[].phone",
+    "present_in": 26556,
+    "nonempty_in": 25537,
+    "present_pct": 20.96,
+    "fill_pct": 20.16,
+    "types": [
+     "str"
+    ],
+    "sample": "416-879-9004"
+   },
+   {
+    "field": "buyer",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "buyer.address",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "buyer.address.building_names[]",
+    "present_in": 128791,
+    "nonempty_in": 4065,
+    "present_pct": 101.65,
+    "fill_pct": 3.21,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "Block Two Office Building"
+   },
+   {
+    "field": "buyer.address.city",
+    "present_in": 126700,
+    "nonempty_in": 119021,
+    "present_pct": 100.0,
+    "fill_pct": 93.94,
+    "types": [
+     "str"
+    ],
+    "sample": "Straffordville"
+   },
+   {
+    "field": "buyer.address.components",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "buyer.address.components.street_direction",
+    "present_in": 126700,
+    "nonempty_in": 18115,
+    "present_pct": 100.0,
+    "fill_pct": 14.3,
+    "types": [
+     "str"
+    ],
+    "sample": "East"
+   },
+   {
+    "field": "buyer.address.components.street_name",
+    "present_in": 126700,
+    "nonempty_in": 115714,
+    "present_pct": 100.0,
+    "fill_pct": 91.33,
+    "types": [
+     "str"
+    ],
+    "sample": "Heritage"
+   },
+   {
+    "field": "buyer.address.components.street_number",
+    "present_in": 126700,
+    "nonempty_in": 115328,
+    "present_pct": 100.0,
+    "fill_pct": 91.02,
+    "types": [
+     "str"
+    ],
+    "sample": "54148"
+   },
+   {
+    "field": "buyer.address.components.street_suffix",
+    "present_in": 126700,
+    "nonempty_in": 105997,
+    "present_pct": 100.0,
+    "fill_pct": 83.66,
+    "types": [
+     "str"
+    ],
+    "sample": "Line"
+   },
+   {
+    "field": "buyer.address.components.suite_number",
+    "present_in": 126700,
+    "nonempty_in": 44804,
+    "present_pct": 100.0,
+    "fill_pct": 35.36,
+    "types": [
+     "str"
+    ],
+    "sample": "101"
+   },
+   {
+    "field": "buyer.address.components.suite_type",
+    "present_in": 126700,
+    "nonempty_in": 44819,
+    "present_pct": 100.0,
+    "fill_pct": 35.37,
+    "types": [
+     "str"
+    ],
+    "sample": "Suite"
+   },
+   {
+    "field": "buyer.address.country",
+    "present_in": 126700,
+    "nonempty_in": 730,
+    "present_pct": 100.0,
+    "fill_pct": 0.58,
+    "types": [
+     "str"
+    ],
+    "sample": "Hong Kong"
+   },
+   {
+    "field": "buyer.address.display",
+    "present_in": 126700,
+    "nonempty_in": 119073,
+    "present_pct": 100.0,
+    "fill_pct": 93.98,
+    "types": [
+     "str"
+    ],
+    "sample": "54148 Heritage Line"
+   },
+   {
+    "field": "buyer.address.geocode_string",
+    "present_in": 126700,
+    "nonempty_in": 115267,
+    "present_pct": 100.0,
+    "fill_pct": 90.98,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "54148 Heritage Line, Straffordville, Ontario N0J 1Y0, Canada"
+   },
+   {
+    "field": "buyer.address.modifiers[]",
+    "present_in": 128055,
+    "nonempty_in": 2710,
+    "present_pct": 101.07,
+    "fill_pct": 2.14,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "Suite 2007"
+   },
+   {
+    "field": "buyer.address.original_lines[]",
+    "present_in": 249007,
+    "nonempty_in": 241380,
+    "present_pct": 196.53,
+    "fill_pct": 190.51,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "54148 Heritage Line"
+   },
+   {
+    "field": "buyer.address.postal",
+    "present_in": 126700,
+    "nonempty_in": 118476,
+    "present_pct": 100.0,
+    "fill_pct": 93.51,
+    "types": [
+     "str"
+    ],
+    "sample": "N0J 1Y0"
+   },
+   {
+    "field": "buyer.address.province",
+    "present_in": 126700,
+    "nonempty_in": 119022,
+    "present_pct": 100.0,
+    "fill_pct": 93.94,
+    "types": [
+     "str"
+    ],
+    "sample": "Ontario"
+   },
+   {
+    "field": "buyer.address.search_keys[]",
+    "present_in": 355229,
+    "nonempty_in": 347602,
+    "present_pct": 280.37,
+    "fill_pct": 274.35,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "54148 heritage line"
+   },
+   {
+    "field": "buyer.care_of",
+    "present_in": 126700,
+    "nonempty_in": 2528,
+    "present_pct": 100.0,
+    "fill_pct": 2.0,
+    "types": [
+     "NoneType",
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "buyer.care_of.text",
+    "present_in": 2528,
+    "nonempty_in": 2528,
+    "present_pct": 2.0,
+    "fill_pct": 2.0,
+    "types": [
+     "str"
+    ],
+    "sample": "Levy Zavet PC"
+   },
+   {
+    "field": "buyer.care_of.type",
+    "present_in": 2528,
+    "nonempty_in": 2528,
+    "present_pct": 2.0,
+    "fill_pct": 2.0,
+    "types": [
+     "str"
+    ],
+    "sample": "law_firm"
+   },
+   {
+    "field": "buyer.companies[]",
+    "present_in": 133236,
+    "nonempty_in": 12944,
+    "present_pct": 105.16,
+    "fill_pct": 10.22,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "All Seniors Care Living Centres Ltd"
+   },
+   {
+    "field": "buyer.contacts[]",
+    "present_in": 244245,
+    "nonempty_in": 233998,
+    "present_pct": 192.77,
+    "fill_pct": 184.69,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "buyer.contacts[].name",
+    "present_in": 117545,
+    "nonempty_in": 117545,
+    "present_pct": 92.77,
+    "fill_pct": 92.77,
+    "types": [
+     "str"
+    ],
+    "sample": "Harm Schipper"
+   },
+   {
+    "field": "buyer.contacts[].title",
+    "present_in": 117545,
+    "nonempty_in": 116366,
+    "present_pct": 92.77,
+    "fill_pct": 91.84,
+    "types": [
+     "str"
+    ],
+    "sample": "pres"
+   },
+   {
+    "field": "buyer.law_firms[]",
+    "present_in": 127555,
+    "nonempty_in": 1708,
+    "present_pct": 100.67,
+    "fill_pct": 1.35,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "Montreal, PQ"
+   },
+   {
+    "field": "buyer.parties[]",
+    "present_in": 260566,
+    "nonempty_in": 260564,
+    "present_pct": 205.66,
+    "fill_pct": 205.65,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "buyer.parties[].name",
+    "present_in": 133866,
+    "nonempty_in": 133866,
+    "present_pct": 105.66,
+    "fill_pct": 105.66,
+    "types": [
+     "str"
+    ],
+    "sample": "Springerhill Farms Inc"
+   },
+   {
+    "field": "buyer.phone",
+    "present_in": 126700,
+    "nonempty_in": 56913,
+    "present_pct": 100.0,
+    "fill_pct": 44.92,
+    "types": [
+     "str"
+    ],
+    "sample": "519-866-3217"
+   },
+   {
+    "field": "buyer.trade_name",
+    "present_in": 126700,
+    "nonempty_in": 16338,
+    "present_pct": 100.0,
+    "fill_pct": 12.9,
+    "types": [
+     "str"
+    ],
+    "sample": "Dole Contracting Inc"
+   },
+   {
+    "field": "compiled_at",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "2026-08-06T15:43:07.207575+00:00"
+   },
+   {
+    "field": "consideration",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "consideration.cash",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "int"
+    ],
+    "sample": "3265048"
+   },
+   {
+    "field": "consideration.charges[]",
+    "present_in": 219954,
+    "nonempty_in": 163315,
+    "present_pct": 173.6,
+    "fill_pct": 128.9,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "consideration.charges[].chargee",
+    "present_in": 93254,
+    "nonempty_in": 93246,
+    "present_pct": 73.6,
+    "fill_pct": 73.6,
+    "types": [
+     "str"
+    ],
+    "sample": "Royal Bank of Canada"
+   },
+   {
+    "field": "consideration.charges[].chargees[]",
+    "present_in": 103,
+    "nonempty_in": 101,
+    "present_pct": 0.08,
+    "fill_pct": 0.08,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "Royal Bank of Canada"
+   },
+   {
+    "field": "consideration.charges[].due",
+    "present_in": 93254,
+    "nonempty_in": 93248,
+    "present_pct": 73.6,
+    "fill_pct": 73.6,
+    "types": [
+     "str"
+    ],
+    "sample": "06/01/2019"
+   },
+   {
+    "field": "consideration.charges[].principal",
+    "present_in": 93254,
+    "nonempty_in": 93248,
+    "present_pct": 73.6,
+    "fill_pct": 73.6,
+    "types": [
+     "NoneType",
+     "int"
+    ],
+    "sample": "1700000"
+   },
+   {
+    "field": "consideration.charges[].rate",
+    "present_in": 93254,
+    "nonempty_in": 89290,
+    "present_pct": 73.6,
+    "fill_pct": 70.47,
+    "types": [
+     "str"
+    ],
+    "sample": "18.0% per annum."
+   },
+   {
+    "field": "consideration.charges[].registered",
+    "present_in": 93254,
+    "nonempty_in": 93231,
+    "present_pct": 73.6,
+    "fill_pct": 73.58,
+    "types": [
+     "str"
+    ],
+    "sample": "05/05/2014"
+   },
+   {
+    "field": "consideration.chattels",
+    "present_in": 126700,
+    "nonempty_in": 1680,
+    "present_pct": 100.0,
+    "fill_pct": 1.33,
+    "types": [
+     "NoneType",
+     "int"
+    ],
+    "sample": "40000"
+   },
+   {
+    "field": "consideration.debt",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "int"
+    ],
+    "sample": "0"
+   },
+   {
+    "field": "consideration.other",
+    "present_in": 126700,
+    "nonempty_in": 4742,
+    "present_pct": 100.0,
+    "fill_pct": 3.74,
+    "types": [
+     "NoneType",
+     "int"
+    ],
+    "sample": "670001"
+   },
+   {
+    "field": "description",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "description.description",
+    "present_in": 126700,
+    "nonempty_in": 61960,
+    "present_pct": 100.0,
+    "fill_pct": 48.9,
+    "types": [
+     "str"
+    ],
+    "sample": "Industrial Mall - 14 ft clr; 14 tenants 43,612 sf @ $69\n\n10% office\n14 truck level doors\nFully lease"
+   },
+   {
+    "field": "description.figures[]",
+    "present_in": 74,
+    "nonempty_in": 0,
+    "present_pct": 0.06,
+    "fill_pct": 0.0,
+    "types": [
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "description.more_info_url",
+    "present_in": 126700,
+    "nonempty_in": 9872,
+    "present_pct": 100.0,
+    "fill_pct": 7.79,
+    "types": [
+     "str"
+    ],
+    "sample": "/assets/files/RT10/RT1000/RT100002/mi.pdf"
+   },
+   {
+    "field": "photos",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "photos.aerial_photo_urls[]",
+    "present_in": 221404,
+    "nonempty_in": 126272,
+    "present_pct": 174.75,
+    "fill_pct": 99.66,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "/assets/files/RT10/RT1052/RT105227/air1.jpg"
+   },
+   {
+    "field": "photos.standalone_photo_url",
+    "present_in": 126700,
+    "nonempty_in": 12795,
+    "present_pct": 100.0,
+    "fill_pct": 10.1,
+    "types": [
+     "str"
+    ],
+    "sample": "/assets/files/RT1/RT122/RT12216/photo.jpg"
+   },
+   {
+    "field": "photos.street_photo_urls[]",
+    "present_in": 257415,
+    "nonempty_in": 175194,
+    "present_pct": 203.17,
+    "fill_pct": 138.27,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "http://realtrack.cachefly.net/photos/RT10/RT1000/RT100001/0518_145612.jpg"
+   },
+   {
+    "field": "property",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.address_groups[]",
+    "present_in": 253654,
+    "nonempty_in": 253654,
+    "present_pct": 200.2,
+    "fill_pct": 200.2,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.address_groups[].address_count",
+    "present_in": 126955,
+    "nonempty_in": 126955,
+    "present_pct": 100.2,
+    "fill_pct": 100.2,
+    "types": [
+     "int"
+    ],
+    "sample": "1"
+   },
+   {
+    "field": "property.address_groups[].group_index",
+    "present_in": 126955,
+    "nonempty_in": 126955,
+    "present_pct": 100.2,
+    "fill_pct": 100.2,
+    "types": [
+     "int"
+    ],
+    "sample": "0"
+   },
+   {
+    "field": "property.address_groups[].legal_count",
+    "present_in": 126955,
+    "nonempty_in": 126955,
+    "present_pct": 100.2,
+    "fill_pct": 100.2,
+    "types": [
+     "int"
+    ],
+    "sample": "0"
+   },
+   {
+    "field": "property.address_groups[].name",
+    "present_in": 126955,
+    "nonempty_in": 19358,
+    "present_pct": 100.2,
+    "fill_pct": 15.28,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "Hazeldean Road Hartin Street"
+   },
+   {
+    "field": "property.addresses[]",
+    "present_in": 291773,
+    "nonempty_in": 291773,
+    "present_pct": 230.29,
+    "fill_pct": 230.29,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.addresses[].components",
+    "present_in": 165073,
+    "nonempty_in": 165073,
+    "present_pct": 130.29,
+    "fill_pct": 130.29,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.addresses[].components.street_direction",
+    "present_in": 165073,
+    "nonempty_in": 20920,
+    "present_pct": 130.29,
+    "fill_pct": 16.51,
+    "types": [
+     "str"
+    ],
+    "sample": "West"
+   },
+   {
+    "field": "property.addresses[].components.street_name",
+    "present_in": 165073,
+    "nonempty_in": 164971,
+    "present_pct": 130.29,
+    "fill_pct": 130.21,
+    "types": [
+     "str"
+    ],
+    "sample": "Norwich"
+   },
+   {
+    "field": "property.addresses[].components.street_number",
+    "present_in": 165073,
+    "nonempty_in": 119545,
+    "present_pct": 130.29,
+    "fill_pct": 94.35,
+    "types": [
+     "str"
+    ],
+    "sample": "325149"
+   },
+   {
+    "field": "property.addresses[].components.street_suffix",
+    "present_in": 165073,
+    "nonempty_in": 123677,
+    "present_pct": 130.29,
+    "fill_pct": 97.61,
+    "types": [
+     "str"
+    ],
+    "sample": "Road"
+   },
+   {
+    "field": "property.addresses[].components.suite_number",
+    "present_in": 165073,
+    "nonempty_in": 1941,
+    "present_pct": 130.29,
+    "fill_pct": 1.53,
+    "types": [
+     "str"
+    ],
+    "sample": "1"
+   },
+   {
+    "field": "property.addresses[].components.suite_type",
+    "present_in": 165073,
+    "nonempty_in": 1941,
+    "present_pct": 130.29,
+    "fill_pct": 1.53,
+    "types": [
+     "str"
+    ],
+    "sample": "Unit"
+   },
+   {
+    "field": "property.addresses[].display",
+    "present_in": 165073,
+    "nonempty_in": 165073,
+    "present_pct": 130.29,
+    "fill_pct": 130.29,
+    "types": [
+     "str"
+    ],
+    "sample": "325149 Norwich Road"
+   },
+   {
+    "field": "property.addresses[].geocodable",
+    "present_in": 165073,
+    "nonempty_in": 165073,
+    "present_pct": 130.29,
+    "fill_pct": 130.29,
+    "types": [
+     "bool"
+    ],
+    "sample": "True"
+   },
+   {
+    "field": "property.addresses[].geocode_string",
+    "present_in": 165073,
+    "nonempty_in": 119456,
+    "present_pct": 130.29,
+    "fill_pct": 94.28,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "325149 Norwich Road, Norwich, Ontario N0J 1P0, Canada"
+   },
+   {
+    "field": "property.addresses[].group_index",
+    "present_in": 165072,
+    "nonempty_in": 165072,
+    "present_pct": 130.29,
+    "fill_pct": 130.29,
+    "types": [
+     "int"
+    ],
+    "sample": "0"
+   },
+   {
+    "field": "property.addresses[].group_role",
+    "present_in": 165072,
+    "nonempty_in": 165072,
+    "present_pct": 130.29,
+    "fill_pct": 130.29,
+    "types": [
+     "str"
+    ],
+    "sample": "address"
+   },
+   {
+    "field": "property.addresses[].legal_identifiers[]",
+    "present_in": 37006,
+    "nonempty_in": 35902,
+    "present_pct": 29.21,
+    "fill_pct": 28.34,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.addresses[].legal_identifiers[].blocks[]",
+    "present_in": 18024,
+    "nonempty_in": 129,
+    "present_pct": 14.23,
+    "fill_pct": 0.1,
+    "types": [
+     "int",
+     "list"
+    ],
+    "sample": "81"
+   },
+   {
+    "field": "property.addresses[].legal_identifiers[].concession",
+    "present_in": 17951,
+    "nonempty_in": 9264,
+    "present_pct": 14.17,
+    "fill_pct": 7.31,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "3"
+   },
+   {
+    "field": "property.addresses[].legal_identifiers[].instruments[]",
+    "present_in": 17951,
+    "nonempty_in": 0,
+    "present_pct": 14.17,
+    "fill_pct": 0.0,
+    "types": [
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.addresses[].legal_identifiers[].is_condo",
+    "present_in": 17951,
+    "nonempty_in": 17951,
+    "present_pct": 14.17,
+    "fill_pct": 14.17,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "property.addresses[].legal_identifiers[].is_exception",
+    "present_in": 17951,
+    "nonempty_in": 17951,
+    "present_pct": 14.17,
+    "fill_pct": 14.17,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "property.addresses[].legal_identifiers[].level",
+    "present_in": 17951,
+    "nonempty_in": 0,
+    "present_pct": 14.17,
+    "fill_pct": 0.0,
+    "types": [
+     "NoneType"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.addresses[].legal_identifiers[].lots[]",
+    "present_in": 32610,
+    "nonempty_in": 24400,
+    "present_pct": 25.74,
+    "fill_pct": 19.26,
+    "types": [
+     "int",
+     "list"
+    ],
+    "sample": "9"
+   },
+   {
+    "field": "property.addresses[].legal_identifiers[].part_lot",
+    "present_in": 17951,
+    "nonempty_in": 17951,
+    "present_pct": 14.17,
+    "fill_pct": 14.17,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "property.addresses[].legal_identifiers[].parts[]",
+    "present_in": 18085,
+    "nonempty_in": 211,
+    "present_pct": 14.27,
+    "fill_pct": 0.17,
+    "types": [
+     "int",
+     "list"
+    ],
+    "sample": "1"
+   },
+   {
+    "field": "property.addresses[].legal_identifiers[].plan",
+    "present_in": 17951,
+    "nonempty_in": 1472,
+    "present_pct": 14.17,
+    "fill_pct": 1.16,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "43M-1947"
+   },
+   {
+    "field": "property.addresses[].legal_identifiers[].plan_type",
+    "present_in": 17951,
+    "nonempty_in": 1472,
+    "present_pct": 14.17,
+    "fill_pct": 1.16,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "subdivision"
+   },
+   {
+    "field": "property.addresses[].legal_identifiers[].raw_lines[]",
+    "present_in": 35902,
+    "nonempty_in": 35902,
+    "present_pct": 28.34,
+    "fill_pct": 28.34,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "CONC 3"
+   },
+   {
+    "field": "property.addresses[].legal_identifiers[].units[]",
+    "present_in": 17951,
+    "nonempty_in": 0,
+    "present_pct": 14.17,
+    "fill_pct": 0.0,
+    "types": [
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.addresses[].legal_keys[]",
+    "present_in": 23949,
+    "nonempty_in": 8870,
+    "present_pct": 18.9,
+    "fill_pct": 7.0,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "43M-1947"
+   },
+   {
+    "field": "property.addresses[].original",
+    "present_in": 165073,
+    "nonempty_in": 165073,
+    "present_pct": 130.29,
+    "fill_pct": 130.29,
+    "types": [
+     "str"
+    ],
+    "sample": "325149 NORWICH RD"
+   },
+   {
+    "field": "property.addresses[].search_keys[]",
+    "present_in": 472440,
+    "nonempty_in": 472440,
+    "present_pct": 372.88,
+    "fill_pct": 372.88,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "325149 norwich road"
+   },
+   {
+    "field": "property.addresses[].type",
+    "present_in": 165073,
+    "nonempty_in": 165073,
+    "present_pct": 130.29,
+    "fill_pct": 130.29,
+    "types": [
+     "str"
+    ],
+    "sample": "street_address"
+   },
+   {
+    "field": "property.addresses[].variations[]",
+    "present_in": 197947,
+    "nonempty_in": 43832,
+    "present_pct": 156.23,
+    "fill_pct": 34.6,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.addresses[].variations[].display",
+    "present_in": 32874,
+    "nonempty_in": 32874,
+    "present_pct": 25.95,
+    "fill_pct": 25.95,
+    "types": [
+     "str"
+    ],
+    "sample": "69-71 Selby Road"
+   },
+   {
+    "field": "property.addresses[].variations[].geocode_string",
+    "present_in": 32862,
+    "nonempty_in": 32862,
+    "present_pct": 25.94,
+    "fill_pct": 25.94,
+    "types": [
+     "str"
+    ],
+    "sample": "69-71 Selby Road, Brampton, Ontario L6W 3L4, Canada"
+   },
+   {
+    "field": "property.addresses[].variations[].search_key",
+    "present_in": 32874,
+    "nonempty_in": 32874,
+    "present_pct": 25.95,
+    "fill_pct": 25.95,
+    "types": [
+     "str"
+    ],
+    "sample": "69-71 selby road"
+   },
+   {
+    "field": "property.city",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "Norwich"
+   },
+   {
+    "field": "property.postal",
+    "present_in": 126700,
+    "nonempty_in": 98361,
+    "present_pct": 100.0,
+    "fill_pct": 77.63,
+    "types": [
+     "str"
+    ],
+    "sample": "N0J 1P0"
+   },
+   {
+    "field": "property.region",
+    "present_in": 126700,
+    "nonempty_in": 126275,
+    "present_pct": 100.0,
+    "fill_pct": 99.66,
+    "types": [
+     "str"
+    ],
+    "sample": "Oxford County"
+   },
+   {
+    "field": "seller",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "seller.address",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "seller.address.building_names[]",
+    "present_in": 128645,
+    "nonempty_in": 3781,
+    "present_pct": 101.54,
+    "fill_pct": 2.98,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "The HarbourEdge Centre"
+   },
+   {
+    "field": "seller.address.city",
+    "present_in": 126700,
+    "nonempty_in": 88117,
+    "present_pct": 100.0,
+    "fill_pct": 69.55,
+    "types": [
+     "str"
+    ],
+    "sample": "Toronto"
+   },
+   {
+    "field": "seller.address.components",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "seller.address.components.street_direction",
+    "present_in": 126700,
+    "nonempty_in": 15960,
+    "present_pct": 100.0,
+    "fill_pct": 12.6,
+    "types": [
+     "str"
+    ],
+    "sample": "West"
+   },
+   {
+    "field": "seller.address.components.street_name",
+    "present_in": 126700,
+    "nonempty_in": 84802,
+    "present_pct": 100.0,
+    "fill_pct": 66.93,
+    "types": [
+     "str"
+    ],
+    "sample": "King"
+   },
+   {
+    "field": "seller.address.components.street_number",
+    "present_in": 126700,
+    "nonempty_in": 84312,
+    "present_pct": 100.0,
+    "fill_pct": 66.54,
+    "types": [
+     "str"
+    ],
+    "sample": "150"
+   },
+   {
+    "field": "seller.address.components.street_suffix",
+    "present_in": 126700,
+    "nonempty_in": 78983,
+    "present_pct": 100.0,
+    "fill_pct": 62.34,
+    "types": [
+     "str"
+    ],
+    "sample": "Street"
+   },
+   {
+    "field": "seller.address.components.suite_number",
+    "present_in": 126700,
+    "nonempty_in": 37056,
+    "present_pct": 100.0,
+    "fill_pct": 29.25,
+    "types": [
+     "str"
+    ],
+    "sample": "2420"
+   },
+   {
+    "field": "seller.address.components.suite_type",
+    "present_in": 126700,
+    "nonempty_in": 37074,
+    "present_pct": 100.0,
+    "fill_pct": 29.26,
+    "types": [
+     "str"
+    ],
+    "sample": "Suite"
+   },
+   {
+    "field": "seller.address.country",
+    "present_in": 126700,
+    "nonempty_in": 1117,
+    "present_pct": 100.0,
+    "fill_pct": 0.88,
+    "types": [
+     "str"
+    ],
+    "sample": "United States"
+   },
+   {
+    "field": "seller.address.display",
+    "present_in": 126700,
+    "nonempty_in": 88108,
+    "present_pct": 100.0,
+    "fill_pct": 69.54,
+    "types": [
+     "str"
+    ],
+    "sample": "150 King Street West, Suite 2420"
+   },
+   {
+    "field": "seller.address.geocode_string",
+    "present_in": 126700,
+    "nonempty_in": 84274,
+    "present_pct": 100.0,
+    "fill_pct": 66.51,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "150 King Street West, Toronto, Ontario M5H 1J9, Canada"
+   },
+   {
+    "field": "seller.address.modifiers[]",
+    "present_in": 127715,
+    "nonempty_in": 2030,
+    "present_pct": 100.8,
+    "fill_pct": 1.6,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "Second Floor"
+   },
+   {
+    "field": "seller.address.original_lines[]",
+    "present_in": 217923,
+    "nonempty_in": 179331,
+    "present_pct": 172.0,
+    "fill_pct": 141.54,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "150 King St W, Ste 2420"
+   },
+   {
+    "field": "seller.address.postal",
+    "present_in": 126700,
+    "nonempty_in": 87765,
+    "present_pct": 100.0,
+    "fill_pct": 69.27,
+    "types": [
+     "str"
+    ],
+    "sample": "M5H 1J9"
+   },
+   {
+    "field": "seller.address.province",
+    "present_in": 126700,
+    "nonempty_in": 88121,
+    "present_pct": 100.0,
+    "fill_pct": 69.55,
+    "types": [
+     "str"
+    ],
+    "sample": "Ontario"
+   },
+   {
+    "field": "seller.address.search_keys[]",
+    "present_in": 296059,
+    "nonempty_in": 257467,
+    "present_pct": 233.67,
+    "fill_pct": 203.21,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "150 king street west"
+   },
+   {
+    "field": "seller.care_of",
+    "present_in": 126700,
+    "nonempty_in": 4512,
+    "present_pct": 100.0,
+    "fill_pct": 3.56,
+    "types": [
+     "NoneType",
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "seller.care_of.text",
+    "present_in": 4512,
+    "nonempty_in": 4512,
+    "present_pct": 3.56,
+    "fill_pct": 3.56,
+    "types": [
+     "str"
+    ],
+    "sample": "Anderson & Company, Solicitors"
+   },
+   {
+    "field": "seller.care_of.type",
+    "present_in": 4512,
+    "nonempty_in": 4512,
+    "present_pct": 3.56,
+    "fill_pct": 3.56,
+    "types": [
+     "str"
+    ],
+    "sample": "law_firm"
+   },
+   {
+    "field": "seller.companies[]",
+    "present_in": 132434,
+    "nonempty_in": 11255,
+    "present_pct": 104.53,
+    "fill_pct": 8.88,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "In Trust for RRIFZ046669"
+   },
+   {
+    "field": "seller.contacts[]",
+    "present_in": 193235,
+    "nonempty_in": 131902,
+    "present_pct": 152.51,
+    "fill_pct": 104.11,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "seller.contacts[].name",
+    "present_in": 66535,
+    "nonempty_in": 66535,
+    "present_pct": 52.51,
+    "fill_pct": 52.51,
+    "types": [
+     "str"
+    ],
+    "sample": "Kevan Gorrie"
+   },
+   {
+    "field": "seller.contacts[].title",
+    "present_in": 66535,
+    "nonempty_in": 65148,
+    "present_pct": 52.51,
+    "fill_pct": 51.42,
+    "types": [
+     "str"
+    ],
+    "sample": "pres"
+   },
+   {
+    "field": "seller.law_firms[]",
+    "present_in": 128350,
+    "nonempty_in": 3292,
+    "present_pct": 101.3,
+    "fill_pct": 2.6,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "Maclaren Corlett, Barrister & Solicitor"
+   },
+   {
+    "field": "seller.parties[]",
+    "present_in": 262993,
+    "nonempty_in": 262988,
+    "present_pct": 207.57,
+    "fill_pct": 207.57,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "seller.parties[].name",
+    "present_in": 136293,
+    "nonempty_in": 136293,
+    "present_pct": 107.57,
+    "fill_pct": 107.57,
+    "types": [
+     "str"
+    ],
+    "sample": "Named Individual(s)"
+   },
+   {
+    "field": "seller.phone",
+    "present_in": 126700,
+    "nonempty_in": 41584,
+    "present_pct": 100.0,
+    "fill_pct": 32.82,
+    "types": [
+     "str"
+    ],
+    "sample": "416-479-8590"
+   },
+   {
+    "field": "seller.trade_name",
+    "present_in": 126700,
+    "nonempty_in": 9335,
+    "present_pct": 100.0,
+    "fill_pct": 7.37,
+    "types": [
+     "str"
+    ],
+    "sample": "Pure Industrial Real Estate Trust"
+   },
+   {
+    "field": "site",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "site.acreage",
+    "present_in": 126700,
+    "nonempty_in": 108299,
+    "present_pct": 100.0,
+    "fill_pct": 85.48,
+    "types": [
+     "NoneType",
+     "float"
+    ],
+    "sample": "119.5"
+   },
+   {
+    "field": "site.arn",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "site.arn.api_format",
+    "present_in": 126700,
+    "nonempty_in": 78639,
+    "present_pct": 100.0,
+    "fill_pct": 62.07,
+    "types": [
+     "str"
+    ],
+    "sample": "19080133200075000000"
+   },
+   {
+    "field": "site.arn.display",
+    "present_in": 126700,
+    "nonempty_in": 78743,
+    "present_pct": 100.0,
+    "fill_pct": 62.15,
+    "types": [
+     "str"
+    ],
+    "sample": "19 08 013 320 00750"
+   },
+   {
+    "field": "site.arn.has_more",
+    "present_in": 126699,
+    "nonempty_in": 126699,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "site.arn.multiple",
+    "present_in": 126699,
+    "nonempty_in": 126699,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "site.arn.original",
+    "present_in": 126700,
+    "nonempty_in": 78743,
+    "present_pct": 100.0,
+    "fill_pct": 62.15,
+    "types": [
+     "str"
+    ],
+    "sample": "19 08 013 320 00750"
+   },
+   {
+    "field": "site.building_size_raw",
+    "present_in": 126699,
+    "nonempty_in": 28291,
+    "present_pct": 100.0,
+    "fill_pct": 22.33,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "43,612 sf"
+   },
+   {
+    "field": "site.building_size_unit",
+    "present_in": 126699,
+    "nonempty_in": 28224,
+    "present_pct": 100.0,
+    "fill_pct": 22.28,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "sf"
+   },
+   {
+    "field": "site.building_size_unparseable",
+    "present_in": 126699,
+    "nonempty_in": 126699,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "site.building_size_value",
+    "present_in": 126699,
+    "nonempty_in": 28288,
+    "present_pct": 100.0,
+    "fill_pct": 22.33,
+    "types": [
+     "NoneType",
+     "float"
+    ],
+    "sample": "43612.0"
+   },
+   {
+    "field": "site.land_area_acres",
+    "present_in": 126699,
+    "nonempty_in": 108298,
+    "present_pct": 100.0,
+    "fill_pct": 85.48,
+    "types": [
+     "NoneType",
+     "float"
+    ],
+    "sample": "119.5"
+   },
+   {
+    "field": "site.land_area_source",
+    "present_in": 126699,
+    "nonempty_in": 108260,
+    "present_pct": 100.0,
+    "fill_pct": 85.45,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "rt_export_acreage"
+   },
+   {
+    "field": "site.land_area_sqft",
+    "present_in": 126699,
+    "nonempty_in": 108260,
+    "present_pct": 100.0,
+    "fill_pct": 85.45,
+    "types": [
+     "NoneType",
+     "float"
+    ],
+    "sample": "5205420.0"
+   },
+   {
+    "field": "site.legal_description",
+    "present_in": 126700,
+    "nonempty_in": 125916,
+    "present_pct": 100.0,
+    "fill_pct": 99.38,
+    "types": [
+     "str"
+    ],
+    "sample": "Conc 4, Part Lots 18 & 19\nAs in Inst Nos:\n220135 (1stly) & 382164\nExcept:\nPlan 41R-8881, Parts 1-3\nI"
+   },
+   {
+    "field": "site.legal_identifiers[]",
+    "present_in": 326334,
+    "nonempty_in": 325370,
+    "present_pct": 257.56,
+    "fill_pct": 256.8,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "site.legal_identifiers[].blocks[]",
+    "present_in": 209585,
+    "nonempty_in": 16557,
+    "present_pct": 165.42,
+    "fill_pct": 13.07,
+    "types": [
+     "int",
+     "list"
+    ],
+    "sample": "81"
+   },
+   {
+    "field": "site.legal_identifiers[].concession",
+    "present_in": 199635,
+    "nonempty_in": 57428,
+    "present_pct": 157.57,
+    "fill_pct": 45.33,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "4"
+   },
+   {
+    "field": "site.legal_identifiers[].instruments[]",
+    "present_in": 241347,
+    "nonempty_in": 83392,
+    "present_pct": 190.49,
+    "fill_pct": 65.82,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "S"
+   },
+   {
+    "field": "site.legal_identifiers[].is_condo",
+    "present_in": 199635,
+    "nonempty_in": 199635,
+    "present_pct": 157.57,
+    "fill_pct": 157.57,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "site.legal_identifiers[].is_exception",
+    "present_in": 199635,
+    "nonempty_in": 199635,
+    "present_pct": 157.57,
+    "fill_pct": 157.57,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "site.legal_identifiers[].level",
+    "present_in": 199635,
+    "nonempty_in": 5946,
+    "present_pct": 157.57,
+    "fill_pct": 4.69,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "1"
+   },
+   {
+    "field": "site.legal_identifiers[].lots[]",
+    "present_in": 347347,
+    "nonempty_in": 247412,
+    "present_pct": 274.15,
+    "fill_pct": 195.27,
+    "types": [
+     "int",
+     "list"
+    ],
+    "sample": "18"
+   },
+   {
+    "field": "site.legal_identifiers[].part_lot",
+    "present_in": 199635,
+    "nonempty_in": 199635,
+    "present_pct": 157.57,
+    "fill_pct": 157.57,
+    "types": [
+     "bool"
+    ],
+    "sample": "True"
+   },
+   {
+    "field": "site.legal_identifiers[].parts[]",
+    "present_in": 331964,
+    "nonempty_in": 209097,
+    "present_pct": 262.01,
+    "fill_pct": 165.03,
+    "types": [
+     "int",
+     "list"
+    ],
+    "sample": "1"
+   },
+   {
+    "field": "site.legal_identifiers[].plan",
+    "present_in": 199635,
+    "nonempty_in": 133426,
+    "present_pct": 157.57,
+    "fill_pct": 105.31,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "41R-8881"
+   },
+   {
+    "field": "site.legal_identifiers[].plan_type",
+    "present_in": 199635,
+    "nonempty_in": 133426,
+    "present_pct": 157.57,
+    "fill_pct": 105.31,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "reference"
+   },
+   {
+    "field": "site.legal_identifiers[].raw_lines[]",
+    "present_in": 483502,
+    "nonempty_in": 483455,
+    "present_pct": 381.61,
+    "fill_pct": 381.57,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "Conc 4, Part Lots 18 & 19"
+   },
+   {
+    "field": "site.legal_identifiers[].units[]",
+    "present_in": 210116,
+    "nonempty_in": 16363,
+    "present_pct": 165.84,
+    "fill_pct": 12.91,
+    "types": [
+     "int",
+     "list"
+    ],
+    "sample": "5"
+   },
+   {
+    "field": "site.legal_instruments[]",
+    "present_in": 173105,
+    "nonempty_in": 90439,
+    "present_pct": 136.63,
+    "fill_pct": 71.38,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "331986"
+   },
+   {
+    "field": "site.legal_keys[]",
+    "present_in": 361246,
+    "nonempty_in": 357279,
+    "present_pct": 285.12,
+    "fill_pct": 281.99,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "CONC4:LOT18"
+   },
+   {
+    "field": "site.legal_parse_status",
+    "present_in": 126699,
+    "nonempty_in": 126699,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "parsed"
+   },
+   {
+    "field": "site.legal_part_count",
+    "present_in": 126699,
+    "nonempty_in": 126699,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "int"
+    ],
+    "sample": "2"
+   },
+   {
+    "field": "site.location",
+    "present_in": 126700,
+    "nonempty_in": 25060,
+    "present_pct": 100.0,
+    "fill_pct": 19.78,
+    "types": [
+     "str"
+    ],
+    "sample": "W side Signet Dr, S of Kenhar Dr"
+   },
+   {
+    "field": "site.pin",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "site.pin.api_format",
+    "present_in": 126700,
+    "nonempty_in": 87046,
+    "present_pct": 100.0,
+    "fill_pct": 68.7,
+    "types": [
+     "str"
+    ],
+    "sample": "000630124"
+   },
+   {
+    "field": "site.pin.display",
+    "present_in": 126700,
+    "nonempty_in": 87046,
+    "present_pct": 100.0,
+    "fill_pct": 68.7,
+    "types": [
+     "str"
+    ],
+    "sample": "00063-0124"
+   },
+   {
+    "field": "site.pin.has_more",
+    "present_in": 126699,
+    "nonempty_in": 126699,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "site.pin.multiple",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "site.pin.original",
+    "present_in": 126700,
+    "nonempty_in": 87046,
+    "present_pct": 100.0,
+    "fill_pct": 68.7,
+    "types": [
+     "str"
+    ],
+    "sample": "00063-0124"
+   },
+   {
+    "field": "site.surface_rights_only",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "source",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "rt"
+   },
+   {
+    "field": "source_folder",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "Oxford_County/farm/p010"
+   },
+   {
+    "field": "source_id",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "RT100000"
+   },
+   {
+    "field": "source_position",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "int"
+    ],
+    "sample": "40"
+   },
+   {
+    "field": "transaction",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "transaction.city",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "Norwich"
+   },
+   {
+    "field": "transaction.region",
+    "present_in": 126700,
+    "nonempty_in": 126275,
+    "present_pct": 100.0,
+    "fill_pct": 99.66,
+    "types": [
+     "str"
+    ],
+    "sample": "Oxford County"
+   },
+   {
+    "field": "transaction.sale_date",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "2014-05-09"
+   },
+   {
+    "field": "transaction.sale_price",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "int"
+    ],
+    "sample": "3265048"
+   },
+   {
+    "field": "transaction.transaction_note",
+    "present_in": 126700,
+    "nonempty_in": 22497,
+    "present_pct": 100.0,
+    "fill_pct": 17.76,
+    "types": [
+     "str"
+    ],
+    "sample": "Purchased by Tenant"
+   }
+  ]
+ },
+ "gw": {
+  "records": 1035,
+  "total_files": 1035,
+  "fields": [
+   {
+    "field": "",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "assessments[]",
+    "present_in": 2063,
+    "nonempty_in": 2028,
+    "present_pct": 199.32,
+    "fill_pct": 195.94,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "assessments[].acreage",
+    "present_in": 1028,
+    "nonempty_in": 193,
+    "present_pct": 99.32,
+    "fill_pct": 18.65,
+    "types": [
+     "NoneType",
+     "float"
+    ],
+    "sample": "2.41"
+   },
+   {
+    "field": "assessments[].arn",
+    "present_in": 1028,
+    "nonempty_in": 1028,
+    "present_pct": 99.32,
+    "fill_pct": 99.32,
+    "types": [
+     "str"
+    ],
+    "sample": "320407007025250"
+   },
+   {
+    "field": "assessments[].arn_api",
+    "present_in": 1028,
+    "nonempty_in": 1028,
+    "present_pct": 99.32,
+    "fill_pct": 99.32,
+    "types": [
+     "str"
+    ],
+    "sample": "32040700702525000000"
+   },
+   {
+    "field": "assessments[].assessed_value",
+    "present_in": 1028,
+    "nonempty_in": 1028,
+    "present_pct": 99.32,
+    "fill_pct": 99.32,
+    "types": [
+     "int"
+    ],
+    "sample": "7502000"
+   },
+   {
+    "field": "assessments[].depth_ft",
+    "present_in": 1028,
+    "nonempty_in": 256,
+    "present_pct": 99.32,
+    "fill_pct": 24.73,
+    "types": [
+     "NoneType",
+     "float"
+    ],
+    "sample": "816.85"
+   },
+   {
+    "field": "assessments[].frontage_ft",
+    "present_in": 1028,
+    "nonempty_in": 654,
+    "present_pct": 99.32,
+    "fill_pct": 63.19,
+    "types": [
+     "NoneType",
+     "float"
+    ],
+    "sample": "440.0"
+   },
+   {
+    "field": "assessments[].legal_description",
+    "present_in": 1028,
+    "nonempty_in": 1028,
+    "present_pct": 99.32,
+    "fill_pct": 99.32,
+    "types": [
+     "str"
+    ],
+    "sample": "CON 10 PT LOT 7 RP 41R7145 PARTS 1 3 6 7 9 TO 11"
+   },
+   {
+    "field": "assessments[].legal_identifiers[]",
+    "present_in": 2875,
+    "nonempty_in": 2874,
+    "present_pct": 277.78,
+    "fill_pct": 277.68,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "assessments[].legal_identifiers[].blocks[]",
+    "present_in": 2099,
+    "nonempty_in": 438,
+    "present_pct": 202.8,
+    "fill_pct": 42.32,
+    "types": [
+     "int",
+     "list",
+     "str"
+    ],
+    "sample": "49"
+   },
+   {
+    "field": "assessments[].legal_identifiers[].concession",
+    "present_in": 1847,
+    "nonempty_in": 555,
+    "present_pct": 178.45,
+    "fill_pct": 53.62,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "10"
+   },
+   {
+    "field": "assessments[].legal_identifiers[].designator",
+    "present_in": 1847,
+    "nonempty_in": 1831,
+    "present_pct": 178.45,
+    "fill_pct": 176.91,
+    "types": [
+     "str"
+    ],
+    "sample": "CON 10"
+   },
+   {
+    "field": "assessments[].legal_identifiers[].designator_class",
+    "present_in": 1847,
+    "nonempty_in": 1847,
+    "present_pct": 178.45,
+    "fill_pct": 178.45,
+    "types": [
+     "str"
+    ],
+    "sample": "concession"
+   },
+   {
+    "field": "assessments[].legal_identifiers[].instruments[]",
+    "present_in": 1847,
+    "nonempty_in": 0,
+    "present_pct": 178.45,
+    "fill_pct": 0.0,
+    "types": [
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "assessments[].legal_identifiers[].is_exception",
+    "present_in": 1847,
+    "nonempty_in": 1847,
+    "present_pct": 178.45,
+    "fill_pct": 178.45,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "assessments[].legal_identifiers[].level",
+    "present_in": 1847,
+    "nonempty_in": 0,
+    "present_pct": 178.45,
+    "fill_pct": 0.0,
+    "types": [
+     "NoneType"
+    ],
+    "sample": null
+   },
+   {
+    "field": "assessments[].legal_identifiers[].lots[]",
+    "present_in": 3260,
+    "nonempty_in": 2349,
+    "present_pct": 314.98,
+    "fill_pct": 226.96,
+    "types": [
+     "int",
+     "list",
+     "str"
+    ],
+    "sample": "7"
+   },
+   {
+    "field": "assessments[].legal_identifiers[].part_lot",
+    "present_in": 1847,
+    "nonempty_in": 1847,
+    "present_pct": 178.45,
+    "fill_pct": 178.45,
+    "types": [
+     "bool"
+    ],
+    "sample": "True"
+   },
+   {
+    "field": "assessments[].legal_identifiers[].parts[]",
+    "present_in": 3195,
+    "nonempty_in": 2057,
+    "present_pct": 308.7,
+    "fill_pct": 198.74,
+    "types": [
+     "int",
+     "list",
+     "str"
+    ],
+    "sample": "1"
+   },
+   {
+    "field": "assessments[].legal_identifiers[].plan",
+    "present_in": 1847,
+    "nonempty_in": 1254,
+    "present_pct": 178.45,
+    "fill_pct": 121.16,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "41R7145"
+   },
+   {
+    "field": "assessments[].legal_identifiers[].plan_type",
+    "present_in": 1847,
+    "nonempty_in": 1254,
+    "present_pct": 178.45,
+    "fill_pct": 121.16,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "reference"
+   },
+   {
+    "field": "assessments[].legal_identifiers[].qualifiers[]",
+    "present_in": 1984,
+    "nonempty_in": 240,
+    "present_pct": 191.69,
+    "fill_pct": 23.19,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "W"
+   },
+   {
+    "field": "assessments[].legal_identifiers[].raw",
+    "present_in": 1847,
+    "nonempty_in": 1847,
+    "present_pct": 178.45,
+    "fill_pct": 178.45,
+    "types": [
+     "str"
+    ],
+    "sample": "CON 10 PT LOT 7"
+   },
+   {
+    "field": "assessments[].legal_identifiers[].township",
+    "present_in": 1847,
+    "nonempty_in": 189,
+    "present_pct": 178.45,
+    "fill_pct": 18.26,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "OXFORD"
+   },
+   {
+    "field": "assessments[].legal_identifiers[].units[]",
+    "present_in": 1847,
+    "nonempty_in": 0,
+    "present_pct": 178.45,
+    "fill_pct": 0.0,
+    "types": [
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "assessments[].legal_instruments[]",
+    "present_in": 1028,
+    "nonempty_in": 0,
+    "present_pct": 99.32,
+    "fill_pct": 0.0,
+    "types": [
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "assessments[].legal_keys[]",
+    "present_in": 3332,
+    "nonempty_in": 3313,
+    "present_pct": 321.93,
+    "fill_pct": 320.1,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "TILLSONBURG|CONC10:LOT7"
+   },
+   {
+    "field": "assessments[].legal_parse_status",
+    "present_in": 1028,
+    "nonempty_in": 1028,
+    "present_pct": 99.32,
+    "fill_pct": 99.32,
+    "types": [
+     "str"
+    ],
+    "sample": "parsed"
+   },
+   {
+    "field": "assessments[].legal_part_count",
+    "present_in": 1028,
+    "nonempty_in": 1028,
+    "present_pct": 99.32,
+    "fill_pct": 99.32,
+    "types": [
+     "int"
+    ],
+    "sample": "8"
+   },
+   {
+    "field": "assessments[].municipality",
+    "present_in": 1028,
+    "nonempty_in": 1028,
+    "present_pct": 99.32,
+    "fill_pct": 99.32,
+    "types": [
+     "str"
+    ],
+    "sample": "TILLSONBURG"
+   },
+   {
+    "field": "assessments[].owner_mailing_address",
+    "present_in": 1028,
+    "nonempty_in": 1028,
+    "present_pct": 99.32,
+    "fill_pct": 99.32,
+    "types": [
+     "str"
+    ],
+    "sample": "4 ABACUS RD UNIT 3 BRAMPTON ON L6T 5J6"
+   },
+   {
+    "field": "assessments[].owner_names_mpac",
+    "present_in": 1028,
+    "nonempty_in": 1028,
+    "present_pct": 99.32,
+    "fill_pct": 99.32,
+    "types": [
+     "str"
+    ],
+    "sample": "BROADWAY TSB INC"
+   },
+   {
+    "field": "assessments[].property_code",
+    "present_in": 1028,
+    "nonempty_in": 1028,
+    "present_pct": 99.32,
+    "fill_pct": 99.32,
+    "types": [
+     "str"
+    ],
+    "sample": "425"
+   },
+   {
+    "field": "assessments[].property_description",
+    "present_in": 1028,
+    "nonempty_in": 1028,
+    "present_pct": 99.32,
+    "fill_pct": 99.32,
+    "types": [
+     "str"
+    ],
+    "sample": "Neighbourhood shopping centre, with more than two stores attached, under one ownership, with anchor "
+   },
+   {
+    "field": "assessments[].site_area_sqft",
+    "present_in": 1028,
+    "nonempty_in": 183,
+    "present_pct": 99.32,
+    "fill_pct": 17.68,
+    "types": [
+     "NoneType",
+     "float"
+    ],
+    "sample": "104963.55"
+   },
+   {
+    "field": "assessments[].valuation_date",
+    "present_in": 1028,
+    "nonempty_in": 1028,
+    "present_pct": 99.32,
+    "fill_pct": 99.32,
+    "types": [
+     "str"
+    ],
+    "sample": "2016-01-01"
+   },
+   {
+    "field": "assessments[].zoning",
+    "present_in": 1028,
+    "nonempty_in": 1028,
+    "present_pct": 99.32,
+    "fill_pct": 99.32,
+    "types": [
+     "str"
+    ],
+    "sample": "N/A"
+   },
+   {
+    "field": "compiled_at",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "2026-08-06T15:34:28.810973+00:00"
+   },
+   {
+    "field": "last_sale",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "last_sale.amount",
+    "present_in": 1035,
+    "nonempty_in": 1007,
+    "present_pct": 100.0,
+    "fill_pct": 97.29,
+    "types": [
+     "NoneType",
+     "int"
+    ],
+    "sample": "10500000"
+   },
+   {
+    "field": "last_sale.date",
+    "present_in": 1035,
+    "nonempty_in": 1007,
+    "present_pct": 100.0,
+    "fill_pct": 97.29,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "2017-06-01"
+   },
+   {
+    "field": "last_sale.party_to",
+    "present_in": 1035,
+    "nonempty_in": 73,
+    "present_pct": 100.0,
+    "fill_pct": 7.05,
+    "types": [
+     "str"
+    ],
+    "sample": "THE ESSEX TERMINAL RAILWAY COMPANY"
+   },
+   {
+    "field": "lot",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "lot.area_raw",
+    "present_in": 1035,
+    "nonempty_in": 1032,
+    "present_pct": 100.0,
+    "fill_pct": 99.71,
+    "types": [
+     "str"
+    ],
+    "sample": "361,258  ft\u00b2"
+   },
+   {
+    "field": "lot.area_sqft",
+    "present_in": 1035,
+    "nonempty_in": 1015,
+    "present_pct": 100.0,
+    "fill_pct": 98.07,
+    "types": [
+     "NoneType",
+     "float"
+    ],
+    "sample": "361258.0"
+   },
+   {
+    "field": "lot.perimeter_ft",
+    "present_in": 1035,
+    "nonempty_in": 1015,
+    "present_pct": 100.0,
+    "fill_pct": 98.07,
+    "types": [
+     "NoneType",
+     "float"
+    ],
+    "sample": "3107.0"
+   },
+   {
+    "field": "lot.perimeter_raw",
+    "present_in": 1035,
+    "nonempty_in": 1032,
+    "present_pct": 100.0,
+    "fill_pct": 99.71,
+    "types": [
+     "str"
+    ],
+    "sample": "3,107 ft"
+   },
+   {
+    "field": "owner",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "owner.mailing_address",
+    "present_in": 1035,
+    "nonempty_in": 1000,
+    "present_pct": 100.0,
+    "fill_pct": 96.62,
+    "types": [
+     "str"
+    ],
+    "sample": "4 ABACUS RD UNIT 3 BRAMPTON ON L6T 5J6"
+   },
+   {
+    "field": "owner.name",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "BROADWAY TSB INC"
+   },
+   {
+    "field": "owner_mailing",
+    "present_in": 1035,
+    "nonempty_in": 1000,
+    "present_pct": 100.0,
+    "fill_pct": 96.62,
+    "types": [
+     "NoneType",
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "owner_mailing.city",
+    "present_in": 1000,
+    "nonempty_in": 801,
+    "present_pct": 96.62,
+    "fill_pct": 77.39,
+    "types": [
+     "str"
+    ],
+    "sample": "BRAMPTON"
+   },
+   {
+    "field": "owner_mailing.components",
+    "present_in": 1000,
+    "nonempty_in": 1000,
+    "present_pct": 96.62,
+    "fill_pct": 96.62,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "owner_mailing.components.display",
+    "present_in": 1000,
+    "nonempty_in": 1000,
+    "present_pct": 96.62,
+    "fill_pct": 96.62,
+    "types": [
+     "str"
+    ],
+    "sample": "4 Abacus Road, Unit 3"
+   },
+   {
+    "field": "owner_mailing.components.special_type",
+    "present_in": 1000,
+    "nonempty_in": 15,
+    "present_pct": 96.62,
+    "fill_pct": 1.45,
+    "types": [
+     "str"
+    ],
+    "sample": "po_box"
+   },
+   {
+    "field": "owner_mailing.components.street_direction",
+    "present_in": 1000,
+    "nonempty_in": 74,
+    "present_pct": 96.62,
+    "fill_pct": 7.15,
+    "types": [
+     "str"
+    ],
+    "sample": "West"
+   },
+   {
+    "field": "owner_mailing.components.street_name",
+    "present_in": 1000,
+    "nonempty_in": 964,
+    "present_pct": 96.62,
+    "fill_pct": 93.14,
+    "types": [
+     "str"
+    ],
+    "sample": "Abacus"
+   },
+   {
+    "field": "owner_mailing.components.street_number",
+    "present_in": 1000,
+    "nonempty_in": 601,
+    "present_pct": 96.62,
+    "fill_pct": 58.07,
+    "types": [
+     "str"
+    ],
+    "sample": "4"
+   },
+   {
+    "field": "owner_mailing.components.street_suffix",
+    "present_in": 1000,
+    "nonempty_in": 615,
+    "present_pct": 96.62,
+    "fill_pct": 59.42,
+    "types": [
+     "str"
+    ],
+    "sample": "Road"
+   },
+   {
+    "field": "owner_mailing.components.suite_number",
+    "present_in": 1000,
+    "nonempty_in": 217,
+    "present_pct": 96.62,
+    "fill_pct": 20.97,
+    "types": [
+     "str"
+    ],
+    "sample": "3"
+   },
+   {
+    "field": "owner_mailing.components.suite_type",
+    "present_in": 1000,
+    "nonempty_in": 217,
+    "present_pct": 96.62,
+    "fill_pct": 20.97,
+    "types": [
+     "str"
+    ],
+    "sample": "Unit"
+   },
+   {
+    "field": "owner_mailing.display_city",
+    "present_in": 1000,
+    "nonempty_in": 801,
+    "present_pct": 96.62,
+    "fill_pct": 77.39,
+    "types": [
+     "str"
+    ],
+    "sample": "Brampton"
+   },
+   {
+    "field": "owner_mailing.display_street",
+    "present_in": 1000,
+    "nonempty_in": 1000,
+    "present_pct": 96.62,
+    "fill_pct": 96.62,
+    "types": [
+     "str"
+    ],
+    "sample": "4 Abacus Road, Unit 3"
+   },
+   {
+    "field": "owner_mailing.geocodable",
+    "present_in": 1000,
+    "nonempty_in": 1000,
+    "present_pct": 96.62,
+    "fill_pct": 96.62,
+    "types": [
+     "bool"
+    ],
+    "sample": "True"
+   },
+   {
+    "field": "owner_mailing.geocode_string",
+    "present_in": 1000,
+    "nonempty_in": 1000,
+    "present_pct": 96.62,
+    "fill_pct": 96.62,
+    "types": [
+     "str"
+    ],
+    "sample": "4 Abacus Road, Unit 3, Brampton, Ontario L6T 5J6, Canada"
+   },
+   {
+    "field": "owner_mailing.original",
+    "present_in": 1000,
+    "nonempty_in": 1000,
+    "present_pct": 96.62,
+    "fill_pct": 96.62,
+    "types": [
+     "str"
+    ],
+    "sample": "4 ABACUS RD UNIT 3 BRAMPTON ON L6T 5J6"
+   },
+   {
+    "field": "owner_mailing.postal_code",
+    "present_in": 1000,
+    "nonempty_in": 797,
+    "present_pct": 96.62,
+    "fill_pct": 77.0,
+    "types": [
+     "str"
+    ],
+    "sample": "L6T 5J6"
+   },
+   {
+    "field": "owner_mailing.province",
+    "present_in": 1000,
+    "nonempty_in": 1000,
+    "present_pct": 96.62,
+    "fill_pct": 96.62,
+    "types": [
+     "str"
+    ],
+    "sample": "ON"
+   },
+   {
+    "field": "owner_mailing.search_keys[]",
+    "present_in": 2623,
+    "nonempty_in": 2623,
+    "present_pct": 253.43,
+    "fill_pct": 253.43,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "4 abacus road"
+   },
+   {
+    "field": "owner_mailing.street",
+    "present_in": 1000,
+    "nonempty_in": 1000,
+    "present_pct": 96.62,
+    "fill_pct": 96.62,
+    "types": [
+     "str"
+    ],
+    "sample": "4 ABACUS RD UNIT 3"
+   },
+   {
+    "field": "owners",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "owners.has_mpac_names",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "True"
+   },
+   {
+    "field": "owners.parties[]",
+    "present_in": 2242,
+    "nonempty_in": 2241,
+    "present_pct": 216.62,
+    "fill_pct": 216.52,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "owners.parties[].kind",
+    "present_in": 1207,
+    "nonempty_in": 1207,
+    "present_pct": 116.62,
+    "fill_pct": 116.62,
+    "types": [
+     "str"
+    ],
+    "sample": "org"
+   },
+   {
+    "field": "owners.parties[].name",
+    "present_in": 1207,
+    "nonempty_in": 1207,
+    "present_pct": 116.62,
+    "fill_pct": 116.62,
+    "types": [
+     "str"
+    ],
+    "sample": "BROADWAY TSB INC."
+   },
+   {
+    "field": "owners.parties[].raw",
+    "present_in": 1207,
+    "nonempty_in": 1207,
+    "present_pct": 116.62,
+    "fill_pct": 116.62,
+    "types": [
+     "str"
+    ],
+    "sample": "BROADWAY TSB INC."
+   },
+   {
+    "field": "owners.party_count",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "int"
+    ],
+    "sample": "1"
+   },
+   {
+    "field": "owners.registry_mpac_agree",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "owners.renderings[]",
+    "present_in": 3855,
+    "nonempty_in": 3854,
+    "present_pct": 372.46,
+    "fill_pct": 372.37,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "owners.renderings[].parties[]",
+    "present_in": 6009,
+    "nonempty_in": 6009,
+    "present_pct": 580.58,
+    "fill_pct": 580.58,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "owners.renderings[].parties[].kind",
+    "present_in": 3189,
+    "nonempty_in": 3189,
+    "present_pct": 308.12,
+    "fill_pct": 308.12,
+    "types": [
+     "str"
+    ],
+    "sample": "org"
+   },
+   {
+    "field": "owners.renderings[].parties[].name",
+    "present_in": 3189,
+    "nonempty_in": 3189,
+    "present_pct": 308.12,
+    "fill_pct": 308.12,
+    "types": [
+     "str"
+    ],
+    "sample": "BROADWAY TSB INC."
+   },
+   {
+    "field": "owners.renderings[].parties[].raw",
+    "present_in": 3189,
+    "nonempty_in": 3189,
+    "present_pct": 308.12,
+    "fill_pct": 308.12,
+    "types": [
+     "str"
+    ],
+    "sample": "BROADWAY TSB INC."
+   },
+   {
+    "field": "owners.renderings[].raw",
+    "present_in": 2820,
+    "nonempty_in": 2820,
+    "present_pct": 272.46,
+    "fill_pct": 272.46,
+    "types": [
+     "str"
+    ],
+    "sample": "BROADWAY TSB INC."
+   },
+   {
+    "field": "owners.renderings[].source_field",
+    "present_in": 2820,
+    "nonempty_in": 2820,
+    "present_pct": 272.46,
+    "fill_pct": 272.46,
+    "types": [
+     "str"
+    ],
+    "sample": "gw_registry"
+   },
+   {
+    "field": "owners.renderings[].truncated",
+    "present_in": 2820,
+    "nonempty_in": 2820,
+    "present_pct": 272.46,
+    "fill_pct": 272.46,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "owners.source",
+    "present_in": 1035,
+    "nonempty_in": 1034,
+    "present_pct": 100.0,
+    "fill_pct": 99.9,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "gw_registry"
+   },
+   {
+    "field": "pin",
+    "present_in": 1035,
+    "nonempty_in": 1030,
+    "present_pct": 100.0,
+    "fill_pct": 99.52,
+    "types": [
+     "str"
+    ],
+    "sample": "000210424"
+   },
+   {
+    "field": "property",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.addresses[]",
+    "present_in": 3020,
+    "nonempty_in": 3018,
+    "present_pct": 291.79,
+    "fill_pct": 291.59,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.addresses[].city",
+    "present_in": 1985,
+    "nonempty_in": 1026,
+    "present_pct": 191.79,
+    "fill_pct": 99.13,
+    "types": [
+     "str"
+    ],
+    "sample": "Tillsonburg"
+   },
+   {
+    "field": "property.addresses[].components",
+    "present_in": 1985,
+    "nonempty_in": 1985,
+    "present_pct": 191.79,
+    "fill_pct": 191.79,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.addresses[].components.display",
+    "present_in": 1985,
+    "nonempty_in": 1985,
+    "present_pct": 191.79,
+    "fill_pct": 191.79,
+    "types": [
+     "str"
+    ],
+    "sample": "678 Broadway Street"
+   },
+   {
+    "field": "property.addresses[].components.special_type",
+    "present_in": 1985,
+    "nonempty_in": 0,
+    "present_pct": 191.79,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.addresses[].components.street_direction",
+    "present_in": 1985,
+    "nonempty_in": 241,
+    "present_pct": 191.79,
+    "fill_pct": 23.29,
+    "types": [
+     "str"
+    ],
+    "sample": "East"
+   },
+   {
+    "field": "property.addresses[].components.street_name",
+    "present_in": 1985,
+    "nonempty_in": 1984,
+    "present_pct": 191.79,
+    "fill_pct": 191.69,
+    "types": [
+     "str"
+    ],
+    "sample": "Broadway"
+   },
+   {
+    "field": "property.addresses[].components.street_number",
+    "present_in": 1985,
+    "nonempty_in": 1811,
+    "present_pct": 191.79,
+    "fill_pct": 174.98,
+    "types": [
+     "str"
+    ],
+    "sample": "678"
+   },
+   {
+    "field": "property.addresses[].components.street_suffix",
+    "present_in": 1985,
+    "nonempty_in": 941,
+    "present_pct": 191.79,
+    "fill_pct": 90.92,
+    "types": [
+     "str"
+    ],
+    "sample": "Street"
+   },
+   {
+    "field": "property.addresses[].components.suite_number",
+    "present_in": 1985,
+    "nonempty_in": 6,
+    "present_pct": 191.79,
+    "fill_pct": 0.58,
+    "types": [
+     "str"
+    ],
+    "sample": "700"
+   },
+   {
+    "field": "property.addresses[].components.suite_type",
+    "present_in": 1985,
+    "nonempty_in": 6,
+    "present_pct": 191.79,
+    "fill_pct": 0.58,
+    "types": [
+     "str"
+    ],
+    "sample": "Unit"
+   },
+   {
+    "field": "property.addresses[].display",
+    "present_in": 1985,
+    "nonempty_in": 1985,
+    "present_pct": 191.79,
+    "fill_pct": 191.79,
+    "types": [
+     "str"
+    ],
+    "sample": "678 Broadway Street"
+   },
+   {
+    "field": "property.addresses[].geocodable",
+    "present_in": 1985,
+    "nonempty_in": 1985,
+    "present_pct": 191.79,
+    "fill_pct": 191.79,
+    "types": [
+     "bool"
+    ],
+    "sample": "True"
+   },
+   {
+    "field": "property.addresses[].geocode_string",
+    "present_in": 1985,
+    "nonempty_in": 1985,
+    "present_pct": 191.79,
+    "fill_pct": 191.79,
+    "types": [
+     "str"
+    ],
+    "sample": "678 Broadway Street, Tillsonburg, Ontario N4G 3S9, Canada"
+   },
+   {
+    "field": "property.addresses[].original",
+    "present_in": 1985,
+    "nonempty_in": 1985,
+    "present_pct": 191.79,
+    "fill_pct": 191.79,
+    "types": [
+     "str"
+    ],
+    "sample": "678 BROADWAY ST TILLSONBURG ON N4G3S9"
+   },
+   {
+    "field": "property.addresses[].postal",
+    "present_in": 1985,
+    "nonempty_in": 1491,
+    "present_pct": 191.79,
+    "fill_pct": 144.06,
+    "types": [
+     "str"
+    ],
+    "sample": "N4G 3S9"
+   },
+   {
+    "field": "property.addresses[].search_keys[]",
+    "present_in": 5170,
+    "nonempty_in": 5170,
+    "present_pct": 499.52,
+    "fill_pct": 499.52,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "678 broadway street"
+   },
+   {
+    "field": "property.addresses[].source_field",
+    "present_in": 1985,
+    "nonempty_in": 1985,
+    "present_pct": 191.79,
+    "fill_pct": 191.79,
+    "types": [
+     "str"
+    ],
+    "sample": "gw_mpac"
+   },
+   {
+    "field": "property.addresses[].type",
+    "present_in": 1985,
+    "nonempty_in": 1985,
+    "present_pct": 191.79,
+    "fill_pct": 191.79,
+    "types": [
+     "str"
+    ],
+    "sample": "street_address"
+   },
+   {
+    "field": "property.addresses[].variations[]",
+    "present_in": 2447,
+    "nonempty_in": 616,
+    "present_pct": 236.43,
+    "fill_pct": 59.52,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.addresses[].variations[].display",
+    "present_in": 462,
+    "nonempty_in": 462,
+    "present_pct": 44.64,
+    "fill_pct": 44.64,
+    "types": [
+     "str"
+    ],
+    "sample": "541-555 Queen Street"
+   },
+   {
+    "field": "property.addresses[].variations[].geocode_string",
+    "present_in": 462,
+    "nonempty_in": 462,
+    "present_pct": 44.64,
+    "fill_pct": 44.64,
+    "types": [
+     "str"
+    ],
+    "sample": "541-555 Queen Street, Chatham, Ontario N7M 2J4, Canada"
+   },
+   {
+    "field": "property.addresses[].variations[].search_key",
+    "present_in": 462,
+    "nonempty_in": 462,
+    "present_pct": 44.64,
+    "fill_pct": 44.64,
+    "types": [
+     "str"
+    ],
+    "sample": "541-555 queen street"
+   },
+   {
+    "field": "property.city",
+    "present_in": 1035,
+    "nonempty_in": 1028,
+    "present_pct": 100.0,
+    "fill_pct": 99.32,
+    "types": [
+     "str"
+    ],
+    "sample": "Tillsonburg"
+   },
+   {
+    "field": "property.components",
+    "present_in": 1035,
+    "nonempty_in": 1033,
+    "present_pct": 100.0,
+    "fill_pct": 99.81,
+    "types": [
+     "NoneType",
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.components.display",
+    "present_in": 1033,
+    "nonempty_in": 1033,
+    "present_pct": 99.81,
+    "fill_pct": 99.81,
+    "types": [
+     "str"
+    ],
+    "sample": "678 Broadway Street"
+   },
+   {
+    "field": "property.components.special_type",
+    "present_in": 1033,
+    "nonempty_in": 0,
+    "present_pct": 99.81,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.components.street_direction",
+    "present_in": 1033,
+    "nonempty_in": 239,
+    "present_pct": 99.81,
+    "fill_pct": 23.09,
+    "types": [
+     "str"
+    ],
+    "sample": "East"
+   },
+   {
+    "field": "property.components.street_name",
+    "present_in": 1033,
+    "nonempty_in": 1032,
+    "present_pct": 99.81,
+    "fill_pct": 99.71,
+    "types": [
+     "str"
+    ],
+    "sample": "Broadway"
+   },
+   {
+    "field": "property.components.street_number",
+    "present_in": 1033,
+    "nonempty_in": 957,
+    "present_pct": 99.81,
+    "fill_pct": 92.46,
+    "types": [
+     "str"
+    ],
+    "sample": "678"
+   },
+   {
+    "field": "property.components.street_suffix",
+    "present_in": 1033,
+    "nonempty_in": 945,
+    "present_pct": 99.81,
+    "fill_pct": 91.3,
+    "types": [
+     "str"
+    ],
+    "sample": "Street"
+   },
+   {
+    "field": "property.components.suite_number",
+    "present_in": 1033,
+    "nonempty_in": 5,
+    "present_pct": 99.81,
+    "fill_pct": 0.48,
+    "types": [
+     "str"
+    ],
+    "sample": "700"
+   },
+   {
+    "field": "property.components.suite_type",
+    "present_in": 1033,
+    "nonempty_in": 5,
+    "present_pct": 99.81,
+    "fill_pct": 0.48,
+    "types": [
+     "str"
+    ],
+    "sample": "Unit"
+   },
+   {
+    "field": "property.display_address",
+    "present_in": 1035,
+    "nonempty_in": 1033,
+    "present_pct": 100.0,
+    "fill_pct": 99.81,
+    "types": [
+     "str"
+    ],
+    "sample": "678 Broadway Street"
+   },
+   {
+    "field": "property.geocodable",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "True"
+   },
+   {
+    "field": "property.geocode_string",
+    "present_in": 1035,
+    "nonempty_in": 1033,
+    "present_pct": 100.0,
+    "fill_pct": 99.81,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "678 Broadway Street, Tillsonburg, Ontario N4G 3S9, Canada"
+   },
+   {
+    "field": "property.municipality",
+    "present_in": 1035,
+    "nonempty_in": 1000,
+    "present_pct": 100.0,
+    "fill_pct": 96.62,
+    "types": [
+     "str"
+    ],
+    "sample": "TILLSONBURG"
+   },
+   {
+    "field": "property.postal",
+    "present_in": 1035,
+    "nonempty_in": 968,
+    "present_pct": 100.0,
+    "fill_pct": 93.53,
+    "types": [
+     "str"
+    ],
+    "sample": "N4G 3S9"
+   },
+   {
+    "field": "property.province",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "ON"
+   },
+   {
+    "field": "property.region",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "Oxford"
+   },
+   {
+    "field": "property.region_source",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "gw_lro"
+   },
+   {
+    "field": "property.search_keys[]",
+    "present_in": 3140,
+    "nonempty_in": 3105,
+    "present_pct": 303.38,
+    "fill_pct": 300.0,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "678 broadway street"
+   },
+   {
+    "field": "property.variations[]",
+    "present_in": 1449,
+    "nonempty_in": 552,
+    "present_pct": 140.0,
+    "fill_pct": 53.33,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "property.variations[].display",
+    "present_in": 414,
+    "nonempty_in": 414,
+    "present_pct": 40.0,
+    "fill_pct": 40.0,
+    "types": [
+     "str"
+    ],
+    "sample": "541-555 Queen Street"
+   },
+   {
+    "field": "property.variations[].geocode_string",
+    "present_in": 414,
+    "nonempty_in": 414,
+    "present_pct": 40.0,
+    "fill_pct": 40.0,
+    "types": [
+     "str"
+    ],
+    "sample": "541-555 Queen Street, Chatham, Ontario N7M 2J4, Canada"
+   },
+   {
+    "field": "property.variations[].search_key",
+    "present_in": 414,
+    "nonempty_in": 414,
+    "present_pct": 40.0,
+    "fill_pct": 40.0,
+    "types": [
+     "str"
+    ],
+    "sample": "541-555 queen street"
+   },
+   {
+    "field": "quality",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "quality.address_parsed",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "True"
+   },
+   {
+    "field": "quality.has_mpac_data",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "True"
+   },
+   {
+    "field": "quality.is_active",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "True"
+   },
+   {
+    "field": "quality.issues[]",
+    "present_in": 1143,
+    "nonempty_in": 191,
+    "present_pct": 110.43,
+    "fill_pct": 18.45,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "no_postal"
+   },
+   {
+    "field": "registry",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "registry.land_registry_status",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "Active"
+   },
+   {
+    "field": "registry.lro",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "Oxford (41)"
+   },
+   {
+    "field": "registry.ownership_type",
+    "present_in": 1035,
+    "nonempty_in": 1034,
+    "present_pct": 100.0,
+    "fill_pct": 99.9,
+    "types": [
+     "str"
+    ],
+    "sample": "Freehold"
+   },
+   {
+    "field": "registry.property_type",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "COMMERCIAL"
+   },
+   {
+    "field": "registry.registration_type",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "Certified (Land Titles)"
+   },
+   {
+    "field": "sales_history[]",
+    "present_in": 3047,
+    "nonempty_in": 3019,
+    "present_pct": 294.4,
+    "fill_pct": 291.69,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "sales_history[].amount",
+    "present_in": 2012,
+    "nonempty_in": 2012,
+    "present_pct": 194.4,
+    "fill_pct": 194.4,
+    "types": [
+     "int"
+    ],
+    "sample": "10500000"
+   },
+   {
+    "field": "sales_history[].date",
+    "present_in": 2012,
+    "nonempty_in": 2012,
+    "present_pct": 194.4,
+    "fill_pct": 194.4,
+    "types": [
+     "str"
+    ],
+    "sample": "2017-06-01"
+   },
+   {
+    "field": "sales_history[].notes",
+    "present_in": 2012,
+    "nonempty_in": 242,
+    "present_pct": 194.4,
+    "fill_pct": 23.38,
+    "types": [
+     "str"
+    ],
+    "sample": "The following PINs were transferred together with the Subject Property:"
+   },
+   {
+    "field": "sales_history[].party_to",
+    "present_in": 2012,
+    "nonempty_in": 2012,
+    "present_pct": 194.4,
+    "fill_pct": 194.4,
+    "types": [
+     "str"
+    ],
+    "sample": "BROADWAY TSB INC."
+   },
+   {
+    "field": "sales_history[].pins_transferred_together[]",
+    "present_in": 2064,
+    "nonempty_in": 70,
+    "present_pct": 199.42,
+    "fill_pct": 6.76,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "134130029"
+   },
+   {
+    "field": "sales_history[].type",
+    "present_in": 2012,
+    "nonempty_in": 2012,
+    "present_pct": 194.4,
+    "fill_pct": 194.4,
+    "types": [
+     "str"
+    ],
+    "sample": "Transfer"
+   },
+   {
+    "field": "site",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "site.arn",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "site.arn.api_format",
+    "present_in": 1035,
+    "nonempty_in": 1000,
+    "present_pct": 100.0,
+    "fill_pct": 96.62,
+    "types": [
+     "str"
+    ],
+    "sample": "32040700702525000000"
+   },
+   {
+    "field": "site.arn.display",
+    "present_in": 1035,
+    "nonempty_in": 1000,
+    "present_pct": 100.0,
+    "fill_pct": 96.62,
+    "types": [
+     "str"
+    ],
+    "sample": "32040700702525000000"
+   },
+   {
+    "field": "site.arn.has_more",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "site.arn.multiple",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "site.arn.original",
+    "present_in": 1035,
+    "nonempty_in": 1000,
+    "present_pct": 100.0,
+    "fill_pct": 96.62,
+    "types": [
+     "str"
+    ],
+    "sample": "32040700702525000000"
+   },
+   {
+    "field": "site.arn_api_format",
+    "present_in": 1035,
+    "nonempty_in": 1000,
+    "present_pct": 100.0,
+    "fill_pct": 96.62,
+    "types": [
+     "str"
+    ],
+    "sample": "32040700702525000000"
+   },
+   {
+    "field": "site.building_size_raw",
+    "present_in": 1035,
+    "nonempty_in": 0,
+    "present_pct": 100.0,
+    "fill_pct": 0.0,
+    "types": [
+     "NoneType"
+    ],
+    "sample": null
+   },
+   {
+    "field": "site.building_size_unit",
+    "present_in": 1035,
+    "nonempty_in": 0,
+    "present_pct": 100.0,
+    "fill_pct": 0.0,
+    "types": [
+     "NoneType"
+    ],
+    "sample": null
+   },
+   {
+    "field": "site.building_size_value",
+    "present_in": 1035,
+    "nonempty_in": 0,
+    "present_pct": 100.0,
+    "fill_pct": 0.0,
+    "types": [
+     "NoneType"
+    ],
+    "sample": null
+   },
+   {
+    "field": "site.land_area_acres",
+    "present_in": 1035,
+    "nonempty_in": 1015,
+    "present_pct": 100.0,
+    "fill_pct": 98.07,
+    "types": [
+     "NoneType",
+     "float"
+    ],
+    "sample": "8.2933"
+   },
+   {
+    "field": "site.land_area_source",
+    "present_in": 1035,
+    "nonempty_in": 1015,
+    "present_pct": 100.0,
+    "fill_pct": 98.07,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "gw_lot_size"
+   },
+   {
+    "field": "site.land_area_sqft",
+    "present_in": 1035,
+    "nonempty_in": 1015,
+    "present_pct": 100.0,
+    "fill_pct": 98.07,
+    "types": [
+     "NoneType",
+     "float"
+    ],
+    "sample": "361258.0"
+   },
+   {
+    "field": "site.legal_description",
+    "present_in": 1035,
+    "nonempty_in": 1000,
+    "present_pct": 100.0,
+    "fill_pct": 96.62,
+    "types": [
+     "str"
+    ],
+    "sample": "CON 10 PT LOT 7 RP 41R7145 PARTS 1 3 6 7 9 TO 11"
+   },
+   {
+    "field": "site.legal_description_registry",
+    "present_in": 1035,
+    "nonempty_in": 1030,
+    "present_pct": 100.0,
+    "fill_pct": 99.52,
+    "types": [
+     "str"
+    ],
+    "sample": "PART OF LOT 7, CONCESSION 10; DESIGNATED AS PARTS 1, 3, 6, 7, 9, 10 & 11, 41R7145 SUBJECT TO EASEMEN"
+   },
+   {
+    "field": "site.legal_identifiers[]",
+    "present_in": 3854,
+    "nonempty_in": 3845,
+    "present_pct": 372.37,
+    "fill_pct": 371.5,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "site.legal_identifiers[].blocks[]",
+    "present_in": 3212,
+    "nonempty_in": 712,
+    "present_pct": 310.34,
+    "fill_pct": 68.79,
+    "types": [
+     "int",
+     "list",
+     "str"
+    ],
+    "sample": "49"
+   },
+   {
+    "field": "site.legal_identifiers[].concession",
+    "present_in": 2819,
+    "nonempty_in": 712,
+    "present_pct": 272.37,
+    "fill_pct": 68.79,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "10"
+   },
+   {
+    "field": "site.legal_identifiers[].designator",
+    "present_in": 2819,
+    "nonempty_in": 2755,
+    "present_pct": 272.37,
+    "fill_pct": 266.18,
+    "types": [
+     "str"
+    ],
+    "sample": "CON 10"
+   },
+   {
+    "field": "site.legal_identifiers[].designator_class",
+    "present_in": 2819,
+    "nonempty_in": 2819,
+    "present_pct": 272.37,
+    "fill_pct": 272.37,
+    "types": [
+     "str"
+    ],
+    "sample": "concession"
+   },
+   {
+    "field": "site.legal_identifiers[].instruments[]",
+    "present_in": 3153,
+    "nonempty_in": 627,
+    "present_pct": 304.64,
+    "fill_pct": 60.58,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "CO25284"
+   },
+   {
+    "field": "site.legal_identifiers[].is_exception",
+    "present_in": 2819,
+    "nonempty_in": 2819,
+    "present_pct": 272.37,
+    "fill_pct": 272.37,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "site.legal_identifiers[].level",
+    "present_in": 2819,
+    "nonempty_in": 0,
+    "present_pct": 272.37,
+    "fill_pct": 0.0,
+    "types": [
+     "NoneType"
+    ],
+    "sample": null
+   },
+   {
+    "field": "site.legal_identifiers[].lots[]",
+    "present_in": 5039,
+    "nonempty_in": 3779,
+    "present_pct": 486.86,
+    "fill_pct": 365.12,
+    "types": [
+     "int",
+     "list",
+     "str"
+    ],
+    "sample": "7"
+   },
+   {
+    "field": "site.legal_identifiers[].part_lot",
+    "present_in": 2819,
+    "nonempty_in": 2819,
+    "present_pct": 272.37,
+    "fill_pct": 272.37,
+    "types": [
+     "bool"
+    ],
+    "sample": "True"
+   },
+   {
+    "field": "site.legal_identifiers[].parts[]",
+    "present_in": 4710,
+    "nonempty_in": 2921,
+    "present_pct": 455.07,
+    "fill_pct": 282.22,
+    "types": [
+     "int",
+     "list",
+     "str"
+    ],
+    "sample": "1"
+   },
+   {
+    "field": "site.legal_identifiers[].plan",
+    "present_in": 2819,
+    "nonempty_in": 2021,
+    "present_pct": 272.37,
+    "fill_pct": 195.27,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "41R7145"
+   },
+   {
+    "field": "site.legal_identifiers[].plan_type",
+    "present_in": 2819,
+    "nonempty_in": 2021,
+    "present_pct": 272.37,
+    "fill_pct": 195.27,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "reference"
+   },
+   {
+    "field": "site.legal_identifiers[].qualifiers[]",
+    "present_in": 3386,
+    "nonempty_in": 1026,
+    "present_pct": 327.15,
+    "fill_pct": 99.13,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "W"
+   },
+   {
+    "field": "site.legal_identifiers[].raw",
+    "present_in": 2819,
+    "nonempty_in": 2819,
+    "present_pct": 272.37,
+    "fill_pct": 272.37,
+    "types": [
+     "str"
+    ],
+    "sample": "CON 10 PT LOT 7"
+   },
+   {
+    "field": "site.legal_identifiers[].township",
+    "present_in": 2819,
+    "nonempty_in": 330,
+    "present_pct": 272.37,
+    "fill_pct": 31.88,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "OXFORD"
+   },
+   {
+    "field": "site.legal_identifiers[].units[]",
+    "present_in": 2819,
+    "nonempty_in": 0,
+    "present_pct": 272.37,
+    "fill_pct": 0.0,
+    "types": [
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "site.legal_instruments[]",
+    "present_in": 1709,
+    "nonempty_in": 1150,
+    "present_pct": 165.12,
+    "fill_pct": 111.11,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "CO25284"
+   },
+   {
+    "field": "site.legal_keys[]",
+    "present_in": 3682,
+    "nonempty_in": 3662,
+    "present_pct": 355.75,
+    "fill_pct": 353.82,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "41R7145:PT1"
+   },
+   {
+    "field": "site.legal_keys_assessment[]",
+    "present_in": 3301,
+    "nonempty_in": 3248,
+    "present_pct": 318.94,
+    "fill_pct": 313.82,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "41R7145:PT1"
+   },
+   {
+    "field": "site.legal_keys_registry[]",
+    "present_in": 3202,
+    "nonempty_in": 3120,
+    "present_pct": 309.37,
+    "fill_pct": 301.45,
+    "types": [
+     "list",
+     "str"
+    ],
+    "sample": "41R7145:PT1"
+   },
+   {
+    "field": "site.legal_parse_status",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "parsed"
+   },
+   {
+    "field": "site.legal_parse_status_registry",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "parsed"
+   },
+   {
+    "field": "site.legal_part_count",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "int"
+    ],
+    "sample": "8"
+   },
+   {
+    "field": "site.pin",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "site.pin.api_format",
+    "present_in": 1035,
+    "nonempty_in": 1030,
+    "present_pct": 100.0,
+    "fill_pct": 99.52,
+    "types": [
+     "str"
+    ],
+    "sample": "000210424"
+   },
+   {
+    "field": "site.pin.display",
+    "present_in": 1035,
+    "nonempty_in": 1030,
+    "present_pct": 100.0,
+    "fill_pct": 99.52,
+    "types": [
+     "str"
+    ],
+    "sample": "000210424"
+   },
+   {
+    "field": "site.pin.has_more",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "site.pin.multiple",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "site.pin.original",
+    "present_in": 1035,
+    "nonempty_in": 1030,
+    "present_pct": 100.0,
+    "fill_pct": 99.52,
+    "types": [
+     "str"
+    ],
+    "sample": "000210424"
+   },
+   {
+    "field": "site.pin_api_format",
+    "present_in": 1035,
+    "nonempty_in": 1030,
+    "present_pct": 100.0,
+    "fill_pct": 99.52,
+    "types": [
+     "str"
+    ],
+    "sample": "000210424"
+   },
+   {
+    "field": "source",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "gw"
+   },
+   {
+    "field": "source_file",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "geowarehouse-2026-02-25T02-58-03-818Z.html"
+   },
+   {
+    "field": "source_id",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "GW00001"
+   }
+  ]
+ },
+ "osm": {
+  "records": 50778,
+  "total_files": 50778,
+  "fields": [
+   {
+    "field": "",
+    "present_in": 50778,
+    "nonempty_in": 50778,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "address",
+    "present_in": 50778,
+    "nonempty_in": 50778,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "address.city",
+    "present_in": 50778,
+    "nonempty_in": 9372,
+    "present_pct": 100.0,
+    "fill_pct": 18.46,
+    "types": [
+     "str"
+    ],
+    "sample": "Ottawa"
+   },
+   {
+    "field": "address.housenumber",
+    "present_in": 50778,
+    "nonempty_in": 16395,
+    "present_pct": 100.0,
+    "fill_pct": 32.29,
+    "types": [
+     "str"
+    ],
+    "sample": "275"
+   },
+   {
+    "field": "address.postal_code",
+    "present_in": 50778,
+    "nonempty_in": 7607,
+    "present_pct": 100.0,
+    "fill_pct": 14.98,
+    "types": [
+     "str"
+    ],
+    "sample": "M4L 1J2"
+   },
+   {
+    "field": "address.street",
+    "present_in": 50778,
+    "nonempty_in": 16670,
+    "present_pct": 100.0,
+    "fill_pct": 32.83,
+    "types": [
+     "str"
+    ],
+    "sample": "Laurier Avenue East"
+   },
+   {
+    "field": "arn",
+    "present_in": 50778,
+    "nonempty_in": 39690,
+    "present_pct": 100.0,
+    "fill_pct": 78.16,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "06140211013400000000"
+   },
+   {
+    "field": "brand",
+    "present_in": 50778,
+    "nonempty_in": 50778,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "South Street Burger"
+   },
+   {
+    "field": "building",
+    "present_in": 50778,
+    "nonempty_in": 13155,
+    "present_pct": 100.0,
+    "fill_pct": 25.91,
+    "types": [
+     "NoneType",
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "building.approx_sqft",
+    "present_in": 13155,
+    "nonempty_in": 13155,
+    "present_pct": 25.91,
+    "fill_pct": 25.91,
+    "types": [
+     "int"
+    ],
+    "sample": "1541"
+   },
+   {
+    "field": "building.polygon[]",
+    "present_in": 13155,
+    "nonempty_in": 13155,
+    "present_pct": 25.91,
+    "fill_pct": 25.91,
+    "types": [
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "building.polygon[][]",
+    "present_in": 118395,
+    "nonempty_in": 118395,
+    "present_pct": 233.16,
+    "fill_pct": 233.16,
+    "types": [
+     "float",
+     "list"
+    ],
+    "sample": "-79.531304"
+   },
+   {
+    "field": "category",
+    "present_in": 50778,
+    "nonempty_in": 21025,
+    "present_pct": 100.0,
+    "fill_pct": 41.41,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "Take-out"
+   },
+   {
+    "field": "coords",
+    "present_in": 50778,
+    "nonempty_in": 50778,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "coords.lat",
+    "present_in": 50778,
+    "nonempty_in": 50778,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "float"
+    ],
+    "sample": "45.4266347"
+   },
+   {
+    "field": "coords.lng",
+    "present_in": 50778,
+    "nonempty_in": 50778,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "float"
+    ],
+    "sample": "-75.6802215"
+   },
+   {
+    "field": "cuisine",
+    "present_in": 50778,
+    "nonempty_in": 11478,
+    "present_pct": 100.0,
+    "fill_pct": 22.6,
+    "types": [
+     "str"
+    ],
+    "sample": "burger"
+   },
+   {
+    "field": "drive_through",
+    "present_in": 50778,
+    "nonempty_in": 4018,
+    "present_pct": 100.0,
+    "fill_pct": 7.91,
+    "types": [
+     "str"
+    ],
+    "sample": "yes"
+   },
+   {
+    "field": "facebook",
+    "present_in": 50778,
+    "nonempty_in": 80,
+    "present_pct": 100.0,
+    "fill_pct": 0.16,
+    "types": [
+     "str"
+    ],
+    "sample": "https://www.facebook.com/fitnessdepotlkitchener/"
+   },
+   {
+    "field": "id",
+    "present_in": 50778,
+    "nonempty_in": 50778,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "OSM_00001"
+   },
+   {
+    "field": "instagram",
+    "present_in": 50778,
+    "nonempty_in": 46,
+    "present_pct": 100.0,
+    "fill_pct": 0.09,
+    "types": [
+     "str"
+    ],
+    "sample": "petvalu.windfields"
+   },
+   {
+    "field": "is_curated",
+    "present_in": 50778,
+    "nonempty_in": 50778,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "False"
+   },
+   {
+    "field": "name",
+    "present_in": 50778,
+    "nonempty_in": 50778,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "South Street Burger"
+   },
+   {
+    "field": "operator",
+    "present_in": 50778,
+    "nonempty_in": 11880,
+    "present_pct": 100.0,
+    "fill_pct": 23.4,
+    "types": [
+     "str"
+    ],
+    "sample": "Canada Post"
+   },
+   {
+    "field": "osm_id",
+    "present_in": 50778,
+    "nonempty_in": 50778,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "node/10000718589"
+   },
+   {
+    "field": "osm_tags",
+    "present_in": 50778,
+    "nonempty_in": 50312,
+    "present_pct": 100.0,
+    "fill_pct": 99.08,
+    "types": [
+     "NoneType",
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "osm_tags.amenity",
+    "present_in": 30421,
+    "nonempty_in": 30421,
+    "present_pct": 59.91,
+    "fill_pct": 59.91,
+    "types": [
+     "str"
+    ],
+    "sample": "fast_food"
+   },
+   {
+    "field": "osm_tags.healthcare",
+    "present_in": 1981,
+    "nonempty_in": 1981,
+    "present_pct": 3.9,
+    "fill_pct": 3.9,
+    "types": [
+     "str"
+    ],
+    "sample": "pharmacy"
+   },
+   {
+    "field": "osm_tags.leisure",
+    "present_in": 527,
+    "nonempty_in": 527,
+    "present_pct": 1.04,
+    "fill_pct": 1.04,
+    "types": [
+     "str"
+    ],
+    "sample": "fitness_centre"
+   },
+   {
+    "field": "osm_tags.office",
+    "present_in": 1163,
+    "nonempty_in": 1163,
+    "present_pct": 2.29,
+    "fill_pct": 2.29,
+    "types": [
+     "str"
+    ],
+    "sample": "estate_agent"
+   },
+   {
+    "field": "osm_tags.shop",
+    "present_in": 17767,
+    "nonempty_in": 17767,
+    "present_pct": 34.99,
+    "fill_pct": 34.99,
+    "types": [
+     "str"
+    ],
+    "sample": "convenience"
+   },
+   {
+    "field": "osm_tags.tourism",
+    "present_in": 627,
+    "nonempty_in": 627,
+    "present_pct": 1.23,
+    "fill_pct": 1.23,
+    "types": [
+     "str"
+    ],
+    "sample": "hotel"
+   },
+   {
+    "field": "osm_type",
+    "present_in": 50778,
+    "nonempty_in": 50778,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "node"
+   },
+   {
+    "field": "parcel_status",
+    "present_in": 50778,
+    "nonempty_in": 50778,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "resolved"
+   },
+   {
+    "field": "phone",
+    "present_in": 50778,
+    "nonempty_in": 6019,
+    "present_pct": 100.0,
+    "fill_pct": 11.85,
+    "types": [
+     "str"
+    ],
+    "sample": "+1 613-233-1991"
+   },
+   {
+    "field": "source",
+    "present_in": 50778,
+    "nonempty_in": 50778,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "osm"
+   },
+   {
+    "field": "tracked_brand",
+    "present_in": 50778,
+    "nonempty_in": 50778,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "South Street Burger"
+   },
+   {
+    "field": "website",
+    "present_in": 50778,
+    "nonempty_in": 8754,
+    "present_pct": 100.0,
+    "fill_pct": 17.24,
+    "types": [
+     "str"
+    ],
+    "sample": "https://locations.muchoburrito.com"
+   }
+  ]
+ },
+ "parcels": {
+  "records": 125674,
+  "total_files": 125674,
+  "fields": [
+   {
+    "field": "",
+    "present_in": 125674,
+    "nonempty_in": 125674,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "arn",
+    "present_in": 125674,
+    "nonempty_in": 125674,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "00000000000000000000"
+   },
+   {
+    "field": "attributes",
+    "present_in": 125670,
+    "nonempty_in": 125669,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "attributes.ASSESSMENT_ROLL_NUMBER",
+    "present_in": 9298,
+    "nonempty_in": 9298,
+    "present_pct": 7.4,
+    "fill_pct": 7.4,
+    "types": [
+     "str"
+    ],
+    "sample": "04020100092020000000"
+   },
+   {
+    "field": "attributes.EFFECTIVE_DATETIME",
+    "present_in": 125669,
+    "nonempty_in": 125669,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "int"
+    ],
+    "sample": "1503339594000"
+   },
+   {
+    "field": "attributes.GEOMETRY_UPDATE_DATETIME",
+    "present_in": 125669,
+    "nonempty_in": 125669,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "int"
+    ],
+    "sample": "1503339594000"
+   },
+   {
+    "field": "attributes.OBJECTID",
+    "present_in": 125669,
+    "nonempty_in": 125669,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "int"
+    ],
+    "sample": "170864529"
+   },
+   {
+    "field": "attributes.OGF_ID",
+    "present_in": 125669,
+    "nonempty_in": 125669,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "int"
+    ],
+    "sample": "1900926099"
+   },
+   {
+    "field": "attributes.REFRESHED_DATETIME",
+    "present_in": 125669,
+    "nonempty_in": 125669,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "int"
+    ],
+    "sample": "1649672559000"
+   },
+   {
+    "field": "attributes.SYSTEM_DATETIME",
+    "present_in": 125669,
+    "nonempty_in": 125669,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "int"
+    ],
+    "sample": "1621934365000"
+   },
+   {
+    "field": "centroid[]",
+    "present_in": 377022,
+    "nonempty_in": 377022,
+    "present_pct": 300.0,
+    "fill_pct": 300.0,
+    "types": [
+     "float",
+     "list"
+    ],
+    "sample": "45.2223964"
+   },
+   {
+    "field": "containment",
+    "present_in": 612,
+    "nonempty_in": 612,
+    "present_pct": 0.49,
+    "fill_pct": 0.49,
+    "types": [
+     "str"
+    ],
+    "sample": "nearest_centroid"
+   },
+   {
+    "field": "geometry",
+    "present_in": 125674,
+    "nonempty_in": 125673,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "NoneType",
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "geometry.coordinates[]",
+    "present_in": 125673,
+    "nonempty_in": 125669,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "geometry.coordinates[][]",
+    "present_in": 126501,
+    "nonempty_in": 126501,
+    "present_pct": 100.66,
+    "fill_pct": 100.66,
+    "types": [
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "geometry.coordinates[][][]",
+    "present_in": 1138509,
+    "nonempty_in": 1138509,
+    "present_pct": 905.92,
+    "fill_pct": 905.92,
+    "types": [
+     "float",
+     "list"
+    ],
+    "sample": "-75.68178250604313"
+   },
+   {
+    "field": "geometry.type",
+    "present_in": 125673,
+    "nonempty_in": 125673,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "Polygon"
+   }
+  ]
+ },
+ "geocodes": {
+  "records": 116145,
+  "total_files": 116145,
+  "fields": [
+   {
+    "field": "",
+    "present_in": 116145,
+    "nonempty_in": 116145,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "key",
+    "present_in": 116145,
+    "nonempty_in": 116145,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "138 6th avenue timmins ontario p4n 5m3 canada"
+   },
+   {
+    "field": "query",
+    "present_in": 116145,
+    "nonempty_in": 116145,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "138 6th Avenue, Timmins, Ontario P4N 5M3, Canada"
+   },
+   {
+    "field": "result",
+    "present_in": 116145,
+    "nonempty_in": 112511,
+    "present_pct": 100.0,
+    "fill_pct": 96.87,
+    "types": [
+     "NoneType",
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.addr_type",
+    "present_in": 112511,
+    "nonempty_in": 112511,
+    "present_pct": 96.87,
+    "fill_pct": 96.87,
+    "types": [
+     "str"
+    ],
+    "sample": "PointAddress"
+   },
+   {
+    "field": "result.all_candidates[]",
+    "present_in": 425243,
+    "nonempty_in": 425243,
+    "present_pct": 366.13,
+    "fill_pct": 366.13,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].address",
+    "present_in": 312732,
+    "nonempty_in": 312732,
+    "present_pct": 269.26,
+    "fill_pct": 269.26,
+    "types": [
+     "str"
+    ],
+    "sample": "138 Sixth Street, TOWN OF COCHRANE, ONTARIO"
+   },
+   {
+    "field": "result.all_candidates[].attributes",
+    "present_in": 312732,
+    "nonempty_in": 312732,
+    "present_pct": 269.26,
+    "fill_pct": 269.26,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.Addr_type",
+    "present_in": 312732,
+    "nonempty_in": 312732,
+    "present_pct": 269.26,
+    "fill_pct": 269.26,
+    "types": [
+     "str"
+    ],
+    "sample": "PointAddress"
+   },
+   {
+    "field": "result.all_candidates[].attributes.BldgSubAddrType",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.BldgSubAddrUnit",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.City",
+    "present_in": 312732,
+    "nonempty_in": 296394,
+    "present_pct": 269.26,
+    "fill_pct": 255.19,
+    "types": [
+     "str"
+    ],
+    "sample": "TOWN OF COCHRANE"
+   },
+   {
+    "field": "result.all_candidates[].attributes.Comp_score",
+    "present_in": 312732,
+    "nonempty_in": 296394,
+    "present_pct": 269.26,
+    "fill_pct": 255.19,
+    "types": [
+     "str"
+    ],
+    "sample": ";PreAddrNum=100; House=100; prefix=100; pretype=100; StName=100; suftype=0; suffix=100; SubAddrType="
+   },
+   {
+    "field": "result.all_candidates[].attributes.Country",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.County",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.Descr",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.DisplayX",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.DisplayY",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.Distance",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.FromAddr",
+    "present_in": 312732,
+    "nonempty_in": 93937,
+    "present_pct": 269.26,
+    "fill_pct": 80.88,
+    "types": [
+     "str"
+    ],
+    "sample": "120"
+   },
+   {
+    "field": "result.all_candidates[].attributes.House",
+    "present_in": 312732,
+    "nonempty_in": 139895,
+    "present_pct": 269.26,
+    "fill_pct": 120.45,
+    "types": [
+     "str"
+    ],
+    "sample": "138"
+   },
+   {
+    "field": "result.all_candidates[].attributes.LangCode",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.Loc_name",
+    "present_in": 312732,
+    "nonempty_in": 312732,
+    "present_pct": 269.26,
+    "fill_pct": 269.26,
+    "types": [
+     "str"
+    ],
+    "sample": "PARCEL_MUN"
+   },
+   {
+    "field": "result.all_candidates[].attributes.Match_addr",
+    "present_in": 312732,
+    "nonempty_in": 312732,
+    "present_pct": 269.26,
+    "fill_pct": 269.26,
+    "types": [
+     "str"
+    ],
+    "sample": "138 Sixth Street, TOWN OF COCHRANE, ONTARIO"
+   },
+   {
+    "field": "result.all_candidates[].attributes.Nbrhd",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.Phone",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.PlaceName",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.Place_addr",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.PreDir",
+    "present_in": 312732,
+    "nonempty_in": 3285,
+    "present_pct": 269.26,
+    "fill_pct": 2.83,
+    "types": [
+     "str"
+    ],
+    "sample": "S"
+   },
+   {
+    "field": "result.all_candidates[].attributes.PreType",
+    "present_in": 312732,
+    "nonempty_in": 9215,
+    "present_pct": 269.26,
+    "fill_pct": 7.93,
+    "types": [
+     "str"
+    ],
+    "sample": "Highway"
+   },
+   {
+    "field": "result.all_candidates[].attributes.Rank",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.Score",
+    "present_in": 312732,
+    "nonempty_in": 312732,
+    "present_pct": 269.26,
+    "fill_pct": 269.26,
+    "types": [
+     "float",
+     "int"
+    ],
+    "sample": "93.44"
+   },
+   {
+    "field": "result.all_candidates[].attributes.Side",
+    "present_in": 312732,
+    "nonempty_in": 93937,
+    "present_pct": 269.26,
+    "fill_pct": 80.88,
+    "types": [
+     "str"
+    ],
+    "sample": "L"
+   },
+   {
+    "field": "result.all_candidates[].attributes.StAddr",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.State",
+    "present_in": 312732,
+    "nonempty_in": 296394,
+    "present_pct": 269.26,
+    "fill_pct": 255.19,
+    "types": [
+     "str"
+    ],
+    "sample": "ONTARIO"
+   },
+   {
+    "field": "result.all_candidates[].attributes.StateAbbr",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.StreetName",
+    "present_in": 312732,
+    "nonempty_in": 296394,
+    "present_pct": 269.26,
+    "fill_pct": 255.19,
+    "types": [
+     "str"
+    ],
+    "sample": "Sixth"
+   },
+   {
+    "field": "result.all_candidates[].attributes.SubAddrType",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.SubAddrUnit",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.SufDir",
+    "present_in": 312732,
+    "nonempty_in": 54754,
+    "present_pct": 269.26,
+    "fill_pct": 47.14,
+    "types": [
+     "str"
+    ],
+    "sample": "West"
+   },
+   {
+    "field": "result.all_candidates[].attributes.SufType",
+    "present_in": 312732,
+    "nonempty_in": 265340,
+    "present_pct": 269.26,
+    "fill_pct": 228.46,
+    "types": [
+     "str"
+    ],
+    "sample": "Street"
+   },
+   {
+    "field": "result.all_candidates[].attributes.ToAddr",
+    "present_in": 312732,
+    "nonempty_in": 93937,
+    "present_pct": 269.26,
+    "fill_pct": 80.88,
+    "types": [
+     "str"
+    ],
+    "sample": "162"
+   },
+   {
+    "field": "result.all_candidates[].attributes.Type",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.URL",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.User_fld",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.X",
+    "present_in": 312732,
+    "nonempty_in": 312732,
+    "present_pct": 269.26,
+    "fill_pct": 269.26,
+    "types": [
+     "float"
+    ],
+    "sample": "-81.025939"
+   },
+   {
+    "field": "result.all_candidates[].attributes.Xmax",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.Xmin",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.Y",
+    "present_in": 312732,
+    "nonempty_in": 312732,
+    "present_pct": 269.26,
+    "fill_pct": 269.26,
+    "types": [
+     "float"
+    ],
+    "sample": "49.06663"
+   },
+   {
+    "field": "result.all_candidates[].attributes.Ymax",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.Ymin",
+    "present_in": 312732,
+    "nonempty_in": 0,
+    "present_pct": 269.26,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.all_candidates[].attributes.ZIP",
+    "present_in": 312732,
+    "nonempty_in": 16338,
+    "present_pct": 269.26,
+    "fill_pct": 14.07,
+    "types": [
+     "str"
+    ],
+    "sample": "L9W2Z2"
+   },
+   {
+    "field": "result.all_candidates[].lat",
+    "present_in": 312732,
+    "nonempty_in": 312732,
+    "present_pct": 269.26,
+    "fill_pct": 269.26,
+    "types": [
+     "float"
+    ],
+    "sample": "49.06663944446296"
+   },
+   {
+    "field": "result.all_candidates[].lng",
+    "present_in": 312732,
+    "nonempty_in": 312732,
+    "present_pct": 269.26,
+    "fill_pct": 269.26,
+    "types": [
+     "float"
+    ],
+    "sample": "-81.02594285862962"
+   },
+   {
+    "field": "result.all_candidates[].score",
+    "present_in": 312732,
+    "nonempty_in": 312732,
+    "present_pct": 269.26,
+    "fill_pct": 269.26,
+    "types": [
+     "float",
+     "int"
+    ],
+    "sample": "93.44"
+   },
+   {
+    "field": "result.bldg_sub_addr_type",
+    "present_in": 112511,
+    "nonempty_in": 0,
+    "present_pct": 96.87,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.bldg_sub_addr_unit",
+    "present_in": 112511,
+    "nonempty_in": 0,
+    "present_pct": 96.87,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.city",
+    "present_in": 112511,
+    "nonempty_in": 101965,
+    "present_pct": 96.87,
+    "fill_pct": 87.79,
+    "types": [
+     "str"
+    ],
+    "sample": "TOWN OF COCHRANE"
+   },
+   {
+    "field": "result.comp_score",
+    "present_in": 112511,
+    "nonempty_in": 101965,
+    "present_pct": 96.87,
+    "fill_pct": 87.79,
+    "types": [
+     "str"
+    ],
+    "sample": ";PreAddrNum=100; House=100; prefix=100; pretype=100; StName=100; suftype=0; suffix=100; SubAddrType="
+   },
+   {
+    "field": "result.county",
+    "present_in": 112511,
+    "nonempty_in": 0,
+    "present_pct": 96.87,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.house",
+    "present_in": 112511,
+    "nonempty_in": 76424,
+    "present_pct": 96.87,
+    "fill_pct": 65.8,
+    "types": [
+     "str"
+    ],
+    "sample": "138"
+   },
+   {
+    "field": "result.lat",
+    "present_in": 112511,
+    "nonempty_in": 112511,
+    "present_pct": 96.87,
+    "fill_pct": 96.87,
+    "types": [
+     "float"
+    ],
+    "sample": "49.06663944446296"
+   },
+   {
+    "field": "result.lng",
+    "present_in": 112511,
+    "nonempty_in": 112511,
+    "present_pct": 96.87,
+    "fill_pct": 96.87,
+    "types": [
+     "float"
+    ],
+    "sample": "-81.02594285862962"
+   },
+   {
+    "field": "result.loc_name",
+    "present_in": 112511,
+    "nonempty_in": 112511,
+    "present_pct": 96.87,
+    "fill_pct": 96.87,
+    "types": [
+     "str"
+    ],
+    "sample": "PARCEL_MUN"
+   },
+   {
+    "field": "result.match_addr",
+    "present_in": 112511,
+    "nonempty_in": 112511,
+    "present_pct": 96.87,
+    "fill_pct": 96.87,
+    "types": [
+     "str"
+    ],
+    "sample": "138 Sixth Street, TOWN OF COCHRANE, ONTARIO"
+   },
+   {
+    "field": "result.postal",
+    "present_in": 112511,
+    "nonempty_in": 10546,
+    "present_pct": 96.87,
+    "fill_pct": 9.08,
+    "types": [
+     "str"
+    ],
+    "sample": "L9W2Z2"
+   },
+   {
+    "field": "result.pre_dir",
+    "present_in": 112511,
+    "nonempty_in": 1112,
+    "present_pct": 96.87,
+    "fill_pct": 0.96,
+    "types": [
+     "str"
+    ],
+    "sample": "S"
+   },
+   {
+    "field": "result.score",
+    "present_in": 112511,
+    "nonempty_in": 112511,
+    "present_pct": 96.87,
+    "fill_pct": 96.87,
+    "types": [
+     "float",
+     "int"
+    ],
+    "sample": "93.44"
+   },
+   {
+    "field": "result.side",
+    "present_in": 112511,
+    "nonempty_in": 22164,
+    "present_pct": 96.87,
+    "fill_pct": 19.08,
+    "types": [
+     "str"
+    ],
+    "sample": "L"
+   },
+   {
+    "field": "result.state",
+    "present_in": 112511,
+    "nonempty_in": 101965,
+    "present_pct": 96.87,
+    "fill_pct": 87.79,
+    "types": [
+     "str"
+    ],
+    "sample": "ONTARIO"
+   },
+   {
+    "field": "result.street_name",
+    "present_in": 112511,
+    "nonempty_in": 101965,
+    "present_pct": 96.87,
+    "fill_pct": 87.79,
+    "types": [
+     "str"
+    ],
+    "sample": "Sixth"
+   },
+   {
+    "field": "result.sub_addr_type",
+    "present_in": 112511,
+    "nonempty_in": 0,
+    "present_pct": 96.87,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.sub_addr_unit",
+    "present_in": 112511,
+    "nonempty_in": 0,
+    "present_pct": 96.87,
+    "fill_pct": 0.0,
+    "types": [
+     "str"
+    ],
+    "sample": null
+   },
+   {
+    "field": "result.suf_dir",
+    "present_in": 112511,
+    "nonempty_in": 18612,
+    "present_pct": 96.87,
+    "fill_pct": 16.02,
+    "types": [
+     "str"
+    ],
+    "sample": "West"
+   },
+   {
+    "field": "result.suf_type",
+    "present_in": 112511,
+    "nonempty_in": 90808,
+    "present_pct": 96.87,
+    "fill_pct": 78.19,
+    "types": [
+     "str"
+    ],
+    "sample": "Street"
+   }
+  ]
+ },
+ "gw_parcel_links": {
+  "records": 1035,
+  "total_files": 1035,
+  "fields": [
+   {
+    "field": "",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "method",
+    "present_in": 1035,
+    "nonempty_in": 950,
+    "present_pct": 100.0,
+    "fill_pct": 91.79,
+    "types": [
+     "str"
+    ],
+    "sample": "arn_cache"
+   },
+   {
+    "field": "parcel_file",
+    "present_in": 1035,
+    "nonempty_in": 947,
+    "present_pct": 100.0,
+    "fill_pct": 91.5,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "32040700702525000000.json"
+   },
+   {
+    "field": "per_assessment[]",
+    "present_in": 2063,
+    "nonempty_in": 2028,
+    "present_pct": 199.32,
+    "fill_pct": 195.94,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "per_assessment[].arn_api",
+    "present_in": 1028,
+    "nonempty_in": 1028,
+    "present_pct": 99.32,
+    "fill_pct": 99.32,
+    "types": [
+     "str"
+    ],
+    "sample": "32040700702525000000"
+   },
+   {
+    "field": "per_assessment[].method",
+    "present_in": 1028,
+    "nonempty_in": 977,
+    "present_pct": 99.32,
+    "fill_pct": 94.4,
+    "types": [
+     "str"
+    ],
+    "sample": "arn_cache"
+   },
+   {
+    "field": "per_assessment[].parcel_file",
+    "present_in": 1028,
+    "nonempty_in": 974,
+    "present_pct": 99.32,
+    "fill_pct": 94.11,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "32040700702525000000.json"
+   },
+   {
+    "field": "per_assessment[].resolved",
+    "present_in": 1028,
+    "nonempty_in": 1028,
+    "present_pct": 99.32,
+    "fill_pct": 99.32,
+    "types": [
+     "bool"
+    ],
+    "sample": "True"
+   },
+   {
+    "field": "resolved_arn",
+    "present_in": 1035,
+    "nonempty_in": 947,
+    "present_pct": 100.0,
+    "fill_pct": 91.5,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "32040700702525000000"
+   },
+   {
+    "field": "source_id",
+    "present_in": 1035,
+    "nonempty_in": 1035,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "GW00001"
+   }
+  ]
+ },
+ "rt_determination": {
+  "records": 126700,
+  "total_files": 126700,
+  "fields": [
+   {
+    "field": "",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "determined_at",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "2026-08-06T11:38:08.867622+00:00"
+   },
+   {
+    "field": "geocoded_coords",
+    "present_in": 126700,
+    "nonempty_in": 101367,
+    "present_pct": 100.0,
+    "fill_pct": 80.01,
+    "types": [
+     "NoneType",
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "geocoded_coords.lat",
+    "present_in": 101367,
+    "nonempty_in": 101367,
+    "present_pct": 80.01,
+    "fill_pct": 80.01,
+    "types": [
+     "float"
+    ],
+    "sample": "42.980503157559966"
+   },
+   {
+    "field": "geocoded_coords.lng",
+    "present_in": 101367,
+    "nonempty_in": 101367,
+    "present_pct": 80.01,
+    "fill_pct": 80.01,
+    "types": [
+     "float"
+    ],
+    "sample": "-80.66970629988353"
+   },
+   {
+    "field": "geocoded_coords.place_name",
+    "present_in": 101367,
+    "nonempty_in": 101367,
+    "present_pct": 80.01,
+    "fill_pct": 80.01,
+    "types": [
+     "str"
+    ],
+    "sample": "325149 Norwich Road, NORWICH, ONTARIO"
+   },
+   {
+    "field": "geocoded_coords.relevance",
+    "present_in": 101367,
+    "nonempty_in": 101367,
+    "present_pct": 80.01,
+    "fill_pct": 80.01,
+    "types": [
+     "float",
+     "int"
+    ],
+    "sample": "1.0"
+   },
+   {
+    "field": "parcel",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "parcel.addr_type",
+    "present_in": 126699,
+    "nonempty_in": 96238,
+    "present_pct": 100.0,
+    "fill_pct": 75.96,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "PointAddress"
+   },
+   {
+    "field": "parcel.confidence",
+    "present_in": 126699,
+    "nonempty_in": 126699,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "float"
+    ],
+    "sample": "0.9"
+   },
+   {
+    "field": "parcel.containment",
+    "present_in": 126699,
+    "nonempty_in": 93355,
+    "present_pct": 100.0,
+    "fill_pct": 73.68,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "contained"
+   },
+   {
+    "field": "parcel.field_match",
+    "present_in": 126699,
+    "nonempty_in": 126699,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "int"
+    ],
+    "sample": "1"
+   },
+   {
+    "field": "parcel.geocode_score",
+    "present_in": 126699,
+    "nonempty_in": 96238,
+    "present_pct": 100.0,
+    "fill_pct": 75.96,
+    "types": [
+     "NoneType",
+     "float",
+     "int"
+    ],
+    "sample": "100"
+   },
+   {
+    "field": "parcel.loc_name",
+    "present_in": 126699,
+    "nonempty_in": 96238,
+    "present_pct": 100.0,
+    "fill_pct": 75.96,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "PARCEL_PCCF"
+   },
+   {
+    "field": "parcel.method",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "spatial_geocode"
+   },
+   {
+    "field": "parcel.parcel_file",
+    "present_in": 126700,
+    "nonempty_in": 103506,
+    "present_pct": 100.0,
+    "fill_pct": 81.69,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "32020300400930000000.json"
+   },
+   {
+    "field": "parcel.pip_verified",
+    "present_in": 126699,
+    "nonempty_in": 126699,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "True"
+   },
+   {
+    "field": "parcel.reason",
+    "present_in": 126699,
+    "nonempty_in": 29481,
+    "present_pct": 100.0,
+    "fill_pct": 23.27,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "geocode_miss"
+   },
+   {
+    "field": "parcel.resolved_arn",
+    "present_in": 126700,
+    "nonempty_in": 103506,
+    "present_pct": 100.0,
+    "fill_pct": 81.69,
+    "types": [
+     "str"
+    ],
+    "sample": "32020300400930000000"
+   },
+   {
+    "field": "parcel.signals[]",
+    "present_in": 403586,
+    "nonempty_in": 384223,
+    "present_pct": 318.54,
+    "fill_pct": 303.25,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "parcel.signals[].candidate_arn",
+    "present_in": 276886,
+    "nonempty_in": 259777,
+    "present_pct": 218.54,
+    "fill_pct": 205.03,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "32020300400930000000"
+   },
+   {
+    "field": "parcel.signals[].confidence",
+    "present_in": 276886,
+    "nonempty_in": 276886,
+    "present_pct": 218.54,
+    "fill_pct": 218.54,
+    "types": [
+     "float"
+    ],
+    "sample": "0.85"
+   },
+   {
+    "field": "parcel.signals[].details",
+    "present_in": 276886,
+    "nonempty_in": 276886,
+    "present_pct": 218.54,
+    "fill_pct": 218.54,
+    "types": [
+     "str"
+    ],
+    "sample": "Primary address geocoded: PointAddress score=100 \u2192 ARN 32020300400930000000"
+   },
+   {
+    "field": "parcel.signals[].geocode",
+    "present_in": 115785,
+    "nonempty_in": 115785,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "parcel.signals[].geocode.addr_type",
+    "present_in": 115785,
+    "nonempty_in": 115785,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "str"
+    ],
+    "sample": "PointAddress"
+   },
+   {
+    "field": "parcel.signals[].geocode.city",
+    "present_in": 115785,
+    "nonempty_in": 115785,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "str"
+    ],
+    "sample": "NORWICH"
+   },
+   {
+    "field": "parcel.signals[].geocode.comp_score",
+    "present_in": 115785,
+    "nonempty_in": 115785,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "str"
+    ],
+    "sample": ";PreAddrNum=100; House=100; prefix=100; pretype=100; StName=100; suftype=100; suffix=100; SubAddrTyp"
+   },
+   {
+    "field": "parcel.signals[].geocode.house",
+    "present_in": 91309,
+    "nonempty_in": 91309,
+    "present_pct": 72.07,
+    "fill_pct": 72.07,
+    "types": [
+     "str"
+    ],
+    "sample": "325149"
+   },
+   {
+    "field": "parcel.signals[].geocode.lat",
+    "present_in": 115785,
+    "nonempty_in": 115785,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "float"
+    ],
+    "sample": "42.980503157559966"
+   },
+   {
+    "field": "parcel.signals[].geocode.lng",
+    "present_in": 115785,
+    "nonempty_in": 115785,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "float"
+    ],
+    "sample": "-80.66970629988353"
+   },
+   {
+    "field": "parcel.signals[].geocode.loc_name",
+    "present_in": 115785,
+    "nonempty_in": 115785,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "str"
+    ],
+    "sample": "PARCEL_PCCF"
+   },
+   {
+    "field": "parcel.signals[].geocode.match_addr",
+    "present_in": 115785,
+    "nonempty_in": 115785,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "str"
+    ],
+    "sample": "325149 Norwich Road, NORWICH, ONTARIO"
+   },
+   {
+    "field": "parcel.signals[].geocode.pre_dir",
+    "present_in": 1445,
+    "nonempty_in": 1445,
+    "present_pct": 1.14,
+    "fill_pct": 1.14,
+    "types": [
+     "str"
+    ],
+    "sample": "West"
+   },
+   {
+    "field": "parcel.signals[].geocode.score",
+    "present_in": 115785,
+    "nonempty_in": 115785,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "float",
+     "int"
+    ],
+    "sample": "100"
+   },
+   {
+    "field": "parcel.signals[].geocode.side",
+    "present_in": 21084,
+    "nonempty_in": 21084,
+    "present_pct": 16.64,
+    "fill_pct": 16.64,
+    "types": [
+     "str"
+    ],
+    "sample": "L"
+   },
+   {
+    "field": "parcel.signals[].geocode.state",
+    "present_in": 115785,
+    "nonempty_in": 115785,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "str"
+    ],
+    "sample": "ONTARIO"
+   },
+   {
+    "field": "parcel.signals[].geocode.street_name",
+    "present_in": 115785,
+    "nonempty_in": 115785,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "str"
+    ],
+    "sample": "Norwich"
+   },
+   {
+    "field": "parcel.signals[].geocode.suf_dir",
+    "present_in": 21080,
+    "nonempty_in": 21080,
+    "present_pct": 16.64,
+    "fill_pct": 16.64,
+    "types": [
+     "str"
+    ],
+    "sample": "West"
+   },
+   {
+    "field": "parcel.signals[].geocode.suf_type",
+    "present_in": 102878,
+    "nonempty_in": 102878,
+    "present_pct": 81.2,
+    "fill_pct": 81.2,
+    "types": [
+     "str"
+    ],
+    "sample": "Road"
+   },
+   {
+    "field": "parcel.signals[].source",
+    "present_in": 276886,
+    "nonempty_in": 276886,
+    "present_pct": 218.54,
+    "fill_pct": 218.54,
+    "types": [
+     "str"
+    ],
+    "sample": "geocode_primary"
+   },
+   {
+    "field": "parcel.tier",
+    "present_in": 126699,
+    "nonempty_in": 126699,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "verified"
+   },
+   {
+    "field": "provenance",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "provenance.geocoded_coords",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "rt/geocode"
+   },
+   {
+    "field": "provenance.parcel",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "rt/parcel_resolver"
+   },
+   {
+    "field": "source",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "rt"
+   },
+   {
+    "field": "source_id",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "RT100000"
+   }
+  ]
+ },
+ "rt_parcel_links": {
+  "records": 126700,
+  "total_files": 126700,
+  "fields": [
+   {
+    "field": "",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "confidence",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "float"
+    ],
+    "sample": "0.9"
+   },
+   {
+    "field": "containment",
+    "present_in": 126700,
+    "nonempty_in": 93356,
+    "present_pct": 100.0,
+    "fill_pct": 73.68,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "contained"
+   },
+   {
+    "field": "field_match",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "int"
+    ],
+    "sample": "1"
+   },
+   {
+    "field": "geocode",
+    "present_in": 96239,
+    "nonempty_in": 96239,
+    "present_pct": 75.96,
+    "fill_pct": 75.96,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "geocode.addr_type",
+    "present_in": 96239,
+    "nonempty_in": 96239,
+    "present_pct": 75.96,
+    "fill_pct": 75.96,
+    "types": [
+     "str"
+    ],
+    "sample": "PointAddress"
+   },
+   {
+    "field": "geocode.comp_score",
+    "present_in": 96239,
+    "nonempty_in": 96239,
+    "present_pct": 75.96,
+    "fill_pct": 75.96,
+    "types": [
+     "str"
+    ],
+    "sample": ";PreAddrNum=100; House=100; prefix=100; pretype=100; StName=100; suftype=100; suffix=100; SubAddrTyp"
+   },
+   {
+    "field": "geocode.lat",
+    "present_in": 96239,
+    "nonempty_in": 96239,
+    "present_pct": 75.96,
+    "fill_pct": 75.96,
+    "types": [
+     "float"
+    ],
+    "sample": "42.980503157559966"
+   },
+   {
+    "field": "geocode.lng",
+    "present_in": 96239,
+    "nonempty_in": 96239,
+    "present_pct": 75.96,
+    "fill_pct": 75.96,
+    "types": [
+     "float"
+    ],
+    "sample": "-80.66970629988353"
+   },
+   {
+    "field": "geocode.loc_name",
+    "present_in": 96239,
+    "nonempty_in": 96239,
+    "present_pct": 75.96,
+    "fill_pct": 75.96,
+    "types": [
+     "str"
+    ],
+    "sample": "PARCEL_PCCF"
+   },
+   {
+    "field": "geocode.match_addr",
+    "present_in": 96239,
+    "nonempty_in": 96239,
+    "present_pct": 75.96,
+    "fill_pct": 75.96,
+    "types": [
+     "str"
+    ],
+    "sample": "325149 Norwich Road, NORWICH, ONTARIO"
+   },
+   {
+    "field": "geocode.score",
+    "present_in": 96239,
+    "nonempty_in": 96239,
+    "present_pct": 75.96,
+    "fill_pct": 75.96,
+    "types": [
+     "float",
+     "int"
+    ],
+    "sample": "100"
+   },
+   {
+    "field": "geocode_addr_type",
+    "present_in": 126700,
+    "nonempty_in": 96239,
+    "present_pct": 100.0,
+    "fill_pct": 75.96,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "PointAddress"
+   },
+   {
+    "field": "geocode_score",
+    "present_in": 126700,
+    "nonempty_in": 96239,
+    "present_pct": 100.0,
+    "fill_pct": 75.96,
+    "types": [
+     "NoneType",
+     "float",
+     "int"
+    ],
+    "sample": "100"
+   },
+   {
+    "field": "loc_name",
+    "present_in": 126700,
+    "nonempty_in": 96239,
+    "present_pct": 100.0,
+    "fill_pct": 75.96,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "PARCEL_PCCF"
+   },
+   {
+    "field": "method",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "spatial_geocode"
+   },
+   {
+    "field": "parcel_file",
+    "present_in": 126700,
+    "nonempty_in": 103506,
+    "present_pct": 100.0,
+    "fill_pct": 81.69,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "32020300400930000000.json"
+   },
+   {
+    "field": "parcel_tier",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "verified"
+   },
+   {
+    "field": "pip_verified",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "bool"
+    ],
+    "sample": "True"
+   },
+   {
+    "field": "reason",
+    "present_in": 126700,
+    "nonempty_in": 29481,
+    "present_pct": 100.0,
+    "fill_pct": 23.27,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "geocode_miss"
+   },
+   {
+    "field": "resolved_arn",
+    "present_in": 126700,
+    "nonempty_in": 103506,
+    "present_pct": 100.0,
+    "fill_pct": 81.69,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "32020300400930000000"
+   },
+   {
+    "field": "rt_id",
+    "present_in": 126700,
+    "nonempty_in": 126700,
+    "present_pct": 100.0,
+    "fill_pct": 100.0,
+    "types": [
+     "str"
+    ],
+    "sample": "RT100000"
+   },
+   {
+    "field": "signals[]",
+    "present_in": 384227,
+    "nonempty_in": 384227,
+    "present_pct": 303.26,
+    "fill_pct": 303.26,
+    "types": [
+     "dict",
+     "list"
+    ],
+    "sample": null
+   },
+   {
+    "field": "signals[].candidate_arn",
+    "present_in": 276889,
+    "nonempty_in": 259779,
+    "present_pct": 218.54,
+    "fill_pct": 205.03,
+    "types": [
+     "NoneType",
+     "str"
+    ],
+    "sample": "32020300400930000000"
+   },
+   {
+    "field": "signals[].confidence",
+    "present_in": 276889,
+    "nonempty_in": 276889,
+    "present_pct": 218.54,
+    "fill_pct": 218.54,
+    "types": [
+     "float"
+    ],
+    "sample": "0.85"
+   },
+   {
+    "field": "signals[].details",
+    "present_in": 276889,
+    "nonempty_in": 276889,
+    "present_pct": 218.54,
+    "fill_pct": 218.54,
+    "types": [
+     "str"
+    ],
+    "sample": "Primary address geocoded: PointAddress score=100 \u2192 ARN 32020300400930000000"
+   },
+   {
+    "field": "signals[].geocode",
+    "present_in": 115786,
+    "nonempty_in": 115786,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "dict"
+    ],
+    "sample": null
+   },
+   {
+    "field": "signals[].geocode.addr_type",
+    "present_in": 115786,
+    "nonempty_in": 115786,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "str"
+    ],
+    "sample": "PointAddress"
+   },
+   {
+    "field": "signals[].geocode.city",
+    "present_in": 115786,
+    "nonempty_in": 115786,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "str"
+    ],
+    "sample": "NORWICH"
+   },
+   {
+    "field": "signals[].geocode.comp_score",
+    "present_in": 115786,
+    "nonempty_in": 115786,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "str"
+    ],
+    "sample": ";PreAddrNum=100; House=100; prefix=100; pretype=100; StName=100; suftype=100; suffix=100; SubAddrTyp"
+   },
+   {
+    "field": "signals[].geocode.house",
+    "present_in": 91310,
+    "nonempty_in": 91310,
+    "present_pct": 72.07,
+    "fill_pct": 72.07,
+    "types": [
+     "str"
+    ],
+    "sample": "325149"
+   },
+   {
+    "field": "signals[].geocode.lat",
+    "present_in": 115786,
+    "nonempty_in": 115786,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "float"
+    ],
+    "sample": "42.980503157559966"
+   },
+   {
+    "field": "signals[].geocode.lng",
+    "present_in": 115786,
+    "nonempty_in": 115786,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "float"
+    ],
+    "sample": "-80.66970629988353"
+   },
+   {
+    "field": "signals[].geocode.loc_name",
+    "present_in": 115786,
+    "nonempty_in": 115786,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "str"
+    ],
+    "sample": "PARCEL_PCCF"
+   },
+   {
+    "field": "signals[].geocode.match_addr",
+    "present_in": 115786,
+    "nonempty_in": 115786,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "str"
+    ],
+    "sample": "325149 Norwich Road, NORWICH, ONTARIO"
+   },
+   {
+    "field": "signals[].geocode.pre_dir",
+    "present_in": 1445,
+    "nonempty_in": 1445,
+    "present_pct": 1.14,
+    "fill_pct": 1.14,
+    "types": [
+     "str"
+    ],
+    "sample": "West"
+   },
+   {
+    "field": "signals[].geocode.score",
+    "present_in": 115786,
+    "nonempty_in": 115786,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "float",
+     "int"
+    ],
+    "sample": "100"
+   },
+   {
+    "field": "signals[].geocode.side",
+    "present_in": 21084,
+    "nonempty_in": 21084,
+    "present_pct": 16.64,
+    "fill_pct": 16.64,
+    "types": [
+     "str"
+    ],
+    "sample": "L"
+   },
+   {
+    "field": "signals[].geocode.state",
+    "present_in": 115786,
+    "nonempty_in": 115786,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "str"
+    ],
+    "sample": "ONTARIO"
+   },
+   {
+    "field": "signals[].geocode.street_name",
+    "present_in": 115786,
+    "nonempty_in": 115786,
+    "present_pct": 91.39,
+    "fill_pct": 91.39,
+    "types": [
+     "str"
+    ],
+    "sample": "Norwich"
+   },
+   {
+    "field": "signals[].geocode.suf_dir",
+    "present_in": 21080,
+    "nonempty_in": 21080,
+    "present_pct": 16.64,
+    "fill_pct": 16.64,
+    "types": [
+     "str"
+    ],
+    "sample": "West"
+   },
+   {
+    "field": "signals[].geocode.suf_type",
+    "present_in": 102879,
+    "nonempty_in": 102879,
+    "present_pct": 81.2,
+    "fill_pct": 81.2,
+    "types": [
+     "str"
+    ],
+    "sample": "Road"
+   },
+   {
+    "field": "signals[].source",
+    "present_in": 276889,
+    "nonempty_in": 276889,
+    "present_pct": 218.54,
+    "fill_pct": 218.54,
+    "types": [
+     "str"
+    ],
+    "sample": "geocode_primary"
+   }
+  ]
+ }
+}
