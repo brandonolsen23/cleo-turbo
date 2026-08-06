@@ -355,10 +355,26 @@ def build_gw(acc, limit=None):
             acc.pin(pk, str(d.get("pin") or ""))
             acc.link("gw", sid, "pin", pk, R.GW_PIN, R.M_GW_RAW, None)
         prop = d.get("property") or {}
-        ak = parcel_key(prop.get("arn") or (d.get("parcel") or {}).get("arn"))
-        if ak:
+        # GW keeps the ARN in two places, neither of them property.arn:
+        #   parcel.resolved_arn        20-digit, the resolved parcel
+        #   assessments[].arn_api      20-digit, per assessment row
+        # Capture both — an assessment ARN that differs from the resolved one
+        # is a real signal, not noise.
+        arns = []
+        resolved = parcel_key((d.get("parcel") or {}).get("resolved_arn"))
+        if resolved:
+            arns.append((resolved, "gw_resolved"))
+        for a in d.get("assessments") or []:
+            ak2 = parcel_key(a.get("arn_api") or a.get("arn"))
+            if ak2 and ak2 != resolved:
+                arns.append((ak2, "gw_assessment"))
+        seen_arn = set()
+        for ak, why in arns:
+            if ak in seen_arn:
+                continue
+            seen_arn.add(ak)
             acc.parcel(ak, source="gw_stated", has_geometry=0)
-            acc.link("gw", sid, "parcel", ak, R.GW_PARCEL, R.M_GW_RAW, None)
+            acc.link("gw", sid, "parcel", ak, R.GW_PARCEL, R.M_GW_RAW, {"from": why})
         city = prop.get("city") or prop.get("municipality") or ""
         disp = prop.get("address") or prop.get("display_address") or ""
         if disp and city:
