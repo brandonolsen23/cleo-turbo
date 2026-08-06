@@ -16,6 +16,9 @@ CLEAN_DATA_OSM = os.path.join(os.path.dirname(__file__), '..', '..', 'clean-data
 CLEAN_DATA_OSM = os.path.abspath(CLEAN_DATA_OSM)
 
 CLEAN_DATA_GW = os.path.join(os.path.dirname(__file__), '..', '..', 'clean-data', 'gw')
+# Determination sidecar for GW — parcel resolution, kept out of clean records.
+CLEAN_DATA_GW_LINKS = os.path.join(
+    os.path.dirname(__file__), '..', '..', 'clean-data', 'gw-parcel-links')
 CLEAN_DATA_GW = os.path.abspath(CLEAN_DATA_GW)
 
 
@@ -62,7 +65,13 @@ def count_osm_records(data_dir=None):
 
 
 def iter_gw_records(data_dir=None):
-    """Yield (gw_id, record_dict) for each GW clean record."""
+    """Yield (gw_id, record_dict) for each GW clean record.
+
+    Parcel resolution is a determination, so as of 2026-08-06 it lives in
+    clean-data/gw-parcel-links/ rather than inside the clean record — same
+    split RT has always had. It is merged back onto `record['parcel']` here so
+    every existing consumer (writer.py in particular) is unaffected.
+    """
     data_dir = data_dir or CLEAN_DATA_GW
     if not os.path.isdir(data_dir):
         return
@@ -73,6 +82,23 @@ def iter_gw_records(data_dir=None):
     for fname in files:
         with open(os.path.join(data_dir, fname)) as f:
             record = json.load(f)
+
+        if 'parcel' not in record:
+            det_path = os.path.join(CLEAN_DATA_GW_LINKS, fname)
+            if os.path.isfile(det_path):
+                try:
+                    with open(det_path) as f:
+                        det = json.load(f)
+                    record['parcel'] = {
+                        'resolved_arn': det.get('resolved_arn'),
+                        'method': det.get('method', ''),
+                        'parcel_file': det.get('parcel_file'),
+                    }
+                except (json.JSONDecodeError, OSError):
+                    record['parcel'] = {}
+            else:
+                record['parcel'] = {}
+
         yield record.get('source_id', fname.replace('.json', '')), record
 
 

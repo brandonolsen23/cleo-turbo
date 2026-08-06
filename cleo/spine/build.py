@@ -361,7 +361,7 @@ def build_gw(acc, limit=None):
         # Capture both — an assessment ARN that differs from the resolved one
         # is a real signal, not noise.
         arns = []
-        resolved = parcel_key((d.get("parcel") or {}).get("resolved_arn"))
+        resolved = parcel_key((d.get("site") or {}).get("arn"))
         if resolved:
             arns.append((resolved, "gw_resolved"))
         for a in d.get("assessments") or []:
@@ -375,19 +375,42 @@ def build_gw(acc, limit=None):
             seen_arn.add(ak)
             acc.parcel(ak, source="gw_stated", has_geometry=0)
             acc.link("gw", sid, "parcel", ak, R.GW_PARCEL, R.M_GW_RAW, {"from": why})
+        # Addresses now carry the same search_keys RT produces (unified
+        # 2026-08-06), so GW and RT key identically for the same building.
+        # Previously this lowercased the display string, which agreed only
+        # when GW happened to spell words out.
         city = prop.get("city") or prop.get("municipality") or ""
-        disp = prop.get("address") or prop.get("display_address") or ""
-        if disp and city:
-            norm = " ".join(str(disp).lower().replace(",", " ").split())
-            akey = address_key(city, norm)
+        comp = prop.get("components") or {}
+        ks = prop.get("search_keys") or []
+        if ks and city:
+            akey = address_key(city, ks[0])
             if akey:
-                acc.address(akey, city=normalize_city(city), normalized=norm,
-                            display=disp, street_number="", street_name=norm,
-                            street_suffix="", street_direction="", suite_type="",
-                            suite_number="", region="", postal=prop.get("postal", ""),
+                acc.address(akey, city=normalize_city(city), normalized=ks[0],
+                            display=prop.get("display_address", ""),
+                            street_number=comp.get("street_number", ""),
+                            street_name=comp.get("street_name", ""),
+                            street_suffix=comp.get("street_suffix", ""),
+                            street_direction=comp.get("street_direction", ""),
+                            suite_type=comp.get("suite_type", ""),
+                            suite_number=comp.get("suite_number", ""),
+                            region="", postal=prop.get("postal", ""),
                             postal_source="gw_parcel", address_type="street_address",
-                            geocodable=1, is_variation_of=None)
+                            geocodable=int(bool(prop.get("geocodable"))),
+                            is_variation_of=None,
+                            geocode_string=prop.get("geocode_string"))
                 acc.link("gw", sid, "address", akey, R.GW_ADDRESS, R.M_GW_RAW, None)
+
+        # Legal descriptions, parsed with the GW dialect.
+        site = d.get("site") or {}
+        muni = prop.get("municipality") or city
+        for raw in site.get("legal_keys") or []:
+            k, cls = legal_key(raw, muni)
+            if not k:
+                acc.reject("gw", sid, raw, "concession_without_city")
+                continue
+            acc.legal(k, **_legal_identity_fields(raw, k, cls, muni))
+            acc.link("gw", sid, "legal", k, R.LEGAL_PART,
+                     R.method_for_legal(cls), {"raw_key": raw})
     return n
 
 

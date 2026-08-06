@@ -210,18 +210,32 @@ def test_geometry_only_comes_from_the_parcel_cache(conn):
 
 # ------------------------------------------------------------ regression
 
-def test_party_tables_untouched(conn):
+# Baselines from 2026-08-05. The daily RT and GW scrapers add records, so
+# these assert "not shrunk" rather than exact equality — an exact count makes
+# the suite fail every morning for a healthy reason, which is how a suite
+# stops being trusted.
+_BASELINE = {
+    "entities": 156899,
+    "entity_appearances": 319459,
+    "transaction_mailing_addresses": 207121,
+    "properties": 86102,
+}
+
+
+def test_party_tables_not_shrunk(conn):
     """Phase A adds the location half. It must not disturb the party half."""
-    assert conn.execute("SELECT COUNT(*) FROM entities").fetchone()[0] == 156899
-    assert conn.execute(
-        "SELECT COUNT(*) FROM entity_appearances").fetchone()[0] == 319459
+    for table in ("entities", "entity_appearances"):
+        n = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+        assert n >= _BASELINE[table], f"{table} shrank: {n} < {_BASELINE[table]}"
 
 
-def test_mailing_address_table_intact(conn):
+def test_mailing_address_table_not_shrunk(conn):
     """The UI's HQ pin and Google Maps link depend on this table."""
-    assert conn.execute(
-        "SELECT COUNT(*) FROM transaction_mailing_addresses").fetchone()[0] == 207121
+    n = conn.execute(
+        "SELECT COUNT(*) FROM transaction_mailing_addresses").fetchone()[0]
+    assert n >= _BASELINE["transaction_mailing_addresses"]
 
 
-def test_properties_table_intact(conn):
-    assert conn.execute("SELECT COUNT(*) FROM properties").fetchone()[0] == 86102
+def test_properties_table_not_shrunk(conn):
+    n = conn.execute("SELECT COUNT(*) FROM properties").fetchone()[0]
+    assert n >= _BASELINE["properties"]

@@ -72,6 +72,25 @@ def parse_mpac_address(property_address, municipality=''):
     display_street = components['display']
     display_city = to_title_case(city) if city else ''
 
+    # Same search_keys and range variations RT produces. Without these, GW and
+    # RT addresses are normalized by different code and the same building can
+    # yield two different keys — which is exactly the mix-matching we are
+    # trying to prevent. Unified 2026-08-06.
+    from engines.rt.address_normalizer.expand import (
+        expand_range,
+        generate_search_keys,
+        is_geocodable,
+    )
+
+    search_keys = generate_search_keys(components)
+    variations = expand_range(components)
+    for v in variations:
+        if v.get('search_key') and v['search_key'] not in search_keys:
+            search_keys.append(v['search_key'])
+        if is_geocodable(components):
+            v['geocode_string'] = build_geocode_string(
+                v['display'], display_city, 'ON', postal)
+
     return {
         'street': street,
         'city': city,
@@ -81,6 +100,9 @@ def parse_mpac_address(property_address, municipality=''):
         'display_city': display_city,
         'geocode_string': build_geocode_string(display_street, display_city, 'ON', postal) if display_street else None,
         'components': components,
+        'search_keys': search_keys,
+        'variations': variations,
+        'geocodable': is_geocodable(components),
     }
 
 

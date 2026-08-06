@@ -18,11 +18,15 @@ from datetime import datetime, timezone
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, PROJECT_ROOT)
 from engines.shared.io import safe_write_json
+from cleo.legal import parse as legal_parse
 
 PARSED_DIR = os.path.join(PROJECT_ROOT, 'engines', 'gw', 'pipeline', 'parsed')
 NORMALIZED_DIR = os.path.join(PROJECT_ROOT, 'engines', 'gw', 'pipeline', 'normalized')
 PARCEL_LINKS_DIR = os.path.join(PROJECT_ROOT, 'engines', 'gw', 'pipeline', 'parcel_links')
 CLEAN_DIR = os.path.join(PROJECT_ROOT, 'clean-data', 'gw')
+# Determination sidecar — parcel resolution lives here, not in the clean
+# record. Mirrors engines/rt/pipeline/parcel_links/.
+DETERMINATION_DIR = os.path.join(PROJECT_ROOT, 'clean-data', 'gw-parcel-links')
 
 
 def load_json(directory, fname):
@@ -50,6 +54,9 @@ def compile_record(parsed, normalized, parcel_link):
     # Build assessments with parcel info
     assessments = []
     primary_arn = None
+    all_legal_keys = []
+    all_legal_identifiers = []
+    all_legal_instruments = []
     for a in norm_assessments:
         arn_api = a.get('arn_api', '')
         res = resolution_map.get(arn_api, {})
@@ -70,11 +77,25 @@ def compile_record(parsed, normalized, parcel_link):
             'owner_names_mpac': a.get('owner_names_mpac', ''),
             'owner_mailing_address': a.get('owner_mailing_address', ''),
             'legal_description': a.get('legal_description', ''),
-            'parcel_resolved': res.get('method') in ('arn_cache', 'arn_api'),
-            'parcel_method': res.get('method', ''),
-            'parcel_file': res.get('parcel_file'),
         }
+
+        # Legal descriptions, parsed with the GW dialect (2026-08-06).
+        # GW writes one flat string where a new designator opens a new segment;
+        # RT writes one fragment per line. Using RT's parser here mis-attributes
+        # one plan's parts to another, so the dialect is always explicit.
+        legal_muni = a.get('municipality', '') or addr.get('display_city', '')
+        parsed_legal = legal_parse(
+            assessment['legal_description'], dialect='gw', municipality=legal_muni)
+        assessment['legal_identifiers'] = [i.to_dict() for i in parsed_legal.identifiers]
+        assessment['legal_keys'] = parsed_legal.keys
+        assessment['legal_instruments'] = parsed_legal.instruments
+        assessment['legal_parse_status'] = parsed_legal.status
+        assessment['legal_part_count'] = parsed_legal.part_count
+
         assessments.append(assessment)
+        all_legal_keys.extend(parsed_legal.keys)
+        all_legal_identifiers.extend(assessment['legal_identifiers'])
+        all_legal_instruments.extend(parsed_legal.instruments)
 
         if not primary_arn and arn_api:
             primary_arn = arn_api
@@ -96,6 +117,30 @@ def compile_record(parsed, normalized, parcel_link):
             'municipality': (norm_assessments[0].get('municipality', '') if norm_assessments else ''),
             'geocode_string': addr.get('geocode_string'),
             'components': addr.get('components'),
+            # Unified with RT (2026-08-06): same search_keys and range
+            # variations, produced by the same code, so the two sources key
+            # identically for the same building.
+            'search_keys': addr.get('search_keys') or [],
+            'variations': addr.get('variations') or [],
+            'geocodable': bool(addr.get('geocodable')),
+        },
+
+        # Site block, named to match RT's `site`. Legal descriptions live per
+        # assessment in GW (an ARN can carry its own), and are also rolled up
+        # here so a consumer can read one place regardless of source.
+        'site': {
+            'pin': normalized.get('pin_api', '') or parsed.get('pin', ''),
+            'arn': primary_arn or '',
+            'legal_description': '\n'.join(
+                a['legal_description'] for a in assessments if a.get('legal_description')),
+            'legal_identifiers': all_legal_identifiers,
+            'legal_keys': sorted(set(all_legal_keys)),
+            'legal_instruments': sorted(set(all_legal_instruments)),
+            'legal_parse_status': (
+                'parsed' if all_legal_keys else
+                ('partial' if all_legal_identifiers else 'unparsed')),
+            'legal_part_count': sum(
+                a.get('legal_part_count', 0) for a in assessments),
         },
         'owner': {
             'name': (norm_assessments[0].get('owner_names_mpac', '') if norm_assessments
@@ -111,21 +156,37 @@ def compile_record(parsed, normalized, parcel_link):
         },
         'assessments': assessments,
         'sales_history': normalized.get('sales_history', []),
-        'parcel': {
-            'resolved_arn': primary_arn if primary_res.get('parcel_file') else None,
-            'method': primary_res.get('method', ''),
-            'parcel_file': primary_res.get('parcel_file'),
-        },
         'quality': {
             'has_mpac_data': parsed.get('has_mpac_data', False),
             'is_active': parsed.get('is_active', True),
             'address_parsed': addr is not None and bool(addr.get('street')),
-            'parcel_resolved': bool(primary_res.get('parcel_file')),
             'issues': normalized.get('issues', []),
         },
     }
 
-    return record
+    # Determination (2026-08-06). Parcel resolution is an OUTPUT of the
+    # resolver, not something the source said, so it does not belong in a
+    # clean record. RT keeps it in pipeline/parcel_links/; GW now mirrors
+    # that with clean-data/gw-parcel-links/. cleo/compiler/reader.py merges
+    # it back for consumers that need it, so nothing downstream changes.
+    determination = {
+        'source_id': gw_id,
+        'resolved_arn': primary_arn if primary_res.get('parcel_file') else None,
+        'method': primary_res.get('method', ''),
+        'parcel_file': primary_res.get('parcel_file'),
+        'per_assessment': [
+            {
+                'arn_api': a.get('arn_api', ''),
+                'resolved': resolution_map.get(a.get('arn_api', ''), {}).get(
+                    'method') in ('arn_cache', 'arn_api'),
+                'method': resolution_map.get(a.get('arn_api', ''), {}).get('method', ''),
+                'parcel_file': resolution_map.get(a.get('arn_api', ''), {}).get('parcel_file'),
+            }
+            for a in assessments
+        ],
+    }
+
+    return record, determination
 
 
 def run(dry_run=False):
@@ -142,8 +203,10 @@ def run(dry_run=False):
     print()
 
     os.makedirs(CLEAN_DIR, exist_ok=True)
+    os.makedirs(DETERMINATION_DIR, exist_ok=True)
 
-    stats = {'compiled': 0, 'resolved': 0, 'unresolved': 0, 'errors': 0}
+    stats = {'compiled': 0, 'resolved': 0, 'unresolved': 0, 'errors': 0,
+             'legal_parsed': 0, 'legal_keys': 0}
 
     for fname in files:
         try:
@@ -155,15 +218,20 @@ def run(dry_run=False):
                 stats['errors'] += 1
                 continue
 
-            record = compile_record(parsed, normalized, parcel_link)
+            record, determination = compile_record(parsed, normalized, parcel_link)
 
-            if record['parcel']['resolved_arn']:
+            if determination['resolved_arn']:
                 stats['resolved'] += 1
             else:
                 stats['unresolved'] += 1
 
+            if record['site']['legal_parse_status'] == 'parsed':
+                stats['legal_parsed'] += 1
+            stats['legal_keys'] += len(record['site']['legal_keys'])
+
             if not dry_run:
                 safe_write_json(os.path.join(CLEAN_DIR, fname), record)
+                safe_write_json(os.path.join(DETERMINATION_DIR, fname), determination)
 
             stats['compiled'] += 1
 
@@ -171,10 +239,11 @@ def run(dry_run=False):
             stats['errors'] += 1
             print(f'  ERROR {fname}: {e}')
 
-    print(f'Compiled:   {stats["compiled"]:,}')
-    print(f'Resolved:   {stats["resolved"]:,}')
-    print(f'Unresolved: {stats["unresolved"]:,}')
-    print(f'Errors:     {stats["errors"]:,}')
+    print(f'Compiled:     {stats["compiled"]:,}')
+    print(f'Resolved:     {stats["resolved"]:,}')
+    print(f'Unresolved:   {stats["unresolved"]:,}')
+    print(f'Legal parsed: {stats["legal_parsed"]:,}  ({stats["legal_keys"]:,} keys)')
+    print(f'Errors:       {stats["errors"]:,}')
 
     final = len([f for f in os.listdir(CLEAN_DIR) if f.endswith('.json') and not f.startswith('_')]) if not dry_run else 0
     if not dry_run:

@@ -40,8 +40,11 @@ SCOPE_SEP = "|"
 # Address lines that never describe a street location.
 _NON_ADDRESS_TYPES = {"legal_description", "lot_continuation"}
 
-# Concession keys are township-scoped; plan numbers are province-unique.
+# Geographically-scoped designators. Concession and township-lot numbering
+# both restart in every township, so neither is province-unique the way a plan
+# number is. Both are the weak evidence class.
 _CONCESSION_PREFIX = "CONC"
+_SCOPED_PREFIXES = ("CONC", "TWP", "RANGE")
 
 
 # ----------------------------------------------------------------- city
@@ -156,7 +159,15 @@ def legal_key(raw_key, city=None):
     if not k:
         return None, None
 
-    if k.startswith(_CONCESSION_PREFIX):
+    # cleo.legal already scopes concession keys ("YARMOUTH|CONC4:LOT22").
+    # Re-scoping would double the prefix, and classifying by the leading token
+    # would call it a plan. Trust the existing scope and classify on the body.
+    if SCOPE_SEP in k:
+        _scope, body = k.split(SCOPE_SEP, 1)
+        scoped = body.startswith(_SCOPED_PREFIXES)
+        return k, ("concession" if scoped else "plan")
+
+    if k.startswith(_SCOPED_PREFIXES):
         c = normalize_city(city)
         if not c:
             # An unscoped concession key is worse than no key at all.
