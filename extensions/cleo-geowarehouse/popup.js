@@ -9,7 +9,8 @@ function ago(ts) {
 }
 
 chrome.storage.local.get(
-  { count: 0, lastOk: null, lastPin: "", lastAt: 0, lastErr: "", lastAliveAt: 0 },
+  { count: 0, lastOk: null, lastPin: "", lastAt: 0, lastErr: "", lastAliveAt: 0,
+    lastImg: "", lastImgErr: "" },
   (s) => {
     document.getElementById("count").textContent = s.count;
 
@@ -25,6 +26,14 @@ chrome.storage.local.get(
 
     document.getElementById("when").textContent = ago(s.lastAt);
     document.getElementById("pin").textContent = s.lastPin || "—";
+
+    // Screenshot is best-effort: it never blocks the HTML save, so say plainly
+    // whether the last one landed and why not when it didn't.
+    const img = document.getElementById("img");
+    if (s.lastImg) { img.textContent = "saved ✓"; img.className = "v ok"; }
+    else if (s.lastImgErr) { img.textContent = s.lastImgErr; img.className = "v warn"; }
+    else { img.textContent = "—"; img.className = "v muted"; }
+
     if (s.lastErr) document.getElementById("err").textContent = "Error: " + s.lastErr;
   }
 );

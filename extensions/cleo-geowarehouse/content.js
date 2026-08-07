@@ -11,6 +11,7 @@ const PIN_ID = "reg-pin";                        // used to de-dupe captures
 const SETTLE_MS = 1200;                          // let Angular finish painting
 const EXPAND_WAIT_MS = 500;                      // per expansion round
 const EXPAND_ROUNDS = 4;                         // safety cap on expand cycles
+const MAP_SETTLE_MS = 900;                       // let map tiles paint after scrolling up
 
 // GW shows a promo dialog (gema3g-ab-testing-image-dialog, Angular Material)
 // on the first property view after login. Its dark backdrop sits over the
@@ -45,9 +46,17 @@ function dismissDialogs() {
 // "PINs transferred together" list. Without this the capture keeps only the
 // first 3 PINs of a package (see docs/property-contract.md §6).
 //
+// NOTE: the summary panel's "More Owners" control (#sum-owner-show-more) is
+// NOT an expander. Its onclick is scrollToElementById0('registry-owner-names'),
+// i.e. it only scrolls. The complete owner list is always already in the DOM at
+// #reg-on / #registry-owner-names; only #sum-owner-names is visually truncated
+// with a trailing "...". Nothing to click. Read #reg-on, never #sum-owner-names.
+// Verified 2026-08-07 across every saved report that shows the control.
+//
 // The clicks MUST run in the page's main world (via the background worker +
 // chrome.scripting): GW's Angular handlers ignore isolated-world clicks.
 let expandClicks = 0; // per-capture telemetry, written into the version stamp
+let pageStats = null; // sales-history pagination telemetry
 
 function expandDisclosures(done, round = 0) {
   if (round >= EXPAND_ROUNDS) { done(); return; }
@@ -61,6 +70,34 @@ function expandDisclosures(done, round = 0) {
       done();
     }
   });
+}
+
+// The Sales History table paginates at 10 rows (Material paginator, page-size
+// options 5/10/20). Saved captures were reading "1 – 10 of 25" — pages 2 and 3
+// were never fetched, so those sales did not exist on disk at all and no parser
+// could recover them. Walk every page and merge the rows into one table before
+// snapshotting. Merged rows carry data-cleo-merged="1" so a reader can always
+// tell which rows GeoWarehouse painted in one view and which we stitched.
+function paginateSales(done) {
+  chrome.runtime.sendMessage({ type: "cleo-gw-paginate" }, (resp) => {
+    void chrome.runtime.lastError;
+    pageStats = (resp && resp.stats) || null;
+    done();
+  });
+}
+
+// Bring the map back into view before the screenshot. The report scrolls, and
+// captureVisibleTab only ever sees the current viewport.
+function scrollToMap(done) {
+  try {
+    window.scrollTo(0, 0);
+    const map = document.getElementById("mainmap-controls-container")
+      || document.querySelector("#pr-panels-open, .property-report");
+    if (map && map.scrollIntoView) map.scrollIntoView({ block: "start" });
+    const scroller = document.scrollingElement;
+    if (scroller) scroller.scrollTop = 0;
+  } catch (e) { /* screenshot is best-effort, never block the HTML capture */ }
+  setTimeout(done, MAP_SETTLE_MS);
 }
 
 const captured = new Set();
@@ -99,21 +136,26 @@ function tryCapture() {
     }
     captured.add(k);
     expandClicks = 0;
+    pageStats = null;
 
-    // Expand truncated disclosures first, then snapshot the settled DOM.
-    expandDisclosures(() => {
+    // Expand disclosures, page the sales table, put the map back on screen,
+    // then snapshot the settled DOM.
+    expandDisclosures(() => paginateSales(() => scrollToMap(() => {
       // Version stamp — makes every capture self-identify which extension
       // build produced it and what the expansion pass did.
       const ver = chrome.runtime.getManifest().version;
+      const pg = pageStats
+        ? ` pages=${pageStats.pages} merged=${pageStats.merged} of=${pageStats.total}`
+        : "";
       const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML +
-        "\n<!-- cleo-gw-capture v" + ver + " expanded=" + expandClicks + " -->";
+        "\n<!-- cleo-gw-capture v" + ver + " expanded=" + expandClicks + pg + " -->";
       // Encode here (content script has full window APIs) so the worker just saves.
       const b64 = btoa(unescape(encodeURIComponent(html)));
       chrome.runtime.sendMessage(
         { type: "cleo-gw-capture", b64, pin, url: location.href },
         () => void chrome.runtime.lastError // ignore "no receiver" noise
       );
-    });
+    })));
   }, SETTLE_MS);
 }
 
