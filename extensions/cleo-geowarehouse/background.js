@@ -18,6 +18,41 @@ const GREEN = "#1a7f5a";
 const YELLOW = "#e0a800";
 const RED = "#b42318";
 
+// ---------------------------------------------------------------------------
+// THE RECORD GATE. Nothing is written unless it is actually a property report.
+//
+// Added 2026-08-11. The Realtrack capture in cleo-infinity has had this since
+// it was built (every save must end `RT<id></font></body>`); GeoWarehouse had
+// no equivalent, so the worker wrote whatever base64 it was handed, incremented
+// the counter and flashed YELLOW "SAVE". A torn-down capture was indis-
+// tinguishable from a good one. Measured over the whole saved corpus:
+// 1,256 of 1,682 files are real reports, 366 are the app shell with the report
+// unmounted, 42 are "Signing in...", 18 are other. One in four files is junk
+// and every one of them was reported as a successful save.
+//
+// The test: the registry panel container AND at least one stated registry
+// value. Verified 2026-08-11 against all 1,682 saved files — every signal
+// below is present on 1,256/1,256 reports and 0/426 non-reports. Deliberately
+// a set rather than a single id, so GeoWarehouse renaming one field degrades
+// instead of blocking every capture. Deliberately NOT `sum-h1-address`
+// (present on only 1,173 of 1,256) and NOT anything in the MPAC block
+// (3.2% of real reports have no MPAC block at all).
+const GATE_PANEL = "pr-expansion-panel-registry";
+const GATE_VALUES = ['id="reg-pin"', 'id="reg-on"', 'id="reg-ot"',
+                     'id="reg-lrs"', 'id="reg-gw-address"'];
+
+// Decode and test the ACTUAL bytes about to hit disk, not a flag the content
+// script sends us. A gate that trusts its caller is not a gate.
+function recordGate(b64) {
+  let html;
+  try { html = atob(b64); }
+  catch (e) { return "snapshot would not decode"; }
+  if (html.length < 50000) return "snapshot too small to be a report (" + html.length + " bytes)";
+  if (html.indexOf(GATE_PANEL) === -1) return "no registry panel — report was not on the page";
+  if (!GATE_VALUES.some((v) => html.indexOf(v) !== -1)) return "registry panel present but states no values";
+  return "";
+}
+
 function setIdleBadge() {
   chrome.action.setBadgeBackgroundColor({ color: GREEN });
   chrome.storage.local.get({ count: 0 }, (s) => {
@@ -171,7 +206,44 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     return;
   }
 
+  // A capture was armed and then abandoned because the report left the page
+  // before the snapshot. This is NORMAL — it is what happens every time
+  // Brandon opens a property and clicks away within a couple of seconds — so
+  // it must not look like an error. It is counted, not alarmed, and the popup
+  // shows it so a run of aborts is still visible.
+  if (msg.type === "cleo-gw-aborted") {
+    chrome.storage.local.get({ aborted: 0 }, (s) => {
+      chrome.storage.local.set({
+        aborted: s.aborted + 1,
+        lastAbortWhy: msg.why || "",
+        lastAbortPin: msg.pin || "",
+        lastAbortAt: Date.now(),
+        lastAbortGaveUp: (msg.attempt || 0) >= (msg.max || 0),
+      });
+    });
+    flash(YELLOW, "RETRY");
+    return;
+  }
+
   if (msg.type !== "cleo-gw-capture") return;
+
+  // GATE FIRST — before the stamp, before the screenshot, before anything
+  // touches Downloads. Refusing costs nothing; the content script releases the
+  // property and tries again.
+  const reject = recordGate(msg.b64);
+  if (reject) {
+    chrome.storage.local.get({ rejected: 0 }, (s) => {
+      chrome.storage.local.set({
+        rejected: s.rejected + 1,
+        lastRejectWhy: reject,
+        lastRejectPin: msg.pin || "",
+        lastRejectAt: Date.now(),
+      });
+    });
+    flash(RED, "GATE", false);
+    sendResponse({ saved: false, why: reject });
+    return; // synchronous response; nothing is written
+  }
 
   // One stamp for both files so the html and its screenshot pair exactly.
   const stem = stamp();
@@ -233,6 +305,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     }
   }
 
-  sendResponse({ received: true });
-  return true; // async response
+  // The gate passed, so this snapshot IS a report and the key can be marked
+  // captured. The download itself is reported separately (badge + popup).
+  sendResponse({ saved: true });
 });

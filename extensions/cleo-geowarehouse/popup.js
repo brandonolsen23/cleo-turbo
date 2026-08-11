@@ -10,7 +10,9 @@ function ago(ts) {
 
 chrome.storage.local.get(
   { count: 0, lastOk: null, lastPin: "", lastAt: 0, lastErr: "", lastAliveAt: 0,
-    lastImg: "", lastImgErr: "" },
+    lastImg: "", lastImgErr: "",
+    aborted: 0, lastAbortWhy: "", lastAbortAt: 0, lastAbortGaveUp: false,
+    rejected: 0, lastRejectWhy: "", lastRejectAt: 0 },
   (s) => {
     document.getElementById("count").textContent = s.count;
 
@@ -33,6 +35,31 @@ chrome.storage.local.get(
     if (s.lastImg) { img.textContent = "saved ✓"; img.className = "v ok"; }
     else if (s.lastImgErr) { img.textContent = s.lastImgErr; img.className = "v warn"; }
     else { img.textContent = "—"; img.className = "v muted"; }
+
+    // Aborted captures (report left the page before the snapshot) are normal
+    // and self-healing — say so in plain words rather than showing a scary
+    // number. A gate rejection is NOT normal once the re-check is in place;
+    // if that counter moves, something changed on GeoWarehouse's side.
+    const ab = document.getElementById("aborted");
+    ab.textContent = s.aborted;
+    ab.className = "v " + (s.aborted ? "warn" : "muted");
+
+    const rj = document.getElementById("rejected");
+    rj.textContent = s.rejected;
+    rj.className = "v " + (s.rejected ? "bad" : "muted");
+
+    const why = document.getElementById("why");
+    if (s.rejected && s.lastRejectAt >= s.lastAbortAt) {
+      why.textContent = "Gate blocked a save " + ago(s.lastRejectAt) + ": " +
+        s.lastRejectWhy + ". Nothing was written. If this keeps happening, " +
+        "GeoWarehouse has changed its page and the gate needs updating.";
+    } else if (s.aborted) {
+      why.textContent = "Last retry " + ago(s.lastAbortAt) + ": " + s.lastAbortWhy +
+        ". Normal — you clicked away mid-capture. It re-captures on its own" +
+        (s.lastAbortGaveUp ? ", but it gave up on that one; reopen the property." : ".");
+    } else {
+      why.textContent = "";
+    }
 
     if (s.lastErr) document.getElementById("err").textContent = "Error: " + s.lastErr;
   }

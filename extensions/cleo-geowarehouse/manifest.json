@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Cleo Turbo - GeoWarehouse Capture",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Auto-saves the rendered GeoWarehouse property report HTML into Downloads/GeoWarehouse/gw-ingest-data (and a page screenshot into gw-ingest-images) for the Cleo pipeline.",
   "permissions": ["downloads", "storage", "scripting", "activeTab"],
   "host_permissions": ["https://collaboration.geowarehouse.ca/*"],

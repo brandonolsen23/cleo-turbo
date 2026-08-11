@@ -12,6 +12,8 @@ const SETTLE_MS = 1200;                          // let Angular finish painting
 const EXPAND_WAIT_MS = 500;                      // per expansion round
 const EXPAND_ROUNDS = 4;                         // safety cap on expand cycles
 const MAP_SETTLE_MS = 900;                       // let map tiles paint after scrolling up
+const RETRY_MS = 1200;                           // after an aborted capture, before re-arming
+const MAX_ATTEMPTS = 3;                          // per key, per page session
 
 // GW shows a promo dialog (gema3g-ab-testing-image-dialog, Angular Material)
 // on the first property view after login. Its dark backdrop sits over the
@@ -100,7 +102,9 @@ function scrollToMap(done) {
   setTimeout(done, MAP_SETTLE_MS);
 }
 
-const captured = new Set();
+const captured = new Set();  // keys whose snapshot was actually handed over
+const inFlight = new Set();  // keys whose capture is running RIGHT NOW
+const attempts = new Map();  // key -> aborted attempts, capped at MAX_ATTEMPTS
 let timer = null;
 
 // Property is selected by the ?pin= query param on /ui/home (SPA navigation).
@@ -114,17 +118,43 @@ function currentPin() {
   return el ? el.textContent.trim() : "";
 }
 
+// One definition of "which property are we on", used by both the arming check
+// and the re-check below. They MUST agree or the re-check is meaningless.
+function currentKey() {
+  return urlPin() || currentPin() || location.href;
+}
+
+// THE RE-CHECK. Between arming and snapshotting there are 2-3 seconds of
+// expand + paginate + scroll work, and until 2026-08-11 nothing looked at the
+// page again in that window. GeoWarehouse is an Angular SPA: closing the
+// report panel, opening Comparables, searching a new address or clicking
+// another parcel unmounts the whole report component tree, and the snapshot
+// then saved the map shell with no property in it — 366 of 1,682 saved files
+// (21.8%), silently, counted as successful saves.
+//
+// Two things have to still be true at the instant we read outerHTML:
+//   1. the report is on the page at all (the same sentinel we armed on), and
+//   2. it is still the SAME property — otherwise we write B's report while
+//      recording A's PIN, which is worse than writing nothing.
+function stillOn(key) {
+  if (!document.getElementById(READY_ID)) return "report left the page";
+  if (currentKey() !== key) return "navigated to another property";
+  return "";
+}
+
 function tryCapture() {
   if (!document.getElementById(READY_ID)) return;
-  const key = urlPin() || currentPin() || location.href;
-  if (!key || captured.has(key)) return;
+  const key = currentKey();
+  if (!key || captured.has(key) || inFlight.has(key)) return;
+  if ((attempts.get(key) || 0) >= MAX_ATTEMPTS) return;
 
   clearTimeout(timer);
   timer = setTimeout(() => {
     if (!document.getElementById(READY_ID)) return; // panel gone again
+    const k = currentKey();
+    if (!k || captured.has(k) || inFlight.has(k)) return;
+    if ((attempts.get(k) || 0) >= MAX_ATTEMPTS) return;
     const pin = currentPin() || urlPin();
-    const k = urlPin() || pin || location.href;
-    if (captured.has(k)) return;
 
     // A modal backdrop over the report means the snapshot would be corrupted.
     // Dismiss and retry — the key is NOT marked captured, so the observer or
@@ -134,13 +164,37 @@ function tryCapture() {
       setTimeout(tryCapture, 900);
       return;
     }
-    captured.add(k);
+
+    // NOT captured.add(k). Until 2026-08-11 the key was burned HERE, before
+    // the snapshot existed, so a capture that went bad in the async tail below
+    // could never be retried — reopening the property was a no-op for the rest
+    // of the page session and only a full reload cleared it. That is why the
+    // failure was both silent and sticky. A key is marked captured only once
+    // its snapshot has passed the re-check and been handed to the worker;
+    // until then it is merely in flight, which stops overlapping captures
+    // without giving up on the property.
+    inFlight.add(k);
     expandClicks = 0;
     pageStats = null;
+
+    const abort = (why) => {
+      inFlight.delete(k);
+      const n = (attempts.get(k) || 0) + 1;
+      attempts.set(k, n);
+      chrome.runtime.sendMessage(
+        { type: "cleo-gw-aborted", why, pin, attempt: n, max: MAX_ATTEMPTS },
+        () => void chrome.runtime.lastError
+      );
+      if (n < MAX_ATTEMPTS) setTimeout(tryCapture, RETRY_MS);
+    };
 
     // Expand disclosures, page the sales table, put the map back on screen,
     // then snapshot the settled DOM.
     expandDisclosures(() => paginateSales(() => scrollToMap(() => {
+      // Look again before reading the DOM. This is the whole fix.
+      const gone = stillOn(k);
+      if (gone) { abort(gone); return; }
+
       // Version stamp — makes every capture self-identify which extension
       // build produced it and what the expansion pass did.
       const ver = chrome.runtime.getManifest().version;
@@ -153,7 +207,15 @@ function tryCapture() {
       const b64 = btoa(unescape(encodeURIComponent(html)));
       chrome.runtime.sendMessage(
         { type: "cleo-gw-capture", b64, pin, url: location.href },
-        () => void chrome.runtime.lastError // ignore "no receiver" noise
+        (resp) => {
+          void chrome.runtime.lastError; // ignore "no receiver" noise
+          // The worker runs its own record gate on the bytes it is about to
+          // write. If it refuses, this key is NOT captured — release it so a
+          // later attempt can succeed rather than recording a phantom save.
+          if (resp && resp.saved === false) { abort("record gate: " + (resp.why || "rejected")); return; }
+          captured.add(k);
+          inFlight.delete(k);
+        }
       );
     })));
   }, SETTLE_MS);

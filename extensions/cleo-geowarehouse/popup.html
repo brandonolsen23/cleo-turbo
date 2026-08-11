@@ -13,6 +13,7 @@
       .warn { color: #b8860b; }
       .path { margin-top: 10px; font-size: 11px; color: #5b6b65; word-break: break-all; }
       .muted { color: #8a948f; }
+      .note { margin-top: 6px; font-size: 11px; color: #5b6b65; line-height: 1.4; }
       hr { border: none; border-top: 1px solid #e3e8e5; margin: 8px 0; }
     </style>
   </head>
@@ -25,6 +26,10 @@
     <div class="row"><span class="k">Last capture</span><span class="v" id="when">—</span></div>
     <div class="row"><span class="k">Last PIN</span><span class="v" id="pin">—</span></div>
     <div class="row"><span class="k">Screenshot</span><span class="v" id="img">—</span></div>
+    <hr />
+    <div class="row"><span class="k">Retried (clicked away)</span><span class="v" id="aborted">0</span></div>
+    <div class="row"><span class="k">Blocked by record gate</span><span class="v" id="rejected">0</span></div>
+    <div class="note" id="why"></div>
     <div class="path">HTML: <span class="muted">Downloads/GeoWarehouse/gw-ingest-data/</span><br />Images: <span class="muted">Downloads/GeoWarehouse/gw-ingest-images/</span></div>
     <div class="path bad" id="err"></div>
     <script src="popup.js"></script>
