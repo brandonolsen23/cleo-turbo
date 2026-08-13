@@ -25,6 +25,77 @@ function overlayBlocking() {
   return !!(b && b.offsetParent !== null);
 }
 
+// ---------------------------------------------------------------------------
+// ORPHANED CONTENT SCRIPT. Added 2026-08-13 after this bit us twice in two days.
+//
+// Reloading the extension at chrome://extensions replaces the worker and the
+// popup, but a tab that is ALREADY open keeps the old copy of this script and
+// loses its line to the worker. Every chrome.runtime call then throws
+// "Extension context invalidated". Because GeoWarehouse is a single-page app,
+// clicking between properties is not a page load, so the tab never recovers on
+// its own — capture is dead until Cmd-R and nothing anywhere says so. The
+// toolbar badge cannot say so either: a dead content script has no way to reach
+// the worker that draws it. The only surface that still works is the page.
+//
+// So: every message goes through send(). If the context is gone we say so ON
+// THE PAGE, once, in plain words, and stop trying.
+let contextDead = false;
+
+function showDeadBanner() {
+  if (document.getElementById("cleo-gw-dead")) return;
+  const bar = document.createElement("div");
+  bar.id = "cleo-gw-dead";
+  bar.setAttribute("style", [
+    "position:fixed", "top:0", "left:0", "right:0", "z-index:2147483647",
+    "background:#b42318", "color:#fff", "padding:10px 16px",
+    "font:600 13px -apple-system,system-ui,sans-serif", "text-align:center",
+    "box-shadow:0 2px 8px rgba(0,0,0,.3)",
+  ].join(";"));
+  bar.textContent =
+    "Cleo capture has stopped for this tab — the extension was reloaded. " +
+    "Press ⌘R to reload this page, then reopen the property. " +
+    "Nothing has been saved since this appeared.";
+  (document.body || document.documentElement).appendChild(bar);
+}
+
+function contextAlive() {
+  try { return !!(chrome.runtime && chrome.runtime.id); }
+  catch (e) { return false; }
+}
+
+// Chrome can also accept a message and then never call back — the MV3 worker
+// had gone to sleep, woke badly, or the port closed. Without a deadline the
+// capture chain just stalls with the property stuck "in flight", and that
+// property never captures again for the life of the page. Silent, and it looks
+// exactly like the bug we set out to fix. So every awaited step has a deadline.
+const RESP_TIMEOUT_MS = 8000;
+
+function sendAwait(msg, onResp, onFail) {
+  let settled = false;
+  const finish = (fn, arg) => { if (settled) return; settled = true; fn(arg); };
+  const t = setTimeout(() => finish(onFail, "worker did not answer"), RESP_TIMEOUT_MS);
+  const ok = send(msg, (resp) => { clearTimeout(t); finish(onResp, resp); });
+  if (!ok) { clearTimeout(t); finish(onFail, "extension was reloaded"); }
+}
+
+// One door for every message to the worker. Returns false if it could not be
+// delivered, and the caller must treat that as "not saved" — never as success.
+function send(msg, cb) {
+  if (contextDead) return false;
+  if (!contextAlive()) { contextDead = true; showDeadBanner(); return false; }
+  try {
+    chrome.runtime.sendMessage(msg, (resp) => {
+      void chrome.runtime.lastError;
+      if (cb) cb(resp);
+    });
+    return true;
+  } catch (e) {
+    contextDead = true;
+    showDeadBanner();
+    return false;
+  }
+}
+
 function dismissDialogs() {
   for (const dlg of document.querySelectorAll("mat-dialog-container")) {
     if (dlg.offsetParent === null) continue;
@@ -62,16 +133,20 @@ let pageStats = null; // sales-history pagination telemetry
 
 function expandDisclosures(done, round = 0) {
   if (round >= EXPAND_ROUNDS) { done(); return; }
-  chrome.runtime.sendMessage({ type: "cleo-gw-expand" }, (resp) => {
-    void chrome.runtime.lastError;
-    const clicked = resp && typeof resp.clicked === "number" ? resp.clicked : 0;
-    expandClicks += clicked;
-    if (clicked > 0) {
-      setTimeout(() => expandDisclosures(done, round + 1), EXPAND_WAIT_MS);
-    } else {
-      done();
-    }
-  });
+  sendAwait({ type: "cleo-gw-expand" },
+    (resp) => {
+      const clicked = resp && typeof resp.clicked === "number" ? resp.clicked : 0;
+      expandClicks += clicked;
+      if (clicked > 0) {
+        setTimeout(() => expandDisclosures(done, round + 1), EXPAND_WAIT_MS);
+      } else {
+        done();
+      }
+    },
+    // Undeliverable or unanswered means the extension was reloaded under us or
+    // the worker is gone. Stop the chain rather than throwing here (this is the
+    // line in the "Extension context invalidated" report on 2026-08-11).
+    (why) => done(why));
 }
 
 // The Sales History table paginates at 10 rows (Material paginator, page-size
@@ -81,11 +156,9 @@ function expandDisclosures(done, round = 0) {
 // snapshotting. Merged rows carry data-cleo-merged="1" so a reader can always
 // tell which rows GeoWarehouse painted in one view and which we stitched.
 function paginateSales(done) {
-  chrome.runtime.sendMessage({ type: "cleo-gw-paginate" }, (resp) => {
-    void chrome.runtime.lastError;
-    pageStats = (resp && resp.stats) || null;
-    done();
-  });
+  sendAwait({ type: "cleo-gw-paginate" },
+    (resp) => { pageStats = (resp && resp.stats) || null; done(); },
+    (why) => done(why));
 }
 
 // Bring the map back into view before the screenshot. The report scrolls, and
@@ -181,23 +254,25 @@ function tryCapture() {
       inFlight.delete(k);
       const n = (attempts.get(k) || 0) + 1;
       attempts.set(k, n);
-      chrome.runtime.sendMessage(
-        { type: "cleo-gw-aborted", why, pin, attempt: n, max: MAX_ATTEMPTS },
-        () => void chrome.runtime.lastError
-      );
-      if (n < MAX_ATTEMPTS) setTimeout(tryCapture, RETRY_MS);
+      send({ type: "cleo-gw-aborted", why, pin, attempt: n, max: MAX_ATTEMPTS });
+      if (n < MAX_ATTEMPTS && !contextDead) setTimeout(tryCapture, RETRY_MS);
     };
 
     // Expand disclosures, page the sales table, put the map back on screen,
-    // then snapshot the settled DOM.
-    expandDisclosures(() => paginateSales(() => scrollToMap(() => {
+    // then snapshot the settled DOM. `dead` is set when a step could not reach
+    // the worker at all.
+    expandDisclosures((dead) => dead ? abort(dead) :
+      paginateSales((dead2) => dead2 ? abort(dead2) :
+      scrollToMap(() => {
       // Look again before reading the DOM. This is the whole fix.
       const gone = stillOn(k);
       if (gone) { abort(gone); return; }
 
       // Version stamp — makes every capture self-identify which extension
       // build produced it and what the expansion pass did.
-      const ver = chrome.runtime.getManifest().version;
+      let ver = "?";
+      try { ver = chrome.runtime.getManifest().version; }
+      catch (e) { abort("extension was reloaded"); return; }
       const pg = pageStats
         ? ` pages=${pageStats.pages} merged=${pageStats.merged} of=${pageStats.total}`
         : "";
@@ -205,23 +280,31 @@ function tryCapture() {
         "\n<!-- cleo-gw-capture v" + ver + " expanded=" + expandClicks + pg + " -->";
       // Encode here (content script has full window APIs) so the worker just saves.
       const b64 = btoa(unescape(encodeURIComponent(html)));
-      chrome.runtime.sendMessage(
+      sendAwait(
         { type: "cleo-gw-capture", b64, pin, url: location.href },
         (resp) => {
-          void chrome.runtime.lastError; // ignore "no receiver" noise
-          // The worker runs its own record gate on the bytes it is about to
-          // write. If it refuses, this key is NOT captured — release it so a
-          // later attempt can succeed rather than recording a phantom save.
-          if (resp && resp.saved === false) { abort("record gate: " + (resp.why || "rejected")); return; }
+          // A capture is only "done" when the worker SAYS it accepted it.
+          // Anything else — a refusal from the record gate, or no answer at
+          // all because the worker is gone — releases the key so a later
+          // attempt can still save it. Treating silence as success is what
+          // made the 2026-08-13 failure invisible: the property got marked
+          // captured while nothing was ever written to disk.
+          if (!resp) { abort("worker did not answer"); return; }
+          if (resp.saved === false) { abort("record gate: " + (resp.why || "rejected")); return; }
           captured.add(k);
           inFlight.delete(k);
-        }
-      );
+        },
+        (why) => abort(why));
     })));
   }, SETTLE_MS);
 }
 
-const observer = new MutationObserver(() => tryCapture());
+const observer = new MutationObserver(() => {
+  // Once the extension has been reloaded under us this tab can never capture
+  // again, so stop burning work on every DOM mutation GeoWarehouse makes.
+  if (contextDead) { observer.disconnect(); return; }
+  tryCapture();
+});
 observer.observe(document.documentElement, { childList: true, subtree: true });
 document.addEventListener("DOMContentLoaded", tryCapture);
 tryCapture();
@@ -229,7 +312,4 @@ tryCapture();
 // Tell the background worker the capture script is alive on this GW page —
 // this is what proves (in the toolbar badge + popup) that capture is actually
 // reaching GeoWarehouse, not silently dead.
-chrome.runtime.sendMessage(
-  { type: "cleo-gw-alive", url: location.href },
-  () => void chrome.runtime.lastError
-);
+send({ type: "cleo-gw-alive", url: location.href });

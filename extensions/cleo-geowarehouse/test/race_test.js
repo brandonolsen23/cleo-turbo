@@ -6,12 +6,16 @@ const SRC = fs.readFileSync(
   "/Users/brandonolsen/Developer/cleo-turbo/extensions/cleo-geowarehouse/content.js", "utf8");
 
 function makePage() {
-  const page = { hasReport: true, pin: "007370023", saves: [], aborts: [], rejects: [], rejectNext: 0, observer: null };
+  const page = { hasReport: true, pin: "007370023", saves: [], aborts: [], rejects: [],
+                 rejectNext: 0, orphaned: false, silentWorker: false, banners: [], observer: null };
   const el = (t) => ({ textContent: t, offsetParent: {}, scrollIntoView() {}, querySelector: () => null, querySelectorAll: () => [] });
   const sandbox = {
     console, setTimeout, clearTimeout, btoa, unescape, encodeURIComponent, URLSearchParams,
     KeyboardEvent: function () {},
-    MutationObserver: function (cb) { page.observer = cb; this.observe = () => {}; },
+    MutationObserver: function (cb) {
+      page.observer = cb; this.observe = () => {};
+      this.disconnect = () => { page.observerStopped = true; };
+    },
     window: { scrollTo() {} },
     location: {
       get search() { return page.hasReport ? "?pin=" + page.pin : ""; },
@@ -28,15 +32,34 @@ function makePage() {
       },
       querySelector: () => null, querySelectorAll: () => [],
       addEventListener() {}, dispatchEvent() {},
+      // Minimal DOM so the on-page "capture has stopped" banner can be built.
+      createElement() {
+        const n = { id: "", textContent: "", setAttribute(k, v) { this[k] = v; },
+                    appendChild() {} };
+        return n;
+      },
+      get body() {
+        return { appendChild: (n) => { page.banners.push(n); } };
+      },
     },
     chrome: {
       runtime: {
+        // `id` is undefined once the extension is reloaded under an open tab —
+        // this is exactly how a real orphaned content script presents.
+        get id() { return page.orphaned ? undefined : "abcdef"; },
         lastError: null,
-        getManifest: () => ({ version: "1.4.1" }),
+        getManifest: () => {
+          if (page.orphaned) throw new Error("Extension context invalidated.");
+          return { version: "1.4.2" };
+        },
         sendMessage(msg, cb) {
+          if (page.orphaned) throw new Error("Extension context invalidated.");
+          // Aborts are one-way telemetry and need no answer, so they still
+          // land even when the worker has stopped answering requests.
+          if (msg.type === "cleo-gw-aborted") { page.aborts.push(msg.why); return cb && cb(); }
+          if (page.silentWorker) return; // message sent, no answer ever comes
           if (msg.type === "cleo-gw-expand") return cb && cb({ clicked: 0 });
           if (msg.type === "cleo-gw-paginate") return cb && cb({ stats: null });
-          if (msg.type === "cleo-gw-aborted") { page.aborts.push(msg.why); return cb && cb(); }
           if (msg.type === "cleo-gw-capture") {
             const html = Buffer.from(msg.b64, "base64").toString("utf8");
             // Let a test make the worker's record gate refuse, exactly as
@@ -142,6 +165,40 @@ function check(name, cond, detail) {
     check("stopped after MAX_ATTEMPTS (3), no infinite loop",
           p.rejects.length === 3, "attempts=" + p.rejects.length);
     check("nothing was ever written", p.saves.length === 0);
+  }
+
+  console.log("\n8. Extension reloaded under an open tab (the 2026-08-13 failure)");
+  {
+    const p = makePage(); p.poke();
+    await wait(3200);
+    check("baseline capture worked", p.saves.length === 1);
+    p.orphaned = true;              // Brandon hits reload at chrome://extensions
+    p.pin = "999999999"; p.poke();  // then opens a new property
+    await wait(3500);
+    check("no phantom save was recorded", p.saves.length === 1, "saves=" + p.saves.length);
+    check("a banner appeared ON THE PAGE", p.banners.length === 1);
+    check("the banner tells him to reload the page",
+          /⌘R|reload this page/.test(p.banners[0] && p.banners[0].textContent || ""),
+          (p.banners[0] && p.banners[0].textContent || "").slice(0, 60) + "...");
+    p.poke();
+    check("the observer stopped instead of spinning", p.observerStopped === true);
+  }
+
+  console.log("\n9. Worker never answers: silence must not count as a save");
+  {
+    const p = makePage();
+    p.silentWorker = true;
+    p.poke();
+    await wait(11000);   // past RESP_TIMEOUT_MS (8s), so the watchdog has fired
+    check("nothing was recorded as captured", p.saves.length === 0, "saves=" + p.saves.length);
+    check("the stall was recorded as an abort", p.aborts.some(w => /did not answer/.test(w)),
+          p.aborts.join(" | ") || "(none)");
+    // Without the watchdog the key stayed stuck in flight and this property
+    // could never capture again for the life of the page.
+    p.silentWorker = false; p.poke();
+    await wait(3500);
+    check("and the property is still capturable afterwards", p.saves.length === 1,
+          "saves=" + p.saves.length);
   }
 
   console.log("\n" + (failed ? "*** " + failed + " CHECK(S) FAILED ***" : "all checks passed"));
