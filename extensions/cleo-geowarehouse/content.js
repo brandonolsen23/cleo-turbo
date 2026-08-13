@@ -85,7 +85,12 @@ function send(msg, cb) {
   if (!contextAlive()) { contextDead = true; showDeadBanner(); return false; }
   try {
     chrome.runtime.sendMessage(msg, (resp) => {
-      void chrome.runtime.lastError;
+      // The context can die while this callback is pending, and then even
+      // READING chrome.runtime.lastError throws. That throw lands outside the
+      // try below (different tick), so it has to be caught right here or it
+      // surfaces as an uncaught "Extension context invalidated".
+      try { void chrome.runtime.lastError; }
+      catch (e) { contextDead = true; showDeadBanner(); return; }
       if (cb) cb(resp);
     });
     return true;
@@ -95,6 +100,22 @@ function send(msg, cb) {
     return false;
   }
 }
+
+// Say it the moment it happens, not on the next property he clicks.
+//
+// The banner alone was still reactive: nothing calls send() until a capture is
+// armed, so Brandon could reload the extension, click three properties and only
+// then be told. A 5s heartbeat closes that window — the bar appears while he is
+// still looking at the page he reloaded from.
+const DEAD_CHECK_MS = 5000;
+const deadWatch = setInterval(() => {
+  if (contextDead) { clearInterval(deadWatch); return; }
+  if (!contextAlive()) {
+    contextDead = true;
+    showDeadBanner();
+    clearInterval(deadWatch);
+  }
+}, DEAD_CHECK_MS);
 
 function dismissDialogs() {
   for (const dlg of document.querySelectorAll("mat-dialog-container")) {

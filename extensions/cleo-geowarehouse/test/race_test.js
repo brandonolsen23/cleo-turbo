@@ -10,7 +10,8 @@ function makePage() {
                  rejectNext: 0, orphaned: false, silentWorker: false, banners: [], observer: null };
   const el = (t) => ({ textContent: t, offsetParent: {}, scrollIntoView() {}, querySelector: () => null, querySelectorAll: () => [] });
   const sandbox = {
-    console, setTimeout, clearTimeout, btoa, unescape, encodeURIComponent, URLSearchParams,
+    console, setTimeout, clearTimeout, setInterval, clearInterval,
+    btoa, unescape, encodeURIComponent, URLSearchParams,
     KeyboardEvent: function () {},
     MutationObserver: function (cb) {
       page.observer = cb; this.observe = () => {};
@@ -50,7 +51,7 @@ function makePage() {
         lastError: null,
         getManifest: () => {
           if (page.orphaned) throw new Error("Extension context invalidated.");
-          return { version: "1.4.2" };
+          return { version: "1.4.3" };
         },
         sendMessage(msg, cb) {
           if (page.orphaned) throw new Error("Extension context invalidated.");
@@ -182,6 +183,16 @@ function check(name, cond, detail) {
           (p.banners[0] && p.banners[0].textContent || "").slice(0, 60) + "...");
     p.poke();
     check("the observer stopped instead of spinning", p.observerStopped === true);
+  }
+
+  console.log("\n8b. Heartbeat: the banner appears WITHOUT him clicking anything");
+  {
+    const p = makePage();
+    await wait(500);
+    p.orphaned = true;          // extension reloaded while he just sits there
+    await wait(7000);           // one 5s heartbeat tick
+    check("banner appeared with no property click at all", p.banners.length === 1,
+          "banners=" + p.banners.length);
   }
 
   console.log("\n9. Worker never answers: silence must not count as a save");
