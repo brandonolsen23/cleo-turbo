@@ -83,6 +83,23 @@ def iter_gw_records(data_dir=None):
         with open(os.path.join(data_dir, fname)) as f:
             record = json.load(f)
 
+        # Since Aug 7 2026 the GW lane writes [record, parcel_link] pairs
+        # instead of a bare record. Unpack them so the rebuild doesn't crash
+        # on Pass 5 (Aug-Nov 2026 outage).
+        if isinstance(record, list):
+            rec = next((x for x in record if isinstance(x, dict) and 'assessments' in x), None)
+            link = next((x for x in record if isinstance(x, dict) and 'resolved_arn' in x), None)
+            if rec is None:
+                print(f'  WARN: skipping unrecognised GW record shape in {fname}')
+                continue
+            if link is not None and 'parcel' not in rec:
+                rec['parcel'] = {
+                    'resolved_arn': link.get('resolved_arn'),
+                    'method': link.get('method', ''),
+                    'parcel_file': link.get('parcel_file'),
+                }
+            record = rec
+
         if 'parcel' not in record:
             det_path = os.path.join(CLEAN_DATA_GW_LINKS, fname)
             if os.path.isfile(det_path):

@@ -34,6 +34,11 @@ def build_gw_pin_to_arn() -> dict[str, str]:
                 gw = json.load(f)
         except (json.JSONDecodeError, OSError):
             continue
+        # GW lane writes [record, parcel_link] pairs since Aug 7 2026.
+        if isinstance(gw, list):
+            gw = next((x for x in gw if isinstance(x, dict) and 'assessments' in x), None)
+            if gw is None:
+                continue
 
         pin = gw.get('pin', '').strip()
         if not pin:

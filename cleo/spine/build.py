@@ -177,9 +177,19 @@ def _iter_json(directory, limit=None):
     for path in files:
         try:
             with open(path) as f:
-                yield json.load(f)
+                d = json.load(f)
         except (json.JSONDecodeError, OSError):
             continue
+        # GW lane writes [record, parcel_link] pairs since Aug 7 2026.
+        if isinstance(d, list):
+            rec = next((x for x in d if isinstance(x, dict) and "assessments" in x), None)
+            link = next((x for x in d if isinstance(x, dict) and "resolved_arn" in x), None)
+            if rec is None:
+                continue
+            if link is not None and "parcel" not in rec:
+                rec["parcel"] = {k: link.get(k) for k in ("resolved_arn", "method", "parcel_file")}
+            d = rec
+        yield d
 
 
 def _addr_identity_fields(a, city, region, postal, postal_source, key,

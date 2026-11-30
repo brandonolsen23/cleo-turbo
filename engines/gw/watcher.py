@@ -183,7 +183,8 @@ def process_batch(files):
         client.close()
 
     # Step 5: Compile clean records
-    from gw.compile import load_json, compile_record
+    from gw.compile import load_json, compile_record, DETERMINATION_DIR
+    os.makedirs(DETERMINATION_DIR, exist_ok=True)
 
     for gw_id, _ in new_records:
         fname = f'{gw_id}.json'
@@ -191,9 +192,20 @@ def process_batch(files):
         normalized = load_json(NORMALIZED_DIR, fname)
         parcel_link = load_json(PARCEL_LINKS_DIR, fname)
         if parsed and normalized:
-            record = compile_record(parsed, normalized, parcel_link)
+            # compile_record returns (record, determination) since Aug 6 2026.
+            # Write them to separate files, as compile.py does. Dumping the
+            # tuple as-is wrote [record, link] pairs that broke the rebuild
+            # and this watcher's DB update (Aug-Nov 2026).
+            result = compile_record(parsed, normalized, parcel_link)
+            if isinstance(result, tuple):
+                record, determination = result
+            else:
+                record, determination = result, None
             with open(os.path.join(CLEAN_DIR, fname), 'w') as f:
                 json.dump(record, f, indent=2, ensure_ascii=False)
+            if determination is not None:
+                with open(os.path.join(DETERMINATION_DIR, fname), 'w') as f:
+                    json.dump(determination, f, indent=2, ensure_ascii=False)
 
     log.info(f'Processed {len(new_records)} record(s): {", ".join(gw_id for gw_id, _ in new_records)}')
 
@@ -213,6 +225,19 @@ def process_batch(files):
             fname = f'{gw_id}.json'
             with open(os.path.join(CLEAN_DIR, fname)) as f:
                 gw = _json.load(f)
+
+            # Clean records carry no 'parcel' block; the parcel link lives in
+            # clean-data/gw-parcel-links (same lookup as cleo/compiler/reader.py).
+            if 'parcel' not in gw:
+                det_path = os.path.join(DETERMINATION_DIR, fname)
+                if os.path.isfile(det_path):
+                    with open(det_path) as f:
+                        det = _json.load(f)
+                    gw['parcel'] = {
+                        'resolved_arn': det.get('resolved_arn'),
+                        'method': det.get('method', ''),
+                        'parcel_file': det.get('parcel_file'),
+                    }
 
             parcel_info = gw.get('parcel', {})
             resolved_arn = parcel_info.get('resolved_arn')

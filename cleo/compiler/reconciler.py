@@ -113,6 +113,18 @@ class IDRegistry:
         ):
             self._maps['group'][row[0]] = row[1]
 
+        # Guard: never mint an ID that id_mappings already holds. If a past
+        # run committed mappings but crashed before save_counters(), the
+        # app_meta counter lags and every rebuild collides on groups.id
+        # (Aug-Nov 2026 outage). Move each counter past the highest saved ID.
+        for prefix, kind in (('PRO', 'property'), ('CON', 'contact'), ('GRP', 'group')):
+            nums = [int(v[4:]) for v in self._maps[kind].values()
+                    if v.startswith(prefix + '_') and v[4:].isdigit()]
+            if nums and self._counters[prefix] <= max(nums):
+                print(f'  ID Registry: {prefix} counter {self._counters[prefix]} '
+                      f'behind saved IDs, moving to {max(nums) + 1}')
+                self._counters[prefix] = max(nums) + 1
+
         print(f'  ID Registry: {len(self._maps["property"]):,} properties, '
               f'{len(self._maps["contact"]):,} contacts, '
               f'{len(self._maps["group"]):,} groups')

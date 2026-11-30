@@ -63,6 +63,11 @@ def _iter_gw_clean():
                 rec = json.load(f)
         except (json.JSONDecodeError, OSError):
             continue
+        # GW lane writes [record, parcel_link] pairs since Aug 7 2026.
+        if isinstance(rec, list):
+            rec = next((x for x in rec if isinstance(x, dict) and "assessments" in x), None)
+            if rec is None:
+                continue
         if rec.get("source_id"):
             yield rec["source_id"], rec
 
